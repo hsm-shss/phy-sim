@@ -6,8 +6,9 @@
 <title>剎車反應時間測試 | Brake Reaction Time Test</title>
 <!--
   課堂改編（phy-sim），原作：https://kkyu0316.github.io/brake-test.html
-  改動：能見度（正常／薄霧／濃霧）、行人隨機由左或右行出、可出現動物突然彈出、
-  障礙物出現時不再顯示紅色警告畫面。
+  改動：能見度（正常／薄霧／濃霧／豪雨能見度極差）、行人隨機由左或右行出、
+  可出現動物突然彈出、障礙物出現時不再顯示紅色警告畫面、
+  路面與路旁景物向前移動以模擬行駛，剎車後減速。
 -->
 <style>
   :root{
@@ -44,21 +45,22 @@
   .stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;
     box-shadow:0 20px 50px rgba(0,0,0,.45)}
   .stage svg{display:block;width:100%;height:auto}
+  .wx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
   .banner{
-    position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none
+    position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none;z-index:3
   }
   .chip{background:rgba(10,12,18,.72);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.12);
     border-radius:12px;padding:7px 12px;font-size:.92rem}
   .chip.trial{font-family:var(--mono);font-weight:700;white-space:nowrap}
   .chip.status{flex:1;max-width:620px}
   .big{
-    position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;pointer-events:none;
+    position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;pointer-events:none;z-index:3;
     font-family:var(--mono);font-weight:800;font-size:clamp(2rem,9vw,4.6rem);color:#fff;
     text-shadow:0 4px 24px rgba(0,0,0,.8);opacity:0;transition:opacity .15s
   }
   .big small{font-size:.38em;font-weight:600;margin-left:.2em;color:var(--amber)}
   .big.show{opacity:1}
-  .flash{position:absolute;inset:0;pointer-events:none;opacity:0;
+  .flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3;
     box-shadow:inset 0 0 120px 30px rgba(255,40,40,.75)}
   .stage.braked .flash{animation:flash .6s ease-out}
   @keyframes flash{0%{opacity:1}100%{opacity:0}}
@@ -125,7 +127,6 @@
     header{flex-direction:column}
     .row{grid-template-columns:4.4em 1fr 6.4em}
   }
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -142,15 +143,22 @@
   </header>
 
   <section class="stage" id="stage" aria-live="polite" data-vis="clear">
-    <svg id="scene" viewBox="0 0 800 450" role="img" aria-label="Driver's view of a road">
+    <svg id="scene" viewBox="0 0 800 450" role="img" aria-label="Driver's view of a moving road">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#08122b"/><stop offset=".55" stop-color="#1c3558"/><stop offset="1" stop-color="#f09a4a"/>
         </linearGradient>
+        <linearGradient id="stormSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0a0e14"/><stop offset=".6" stop-color="#1a222c"/><stop offset="1" stop-color="#2a3340"/>
+        </linearGradient>
         <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#3a3d47"/><stop offset="1" stop-color="#1a1c22"/>
         </linearGradient>
+        <linearGradient id="wetRoad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2a3038"/><stop offset="1" stop-color="#12141a"/>
+        </linearGradient>
         <radialGradient id="lampGlow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="rainLampGlow"><stop offset="0" stop-color="#fff2c4" stop-opacity=".85"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".28"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
         <radialGradient id="brakeGlow"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".95"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient>
         <radialGradient id="headlight" cx="50%" cy="100%" r="70%">
           <stop offset="0" stop-color="#fff3c4" stop-opacity=".42"/>
@@ -158,23 +166,24 @@
           <stop offset="1" stop-color="#c9d0d8" stop-opacity="0"/>
         </radialGradient>
         <linearGradient id="fogGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#b7c0cb" stop-opacity=".92"/>
-          <stop offset=".42" stop-color="#c5ccd4" stop-opacity=".78"/>
-          <stop offset=".72" stop-color="#d5dae0" stop-opacity=".28"/>
-          <stop offset="1" stop-color="#e4e7eb" stop-opacity=".08"/>
+          <stop id="fogStop0" offset="0" stop-color="#b7c0cb" stop-opacity=".92"/>
+          <stop id="fogStop1" offset=".42" stop-color="#c5ccd4" stop-opacity=".78"/>
+          <stop id="fogStop2" offset=".72" stop-color="#d5dae0" stop-opacity=".28"/>
+          <stop id="fogStop3" offset="1" stop-color="#e4e7eb" stop-opacity=".08"/>
         </linearGradient>
       </defs>
-      <rect width="800" height="190" fill="url(#sky)"/>
+      <rect id="skyRect" width="800" height="190" fill="url(#sky)"/>
       <g id="city"></g>
-      <rect y="190" width="800" height="260" fill="#33363f"/>
-      <polygon points="360,190 440,190 900,450 -100,450" fill="url(#road)"/>
+      <rect id="verge" y="190" width="800" height="260" fill="#33363f"/>
+      <polygon id="roadFill" points="360,190 440,190 900,450 -100,450" fill="url(#road)"/>
+      <polygon id="wetShine" points="392,196 408,196 470,408 330,408" fill="#9eb0c4" opacity="0"/>
       <line x1="360" y1="190" x2="-100" y2="450" stroke="#d9dbe3" stroke-width="3" opacity=".85"/>
       <line x1="440" y1="190" x2="900" y2="450" stroke="#d9dbe3" stroke-width="3" opacity=".85"/>
       <g id="dashes" fill="#ffd34d"></g>
       <g id="zebra" fill="#e9eaf0" opacity=".92"></g>
+      <g id="props"></g>
       <g id="lamps"></g>
 
-      <!-- pedestrian: feet at (0,0), faces left -->
       <g id="ped" visibility="hidden">
         <ellipse cx="0" cy="2" rx="26" ry="6" fill="rgba(0,0,0,.45)"/>
         <g id="legB" transform="rotate(0 0 -46)"><line x1="0" y1="-46" x2="0" y2="-2" stroke="#1e2a52" stroke-width="10" stroke-linecap="round"/><ellipse cx="-4" cy="-1" rx="8" ry="4" fill="#111"/></g>
@@ -187,7 +196,6 @@
         <g id="armF" transform="rotate(0 0 -80)"><line x1="0" y1="-80" x2="0" y2="-52" stroke="#ffc21a" stroke-width="8" stroke-linecap="round"/><circle cx="0" cy="-51" r="4.5" fill="#f1c9a5"/></g>
       </g>
 
-      <!-- dog: feet at (0,0), faces left, suddenly darts -->
       <g id="dog" visibility="hidden">
         <ellipse cx="0" cy="2" rx="24" ry="5" fill="rgba(0,0,0,.4)"/>
         <g id="dogLegB" transform="rotate(0 -6 -16)"><line x1="-6" y1="-16" x2="-10" y2="0" stroke="#5c3a1e" stroke-width="5" stroke-linecap="round"/></g>
@@ -202,7 +210,6 @@
         <g id="dogLegF2" transform="rotate(0 10 -16)"><line x1="10" y1="-16" x2="6" y2="0" stroke="#7a4e28" stroke-width="5" stroke-linecap="round"/></g>
       </g>
 
-      <!-- cat: smaller, faster dart -->
       <g id="cat" visibility="hidden">
         <ellipse cx="0" cy="2" rx="18" ry="4" fill="rgba(0,0,0,.4)"/>
         <g id="catLegB" transform="rotate(0 -4 -12)"><line x1="-4" y1="-12" x2="-7" y2="0" stroke="#4a4a4a" stroke-width="3.5" stroke-linecap="round"/></g>
@@ -217,16 +224,15 @@
         <g id="catLegF2" transform="rotate(0 8 -12)"><line x1="8" y1="-12" x2="5" y2="0" stroke="#7a7a7a" stroke-width="3.5" stroke-linecap="round"/></g>
       </g>
 
-      <!-- atmosphere: headlights + fog (under dashboard) -->
       <ellipse id="headlightBeam" cx="400" cy="450" rx="340" ry="260" fill="url(#headlight)" opacity="0"/>
-      <rect id="fogLayer" width="800" height="450" fill="url(#fogGrad)" opacity="0" pointer-events="none"/>
+      <rect id="fogLayer" width="800" height="408" fill="url(#fogGrad)" opacity="0" pointer-events="none"/>
 
-      <!-- dashboard -->
       <ellipse id="bl" cx="400" cy="420" rx="260" ry="70" fill="url(#brakeGlow)" opacity="0"/>
       <path d="M0 450 L0 408 Q400 366 800 408 L800 450 Z" fill="#090a0e"/>
       <path d="M0 408 Q400 366 800 408" fill="none" stroke="#2b2f3c" stroke-width="3"/>
       <rect id="blBar" x="330" y="418" width="140" height="10" rx="5" fill="#4a1414"/>
     </svg>
+    <canvas class="wx" id="wx" aria-hidden="true"></canvas>
 
     <div class="banner">
       <div class="chip status" id="statusChip"></div>
@@ -248,13 +254,14 @@
         <option value="clear" data-i="visClear"></option>
         <option value="mist" data-i="visMist"></option>
         <option value="fog" data-i="visFog"></option>
+        <option value="rain" data-i="visRain"></option>
       </select>
     </label>
     <label>
       <input type="checkbox" id="animalChk" checked>
       <span data-i="animalLabel"></span>
     </label>
-    <span class="tag">剎車測試 v2</span>
+    <span class="tag">剎車測試 v3</span>
   </div>
 
   <div class="grid">
@@ -281,29 +288,33 @@
 (function(){
   "use strict";
   var TOTAL = 5, MIN_WAIT = 2000, MAX_WAIT = 5000, SPEED_KMH = 50;
-  var Y_GROUND = 338;
+  var HORIZON = 190, Y_MAX = 408, Z_NEAR = 6, Z_FAR = 78;
+  var CRUISE = 12;          // world units / s  (visual 50 km/h)
+  var DASH_GAP = 10, DASH_LEN = 4, ZEBRA_GAP = 90, LAMP_GAP = 18, PROP_GAP = 26;
+  var SPAWN_Z = 38;         // hazard appears this far ahead (~3 s at cruise)
   var VIS = {
-    clear: { fog: 0, beam: 0, timeout: 3000, edgeOpacity: 1, midOpacity: 1 },
-    mist:  { fog: 0.48, beam: 0.7, timeout: 4000, edgeOpacity: 0.28, midOpacity: 0.85 },
-    fog:   { fog: 0.86, beam: 1, timeout: 5000, edgeOpacity: 0.08, midOpacity: 0.7 }
+    clear: { fog: 0, beam: 0, timeout: 3000, edgeOpacity: 1, midOpacity: 1, rain: false, dark: 0, wet: 0, fogTint: "light" },
+    mist:  { fog: 0.48, beam: 0.7, timeout: 4000, edgeOpacity: 0.28, midOpacity: 0.85, rain: false, dark: 0.15, wet: 0, fogTint: "light" },
+    fog:   { fog: 0.86, beam: 1, timeout: 5000, edgeOpacity: 0.08, midOpacity: 0.7, rain: false, dark: 0.25, wet: 0, fogTint: "light" },
+    rain:  { fog: 0.72, beam: 1.15, timeout: 6500, edgeOpacity: 0.03, midOpacity: 0.4, rain: true, dark: 0.7, wet: 0.28, fogTint: "storm" }
   };
   var HAZARDS = {
-    ped: { startL: 40, startR: 760, endL: 430, endR: 370, speed: 175, y: Y_GROUND },
-    dog: { startL: -10, startR: 810, endL: 520, endR: 280, speed: 420, y: Y_GROUND },
-    cat: { startL: -20, startR: 820, endL: 540, endR: 260, speed: 520, y: Y_GROUND + 6 }
+    ped: { u0L: -1.45, u0R: 1.45, u1L: 0.15, u1R: -0.15, uSpeed: 0.55, scale: 1 },
+    dog: { u0L: -1.7, u0R: 1.7, u1L: 0.45, u1R: -0.45, uSpeed: 1.55, scale: 0.78 },
+    cat: { u0L: -1.8, u0R: 1.8, u1L: 0.55, u1R: -0.55, uSpeed: 2.05, scale: 0.62 }
   };
 
   var T = {
     zh: {
       eyebrow: "反應時間 · 駕駛模擬",
       title: "剎車反應時間測試",
-      subtitle: "你是司機：看到行人走出馬路，或動物突然彈出，立即按「剎車」。畫面上不會有紅色警告。",
+      subtitle: "你是行駛中的司機：路面會向前移動。看到行人走出馬路，或動物突然彈出，立即按「剎車」。畫面上不會有紅色警告。",
       start: "開始", next: "下一次", restart: "重新開始",
       startSub: "START", nextSub: "NEXT TRIAL", restartSub: "RESTART",
       brake: "剎車", brakeSub: "BRAKE（空白鍵）",
       trial: "第 {n} / {t} 次",
-      ready: "先揀能見度，按「開始」，然後專心看前方道路。",
-      waiting: "留意前方道路…… 不要太早按！",
+      ready: "先揀能見度，按「開始」後車輛會向前行駛，請專心看路。",
+      waiting: "車輛行駛中，留意前方道路…… 不要太早按！",
       go: "留意前方道路……",
       result: "第 {n} 次反應時間：{x} 秒",
       early: "太早了！障礙物還沒有出現。此次不計算，請再按「開始」。",
@@ -314,12 +325,13 @@
       sec: "秒",
       round: "第 {n} 次",
       fastest: "最快", slowest: "最慢",
-      insight: "以時速 {v} 公里行駛，在你的平均反應時間內，汽車已向前行駛約 <b>{d} 米</b>，然後才開始剎車。低能見度會令發現障礙物更慢，思考距離更長。",
+      insight: "以時速 {v} 公里行駛，在你的平均反應時間內，汽車已向前行駛約 <b>{d} 米</b>，然後才開始剎車。低能見度或豪雨會令發現障礙物更慢，思考距離更長。",
       how: "測試方法",
       visLabel: "能見度",
       visClear: "正常",
       visMist: "薄霧",
       visFog: "濃霧（低能見度）",
+      visRain: "豪雨（能見度極差）",
       animalLabel: "可出現動物突然彈出",
       kindPed: "行人",
       kindDog: "狗",
@@ -327,24 +339,24 @@
       fromL: "由左",
       fromR: "由右",
       steps: [
-        "選擇<b>能見度</b>（正常／薄霧／濃霧），再按下綠色<b>「開始」</b>。",
+        "選擇<b>能見度</b>（正常／薄霧／濃霧／豪雨），再按下綠色<b>「開始」</b>。路面同路燈會向前移動，模擬行駛。",
         "看著前方道路，耐心等待（時間隨機，約 2–5 秒）。畫面<b>不會</b>出現紅色警告。",
-        "當<b>行人從左或右走出馬路</b>，或<b>動物突然彈出</b>，立即按紅色<b>「剎車」</b>（或按<kbd>空白鍵</kbd>）。",
-        "共測試 5 次，最後顯示平均反應時間，並估算思考距離。"
+        "當<b>行人從左或右走出馬路</b>，或<b>動物突然彈出</b>，立即按紅色<b>「剎車」</b>（或按<kbd>空白鍵</kbd>）。剎車後路面會減速停下。",
+        "豪雨模式下視線極差，障礙物要更近先看得清。共測試 5 次，最後估算思考距離。"
       ],
-      note: "反應時間由「障礙物開始出現／走動」一刻計到按下剎車（不包括隨機等待）。行人出現時不會有紅色警告，低能見度下更要自己發現。若在出現前按剎車，該次作廢。",
+      note: "反應時間由「障礙物開始出現／走動」一刻計到按下剎車（不包括隨機等待）。行人出現時不會有紅色警告。若在出現前按剎車，該次作廢。",
       credit: "課堂改編。原作：<a href=\"https://kkyu0316.github.io/brake-test.html\" target=\"_blank\" rel=\"noopener\">剎車反應時間測試</a>。"
     },
     en: {
       eyebrow: "Reaction time · Driving simulation",
       title: "Brake Reaction Time Test",
-      subtitle: "You are the driver: when a pedestrian steps onto the road, or an animal darts out, press BRAKE. There is no red warning overlay.",
+      subtitle: "You are driving: the road moves toward you. When a pedestrian steps out, or an animal darts out, press BRAKE. There is no red warning overlay.",
       start: "START", next: "NEXT TRIAL", restart: "RESTART",
       startSub: "開始", nextSub: "下一次", restartSub: "重新開始",
       brake: "BRAKE", brakeSub: "or press Space",
       trial: "Trial {n} / {t}",
-      ready: "Choose visibility, press START, then watch the road ahead carefully.",
-      waiting: "Watch the road… don't brake too early!",
+      ready: "Choose visibility, press START, then the car begins to move. Watch the road ahead.",
+      waiting: "The car is moving. Watch the road… don't brake too early!",
       go: "Watch the road…",
       result: "Trial {n} reaction time: {x} s",
       early: "Too early! No hazard yet. This trial doesn't count — press START to try again.",
@@ -355,12 +367,13 @@
       sec: "s",
       round: "Trial {n}",
       fastest: "Fastest", slowest: "Slowest",
-      insight: "At {v} km/h, the car travels about <b>{d} m</b> during your average reaction time before you even start braking. Low visibility makes hazards harder to spot and increases thinking distance.",
+      insight: "At {v} km/h, the car travels about <b>{d} m</b> during your average reaction time before you even start braking. Low visibility or heavy rain makes hazards harder to spot and increases thinking distance.",
       how: "How to play",
       visLabel: "Visibility",
       visClear: "Clear",
       visMist: "Light mist",
       visFog: "Dense fog (low visibility)",
+      visRain: "Heavy rain (very poor visibility)",
       animalLabel: "Animals may dart out",
       kindPed: "Pedestrian",
       kindDog: "Dog",
@@ -368,12 +381,12 @@
       fromL: "from left",
       fromR: "from right",
       steps: [
-        "Choose <b>visibility</b> (clear / mist / fog), then press the green <b>START</b> button.",
+        "Choose <b>visibility</b> (clear / mist / fog / heavy rain), then press the green <b>START</b> button. The road and lamps move toward you, as if you are driving.",
         "Watch the road and wait (random delay of about 2–5 seconds). There is <b>no</b> red warning screen.",
-        "When a <b>pedestrian walks out from the left or right</b>, or an <b>animal suddenly darts out</b>, press the red <b>BRAKE</b> button (or the <kbd>Space</kbd> bar) immediately.",
-        "After 5 trials, the average reaction time and estimated thinking distance are shown."
+        "When a <b>pedestrian walks out from the left or right</b>, or an <b>animal suddenly darts out</b>, press the red <b>BRAKE</b> button (or the <kbd>Space</kbd> bar). The view then slows to a stop.",
+        "In heavy rain, visibility is extremely poor and hazards are hard to see until they are closer. After 5 trials, the thinking distance is estimated."
       ],
-      note: "Reaction time is measured from the moment the hazard starts to appear or move, to the moment you press BRAKE (the random waiting time is not included). Pedestrians and animals appear without a red warning. Braking before they appear cancels that trial.",
+      note: "Reaction time is measured from the moment the hazard starts to appear or move, to the moment you press BRAKE (the random waiting time is not included). Braking before they appear cancels that trial.",
       credit: "Classroom adaptation. Original: <a href=\"https://kkyu0316.github.io/brake-test.html\" target=\"_blank\" rel=\"noopener\">Brake Reaction Time Test</a>."
     }
   };
@@ -381,11 +394,12 @@
   var lang = "zh";
   try { var saved = localStorage.getItem("rt-lang"); if (saved === "zh" || saved === "en") lang = saved; } catch (e) {}
 
-  var state = "idle";      // idle | waiting | go | feedback | done
-  var trials = [];         // {rt, kind, side, vis}
+  var state = "idle";
+  var trials = [];
   var status = { k: "ready" };
-  var waitTimer = null, toTimer = null, raf = null, t0 = null;
-  var current = null;      // {kind, side, vis}
+  var waitTimer = null, toTimer = null, t0 = null;
+  var current = null;
+  var camS = 0, speed = 0, targetSpeed = 0, lastT = null, worldRaf = null;
 
   var $ = function (id) { return document.getElementById(id); };
   var stage = $("stage");
@@ -394,15 +408,162 @@
   function visMode() { return $("visSel").value; }
   function animalsOn() { return $("animalChk").checked; }
   function timeoutMs() { return VIS[visMode()].timeout; }
+  function projectY(z) { return HORIZON + (Y_MAX - HORIZON) * (Z_NEAR / Math.max(z, 0.8)); }
+  function half(y) { return 40 + 460 * (y - 190) / 260; }
+
+  function el(name, attrs, parent) {
+    var n = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    parent.appendChild(n); return n;
+  }
+  function clearGroup(g) { while (g.firstChild) g.removeChild(g.firstChild); }
 
   function applyWeather(v) {
     var cfg = VIS[v] || VIS.clear;
     stage.setAttribute("data-vis", v);
+    $("skyRect").setAttribute("fill", cfg.rain || cfg.dark > 0.4 ? "url(#stormSky)" : "url(#sky)");
+    $("roadFill").setAttribute("fill", cfg.wet ? "url(#wetRoad)" : "url(#road)");
+    $("wetShine").setAttribute("opacity", String(cfg.wet));
+    $("verge").setAttribute("fill", cfg.rain ? "#252830" : "#33363f");
     $("fogLayer").setAttribute("opacity", String(cfg.fog));
     $("headlightBeam").setAttribute("opacity", String(cfg.beam));
-    var dim = v === "fog" ? 0.55 : (v === "mist" ? 0.8 : 1);
+    var tint = cfg.fogTint === "storm";
+    $("fogStop0").setAttribute("stop-color", tint ? "#1a222c" : "#b7c0cb");
+    $("fogStop1").setAttribute("stop-color", tint ? "#24303c" : "#c5ccd4");
+    $("fogStop2").setAttribute("stop-color", tint ? "#2c3a48" : "#d5dae0");
+    $("fogStop3").setAttribute("stop-color", tint ? "#364554" : "#e4e7eb");
+    var dim = 1 - cfg.dark * 0.55;
     $("city").setAttribute("opacity", String(dim));
-    $("lamps").setAttribute("opacity", String(v === "clear" ? 1 : (v === "mist" ? 0.85 : 0.65)));
+  }
+
+  /* ---------- static city skyline (far, barely moves) ---------- */
+  function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  (function drawCity() {
+    var r = rnd(7), city = $("city");
+    function row(x0, x1) {
+      var x = x0, w, h;
+      while (x < x1) {
+        w = 34 + r() * 46; h = 50 + r() * 110;
+        el("rect", { x: x, y: 190 - h, width: w, height: h + 2, fill: "hsl(220," + (18 + r() * 12) + "%," + (9 + r() * 7) + "%)" }, city);
+        for (var wy = 190 - h + 8; wy < 184; wy += 13) {
+          for (var wx = x + 5; wx < x + w - 6; wx += 11) {
+            if (r() > 0.55) el("rect", { x: wx, y: wy, width: 5, height: 7, fill: r() > 0.3 ? "#ffd27a" : "#9fd0ff", opacity: 0.85 }, city);
+          }
+        }
+        x += w + 2;
+      }
+    }
+    row(0, 358); row(442, 800);
+  })();
+
+  function forVisible(gap, draw) {
+    var first = ((-camS) % gap + gap) % gap;
+    if (first < 0.01) first += gap;
+    for (var z = first; z < Z_FAR; z += gap) {
+      if (z < 3.2) continue;
+      draw(z);
+    }
+  }
+
+  function drawMovingScene() {
+    var dashes = $("dashes"), zebra = $("zebra"), lamps = $("lamps"), props = $("props");
+    clearGroup(dashes); clearGroup(zebra); clearGroup(lamps); clearGroup(props);
+    var rainy = VIS[visMode()].rain;
+
+    forVisible(DASH_GAP, function (z) {
+      var y1 = projectY(z + DASH_LEN), y2 = projectY(z);
+      if (y2 < HORIZON + 2 || y1 > Y_MAX) return;
+      var w1 = 0.8 + (y1 - 190) * 0.045, w2 = 0.8 + (y2 - 190) * 0.045;
+      el("polygon", { points: (400 - w1) + "," + y1 + " " + (400 + w1) + "," + y1 + " " + (400 + w2) + "," + y2 + " " + (400 - w2) + "," + y2 }, dashes);
+    });
+
+    forVisible(ZEBRA_GAP, function (z) {
+      var yb = projectY(z), ya = projectY(z + 5);
+      if (yb < HORIZON + 4 || ya > Y_MAX) return;
+      for (var u = -0.92; u < 0.92; u += 0.2) {
+        var u2 = u + 0.11;
+        el("polygon", { points:
+          (400 + u * half(ya)) + "," + ya + " " + (400 + u2 * half(ya)) + "," + ya + " " +
+          (400 + u2 * half(yb)) + "," + yb + " " + (400 + u * half(yb)) + "," + yb
+        }, zebra);
+      }
+    });
+
+    forVisible(PROP_GAP, function (z) {
+      var y = projectY(z);
+      if (y < HORIZON + 6 || y > Y_MAX - 8) return;
+      var s = Math.max(0.18, (y - 190) / 160);
+      var h = 36 * s, w = 16 * s;
+      [-1, 1].forEach(function (side) {
+        var xx = 400 + side * (half(y) + 18 * s);
+        el("rect", { x: xx - w / 2, y: y - h, width: w, height: h, fill: rainy ? "#1b1f26" : "#1a1e28" }, props);
+      });
+    });
+
+    forVisible(LAMP_GAP, function (z) {
+      var y = projectY(z);
+      if (y < HORIZON + 5 || y > Y_MAX) return;
+      var sc = (y - 190) / 110 + 0.25;
+      [-1, 1].forEach(function (side) {
+        var xx = 400 + side * (half(y) + 14 * sc);
+        el("line", { x1: xx, y1: y, x2: xx, y2: y - 120 * sc, stroke: "#14161c", "stroke-width": Math.max(1, 3 * sc) }, lamps);
+        el("line", { x1: xx, y1: y - 120 * sc, x2: xx - side * 22 * sc, y2: y - 124 * sc, stroke: "#14161c", "stroke-width": Math.max(1, 3 * sc) }, lamps);
+        el("circle", { cx: xx - side * 24 * sc, cy: y - 122 * sc, r: (rainy ? 38 : 26) * sc, fill: rainy ? "url(#rainLampGlow)" : "url(#lampGlow)" }, lamps);
+        el("circle", { cx: xx - side * 24 * sc, cy: y - 122 * sc, r: 3.2 * sc, fill: "#fff3cc" }, lamps);
+      });
+    });
+  }
+
+  /* ---------- rain ---------- */
+  var drops = [];
+  function resizeWx() {
+    var c = $("wx"), r = stage.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.max(1, Math.floor(r.width * dpr));
+    c.height = Math.max(1, Math.floor(r.height * dpr));
+  }
+  function ensureDrops(n) {
+    while (drops.length < n) {
+      drops.push({
+        x: Math.random(), y: Math.random(),
+        len: 0.04 + Math.random() * 0.08,
+        spd: 1.6 + Math.random() * 1.8,
+        thick: 1 + Math.random() * 1.4
+      });
+    }
+    if (drops.length > n) drops.length = n;
+  }
+  function drawRain(dt) {
+    var c = $("wx"), ctx = c.getContext("2d");
+    var w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+    if (!VIS[visMode()].rain) { drops.length = 0; return; }
+    ensureDrops(160);
+    // dark rain veil + spray
+    ctx.fillStyle = "rgba(8,12,18,0.28)";
+    ctx.fillRect(0, 0, w, h);
+    var wind = 0.18 + speed * 0.004;
+    ctx.strokeStyle = "rgba(210,220,230,0.55)";
+    ctx.lineCap = "round";
+    for (var i = 0; i < drops.length; i++) {
+      var d = drops[i];
+      d.y += d.spd * dt;
+      d.x += wind * dt * 0.35;
+      if (d.y > 1.1) { d.y = -0.1; d.x = Math.random(); }
+      if (d.x > 1.05) d.x -= 1.1;
+      ctx.lineWidth = d.thick;
+      ctx.globalAlpha = 0.35 + Math.random() * 0.35;
+      ctx.beginPath();
+      ctx.moveTo(d.x * w, d.y * h);
+      ctx.lineTo((d.x - wind * 0.15) * w, (d.y + d.len) * h);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // headlight scatter in rain
+    var g = ctx.createRadialGradient(w * 0.5, h * 0.98, h * 0.05, w * 0.5, h * 0.98, h * 0.7);
+    g.addColorStop(0, "rgba(255,230,160,0.16)");
+    g.addColorStop(1, "rgba(255,230,160,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
   }
 
   function hideAllHazards() {
@@ -415,23 +576,26 @@
     var kind = "ped";
     if (animalsOn() && Math.random() < 0.38) kind = Math.random() < 0.58 ? "dog" : "cat";
     var side = Math.random() < 0.5 ? "L" : "R";
-    return { kind: kind, side: side, vis: visMode() };
+    return { kind: kind, side: side, vis: visMode(), s: camS + SPAWN_Z, u: null };
   }
 
-  function hazardOpacity(x, vis) {
+  function hazardOpacity(z, vis) {
     var cfg = VIS[vis] || VIS.clear;
-    var dist = Math.min(1, Math.abs(x - 400) / 400);
-    return cfg.midOpacity + (cfg.edgeOpacity - cfg.midOpacity) * dist;
+    var near = 1 - Math.min(1, Math.max(0, (z - Z_NEAR) / 40));
+    var exp = vis === "rain" ? 2.4 : (vis === "fog" ? 1.7 : 1);
+    return cfg.edgeOpacity + (cfg.midOpacity - cfg.edgeOpacity) * Math.pow(near, exp);
   }
 
-  function poseHazard(h, x, phase) {
-    var el = els[h.kind];
-    var faceRight = h.side === "L"; // art faces left; flip when walking right
-    var y = HAZARDS[h.kind].y;
-    var tf = "translate(" + x.toFixed(1) + " " + y + ")" + (faceRight ? " scale(-1,1)" : "");
-    el.setAttribute("transform", tf);
-    el.setAttribute("opacity", hazardOpacity(x, h.vis).toFixed(2));
-    el.setAttribute("visibility", "visible");
+  function poseHazard(h, u, z, phase) {
+    var eln = els[h.kind];
+    var y = projectY(Math.max(Z_NEAR, z));
+    var x = 400 + u * half(y);
+    var sc = (9.2 / Math.max(Z_NEAR, z)) * HAZARDS[h.kind].scale;
+    var faceRight = h.side === "L";
+    eln.setAttribute("transform",
+      "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + (faceRight ? -sc : sc).toFixed(3) + " " + sc.toFixed(3) + ")");
+    eln.setAttribute("opacity", hazardOpacity(z, h.vis).toFixed(2));
+    eln.setAttribute("visibility", "visible");
     var a, a2;
     if (h.kind === "ped") {
       a = Math.sin(phase) * 30;
@@ -456,51 +620,20 @@
     }
   }
 
-  /* ---------- draw static scene ---------- */
-  function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-  function el(name, attrs, parent) {
-    var n = document.createElementNS("http://www.w3.org/2000/svg", name);
-    for (var k in attrs) n.setAttribute(k, attrs[k]);
-    parent.appendChild(n); return n;
+  function updateHazard(now) {
+    if (!current || t0 == null) return;
+    var e = (now - t0) / 1000;
+    var sp = HAZARDS[current.kind];
+    var u0 = current.side === "L" ? sp.u0L : sp.u0R;
+    var u1 = current.side === "L" ? sp.u1L : sp.u1R;
+    var dir = u1 >= u0 ? 1 : -1;
+    var u = u0 + dir * sp.uSpeed * e;
+    if (dir > 0) u = Math.min(u1, u); else u = Math.max(u1, u);
+    current.u = u;
+    var z = current.s - camS;
+    var phaseRate = current.kind === "ped" ? 9 : 16;
+    poseHazard(current, u, z, e * phaseRate);
   }
-  function half(y) { return 40 + 460 * (y - 190) / 260; }
-  (function drawScene() {
-    var r = rnd(7), city = $("city");
-    function row(x0, x1) {
-      var x = x0, w, h;
-      while (x < x1) {
-        w = 34 + r() * 46; h = 50 + r() * 110;
-        el("rect", { x: x, y: 190 - h, width: w, height: h + 2, fill: "hsl(220," + (18 + r() * 12) + "%," + (9 + r() * 7) + "%)" }, city);
-        for (var wy = 190 - h + 8; wy < 184; wy += 13) {
-          for (var wx = x + 5; wx < x + w - 6; wx += 11) {
-            if (r() > 0.55) el("rect", { x: wx, y: wy, width: 5, height: 7, fill: r() > 0.3 ? "#ffd27a" : "#9fd0ff", opacity: 0.85 }, city);
-          }
-        }
-        x += w + 2;
-      }
-    }
-    row(0, 358); row(442, 800);
-    var d = $("dashes"), y = 196;
-    while (y < 440) {
-      var y2 = y + 6 + (y - 190) * 0.14, wA = 0.8 + (y - 190) * 0.045, wB = 0.8 + (y2 - 190) * 0.045;
-      el("polygon", { points: (400 - wA) + "," + y + " " + (400 + wA) + "," + y + " " + (400 + wB) + "," + y2 + " " + (400 - wB) + "," + y2 }, d);
-      y = y2 + 9 + (y - 190) * 0.3;
-    }
-    var z = $("zebra"), ya = 305, yb = 345;
-    for (var u = -0.92; u < 0.92; u += 0.2) {
-      var u2 = u + 0.11;
-      el("polygon", { points: (400 + u * half(ya)) + "," + ya + " " + (400 + u2 * half(ya)) + "," + ya + " " + (400 + u2 * half(yb)) + "," + yb + " " + (400 + u * half(yb)) + "," + yb }, z);
-    }
-    var lamps = $("lamps");
-    [[232, -1], [232, 1], [262, -1], [262, 1], [300, 1]].forEach(function (p) {
-      var yy = p[0], side = p[1], s = (yy - 190) / 110 + 0.25;
-      var xx = 400 + side * (half(yy) + 14 * s);
-      el("line", { x1: xx, y1: yy, x2: xx, y2: yy - 120 * s, stroke: "#14161c", "stroke-width": 3 * s }, lamps);
-      el("line", { x1: xx, y1: yy - 120 * s, x2: xx - side * 22 * s, y2: yy - 124 * s, stroke: "#14161c", "stroke-width": 3 * s }, lamps);
-      el("circle", { cx: xx - side * 24 * s, cy: yy - 122 * s, r: 26 * s, fill: "url(#lampGlow)" }, lamps);
-      el("circle", { cx: xx - side * 24 * s, cy: yy - 122 * s, r: 3.2 * s, fill: "#fff3cc" }, lamps);
-    });
-  })();
 
   function fmt(s, v) { return s.replace(/\{(\w+)\}/g, function (_, k) { return v && v[k] != null ? v[k] : ""; }); }
   function sec(x) { return x.toFixed(3); }
@@ -566,10 +699,8 @@
     if (done) ins.innerHTML = fmt(t.insight, { v: SPEED_KMH, d: (avg() * SPEED_KMH / 3.6).toFixed(1) });
   }
 
-  function clearTimers() {
+  function clearGameTimers() {
     clearTimeout(waitTimer); clearTimeout(toTimer);
-    if (raf) cancelAnimationFrame(raf);
-    raf = null;
   }
   function brakeLights(on) {
     $("bl").setAttribute("opacity", on ? 1 : 0);
@@ -584,13 +715,14 @@
   function startTrial() {
     if (state === "waiting" || state === "go") return;
     if (state === "done") trials = [];
-    clearTimers();
+    clearGameTimers();
     stage.classList.remove("braked", "early");
     hideAllHazards();
     brakeLights(false);
     t0 = null;
     current = null;
     applyWeather(visMode());
+    targetSpeed = CRUISE;
     state = "waiting"; status = { k: "waiting" };
     render();
     waitTimer = setTimeout(showHazard, MIN_WAIT + Math.random() * (MAX_WAIT - MIN_WAIT));
@@ -598,35 +730,19 @@
 
   function showHazard() {
     current = pickHazard();
-    var spec = HAZARDS[current.kind];
-    var startX = current.side === "L" ? spec.startL : spec.startR;
+    current.u = current.side === "L" ? HAZARDS[current.kind].u0L : HAZARDS[current.kind].u0R;
     hideAllHazards();
-    poseHazard(current, startX, 0);
+    poseHazard(current, current.u, current.s - camS, 0);
     state = "go"; status = { k: "go" };
     render();
-    requestAnimationFrame(function () {
-      if (state !== "go") return;
-      t0 = performance.now();
-      toTimer = setTimeout(tooSlow, timeoutMs());
-      (function step() {
-        if (state !== "go" || !current) return;
-        var e = (performance.now() - t0) / 1000;
-        var sp = HAZARDS[current.kind];
-        var startX = current.side === "L" ? sp.startL : sp.startR;
-        var endX = current.side === "L" ? sp.endL : sp.endR;
-        var dir = endX >= startX ? 1 : -1;
-        var x = startX + dir * sp.speed * e;
-        if (dir > 0) x = Math.min(endX, x); else x = Math.max(endX, x);
-        var phaseRate = current.kind === "ped" ? 9 : 16;
-        poseHazard(current, x, e * phaseRate);
-        raf = requestAnimationFrame(step);
-      })();
-    });
+    t0 = performance.now();
+    toTimer = setTimeout(tooSlow, timeoutMs());
   }
 
   function brake(ts) {
     if (state === "waiting") {
-      clearTimers();
+      clearGameTimers();
+      targetSpeed = 0;
       state = "feedback"; status = { k: "early" };
       flashStage("early");
       render();
@@ -634,8 +750,9 @@
       var now = performance.now();
       var tt = (typeof ts === "number" && Math.abs(ts - now) < 1000) ? ts : now;
       var rt = Math.max(0, (tt - t0) / 1000);
-      clearTimers();
+      clearGameTimers();
       trials.push({ rt: rt, kind: current.kind, side: current.side, vis: current.vis });
+      targetSpeed = 0;
       state = trials.length >= TOTAL ? "done" : "feedback";
       status = { k: state === "done" ? "done" : "result" };
       brakeLights(true);
@@ -646,9 +763,24 @@
 
   function tooSlow() {
     if (state !== "go") return;
-    clearTimers();
+    clearGameTimers();
+    targetSpeed = 0;
     state = "feedback"; status = { k: "slow" };
     render();
+  }
+
+  function worldLoop(now) {
+    worldRaf = requestAnimationFrame(worldLoop);
+    if (lastT == null) { lastT = now; drawMovingScene(); return; }
+    var dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    var k = targetSpeed < speed ? 5 : 2.2;
+    speed += (targetSpeed - speed) * Math.min(1, k * dt);
+    if (Math.abs(speed) < 0.04 && targetSpeed === 0) speed = 0;
+    camS += speed * dt;
+    drawMovingScene();
+    drawRain(dt);
+    if (state === "go" && t0 != null && current) updateHazard(now);
   }
 
   $("startBtn").addEventListener("click", startTrial);
@@ -672,9 +804,13 @@
   $("visSel").addEventListener("change", function () {
     if (state !== "waiting" && state !== "go") applyWeather(visMode());
   });
+  window.addEventListener("resize", resizeWx);
 
+  resizeWx();
   applyWeather("clear");
+  drawMovingScene();
   render();
+  worldRaf = requestAnimationFrame(worldLoop);
 })();
 </script>
 </body>
