@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水火箭風洞模擬 | Water Rocket Wind Tunnel</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --bg2:#101827;
+    --panel:#151d2d;
+    --panel2:#1b2538;
+    --line:#2a3650;
+    --text:#eef3fb;
+    --muted:#9aa8c2;
+    --cyan:#5ad0ff;
+    --teal:#2ec9c0;
+    --amber:#ffc14a;
+    --coral:#ff6b6b;
+    --violet:#b9a4ff;
+    --go:#3ddc8a;
+    --flow:#6ec8ff;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 420px at 100% -10%, rgba(90,208,255,.10), transparent 55%),
+      radial-gradient(700px 380px at -10% 0%, rgba(46,201,192,.08), transparent 50%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.55;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  a{color:var(--cyan)}
+  .wrap{max-width:1200px;margin:0 auto;padding:16px 14px 48px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+  .brand{display:flex;align-items:flex-start;gap:12px;min-width:0}
+  .back{
+    flex:none;display:inline-flex;align-items:center;gap:6px;
+    color:var(--muted);text-decoration:none;font-weight:700;font-size:.88rem;
+    border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;
+  }
+  .back:hover{color:var(--text);border-color:var(--cyan)}
+  .eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+  h1{margin:2px 0 4px;font-size:clamp(1.28rem,3.2vw,1.95rem);letter-spacing:.02em;line-height:1.25}
+  .sub{margin:0;color:var(--muted);font-size:.95rem}
+  .lang{
+    flex:none;display:flex;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;
+    font:inherit;cursor:pointer;color:var(--muted);padding:0
+  }
+  .lang span{padding:8px 13px;font-size:.86rem;font-weight:700;transition:.2s}
+  .lang span.on{background:var(--cyan);color:#06202a}
+  .lang:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+  .col{display:grid;gap:12px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;
+  }
+  .card h2{
+    margin:0 0 10px;font-size:.74rem;font-family:var(--mono);letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);font-weight:700
+  }
+  .hint{margin:8px 0 0;color:var(--muted);font-size:.8rem}
+
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .preset{
+    font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:8px 8px 9px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center;
+  }
+  .preset:hover{border-color:#4d6288}
+  .preset.on{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset;background:#132536}
+  .preset svg{flex:none;width:28px;height:52px}
+  .preset b{display:block;font-size:.78rem;font-weight:800;line-height:1.25}
+  .preset small{display:block;color:var(--muted);font-size:.72rem;font-weight:600}
+
+  .dims{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:10px;font-size:.82rem}
+  .dims div{background:var(--panel2);border-radius:10px;padding:7px 9px;color:var(--muted)}
+  .dims b{color:var(--text);font-family:var(--mono);font-weight:700}
+
+  .draw-wrap{position:relative;margin-top:8px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0d1524}
+  .draw-wrap canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .btn{
+    font:inherit;font-weight:700;font-size:.8rem;color:var(--text);
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    padding:7px 10px;cursor:pointer;touch-action:manipulation
+  }
+  .btn:hover{border-color:#5b7198}
+  .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .btn.primary{background:linear-gradient(180deg,#3ad6ce,#1ea9a3);color:#042423;border:0}
+  .btn.ghost{background:transparent}
+
+  .row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+  .row label{font-size:.84rem;color:var(--muted);font-weight:700;min-width:5.2em}
+  .row input[type="range"]{flex:1;min-width:80px;accent-color:var(--cyan)}
+  .row .val{font-family:var(--mono);font-size:.8rem;min-width:4.2em;text-align:right}
+  select, input[type="number"]{
+    font:inherit;font-weight:700;color:var(--text);background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;padding:6px 8px
+  }
+  input[type="number"]{width:5.8em}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{
+    font:inherit;font-weight:700;font-size:.78rem;color:var(--muted);
+    background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer
+  }
+  .seg button.on{background:var(--cyan);color:#06202a;border-color:var(--cyan)}
+
+  .fin-wrap{margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0d1524}
+  .fin-wrap canvas{display:block;width:100%;height:auto;min-height:150px;touch-action:none;cursor:crosshair}
+
+  .tunnel-card{padding:0;overflow:hidden}
+  .tunnel-stage{position:relative;background:#070b14}
+  .tunnel-stage canvas{display:block;width:100%;height:auto}
+  .tunnel-hud{
+    position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none
+  }
+  .chip{
+    background:rgba(7,11,20,.72);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.12);
+    border-radius:11px;padding:6px 10px;font-size:.8rem;color:var(--text)
+  }
+  .chip b{font-family:var(--mono);color:var(--cyan)}
+  .alpha-bar{
+    display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+    padding:10px 14px 12px;border-top:1px solid var(--line)
+  }
+  .alpha-bar label{font-size:.82rem;font-weight:800;color:var(--muted);letter-spacing:.04em}
+  .alpha-bar input{width:100%;accent-color:var(--amber)}
+  .alpha-bar .deg{font-family:var(--mono);font-weight:800;color:var(--amber);min-width:4.6em;text-align:right}
+
+  .toggles{display:flex;flex-wrap:wrap;gap:10px 14px;padding:0 14px 12px;color:var(--muted);font-size:.8rem;font-weight:700}
+  .toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .toggles input{accent-color:var(--cyan)}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .metric{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 10px 11px}
+  .metric .k{color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.04em}
+  .metric .n{font-family:var(--mono);font-size:1.28rem;font-weight:800;color:var(--text);line-height:1.2;margin-top:2px}
+  .metric .n small{font-size:.55em;color:var(--muted);margin-left:.2em;font-weight:700}
+  .metric.warn .n{color:var(--coral)}
+  .metric.good .n{color:var(--go)}
+
+  .graphs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .graph{background:#0d1524;border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px}
+  .graph h3{margin:0 0 4px;font-size:.75rem;color:var(--muted);font-weight:700;padding:0 4px}
+  .graph canvas{display:block;width:100%;height:auto}
+
+  .think{
+    margin-top:4px;padding:11px 12px;border-radius:12px;
+    background:rgba(90,208,255,.07);border:1px solid rgba(90,208,255,.22);
+    font-size:.9rem
+  }
+  .think b{color:var(--cyan)}
+  .warnbox{
+    margin-top:8px;padding:10px 12px;border-radius:12px;
+    background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.28);
+    font-size:.88rem;display:none
+  }
+  .warnbox.show{display:block}
+  .warnbox b{color:var(--coral)}
+
+  details.notes{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 16px 8px}
+  details.notes + details.notes{margin-top:10px}
+  details.notes summary{
+    cursor:pointer;font-weight:800;padding:10px 0;color:var(--amber);list-style:none
+  }
+  details.notes summary::-webkit-details-marker{display:none}
+  details.notes summary:before{content:"▸ ";color:var(--muted)}
+  details.notes[open] summary:before{content:"▾ "}
+  details.notes .body{color:var(--muted);font-size:.9rem;padding:0 0 10px}
+  details.notes .body h3{color:var(--text);font-size:.95rem;margin:12px 0 6px}
+  details.notes .body ul, details.notes .body ol{margin:0;padding-left:1.2em;display:grid;gap:5px}
+  details.notes .body code{font-family:var(--mono);font-size:.85em;color:var(--cyan)}
+
+  .params{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+  .param{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+  .param label{font-size:.82rem;font-weight:700;color:var(--muted)}
+  .param .ctrl{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+  .param .ctrl input[type="range"]{flex:1;accent-color:var(--amber)}
+  .param .v{font-family:var(--mono);font-size:.8rem;color:var(--text)}
+
+  footer.foot{margin-top:16px;color:var(--muted);font-size:.8rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  footer.foot a{color:#9ec1ff}
+
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .metrics{grid-template-columns:1fr 1fr}
+    .graphs{grid-template-columns:1fr}
+    .params{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .presets{grid-template-columns:1fr}
+    header.top{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a class="back" href="index.html" id="backLink">← 返回主頁</a>
+      <div>
+        <div class="eyebrow" id="eyebrow">SHSS 物理虛擬實驗室 · 力學</div>
+        <h1 id="title">水火箭風洞模擬</h1>
+        <p class="sub" id="subtitle">手繪或選用膠樽外形與安定翼，觀察氣流與阻力，並估算射程。</p>
+      </div>
+    </div>
+    <button class="lang" id="langBtn" aria-label="Change language / 切換語言">
+      <span data-l="zh" class="on">繁體中文</span><span data-l="en">English</span>
+    </button>
+  </header>
+
+  <div class="layout">
+    <div class="col">
+      <section class="card">
+        <h2 id="hBody">1. 箭體外形（縱向截面）</h2>
+        <p class="hint" id="bodyHint">只畫右半邊，左半會自動鏡像，成為旋轉體。座標以厘米為單位，對應真實膠樽大小。飛行時樽底朝前（鼻），瓶口／噴嘴在後。</p>
+        <div class="presets" id="presets"></div>
+        <div class="dims" id="dims"></div>
+        <div class="draw-wrap">
+          <canvas id="draw" width="560" height="700" aria-label="Rocket half-profile drawing canvas"></canvas>
+        </div>
+        <div class="tools">
+          <button class="btn" id="btnUndo" type="button">復原</button>
+          <button class="btn" id="btnSmooth" type="button">平滑</button>
+          <button class="btn" id="btnClear" type="button">清除手繪</button>
+          <button class="btn primary" id="btnDrawMode" type="button">手繪右半</button>
+        </div>
+        <p class="hint" id="drawHint">可先選膠樽，再拖動輪廓上嘅圓點改形（例如加尖鼻罩）。按「手繪右半」由鼻至尾畫一條輪廓線。</p>
+      </section>
+
+      <section class="card">
+        <h2 id="hFin">2. 安定翼（定風翼）</h2>
+        <div class="row">
+          <label id="labNFins">數量</label>
+          <div class="seg" id="finCount">
+            <button type="button" data-n="0">0</button>
+            <button type="button" data-n="3" class="on">3</button>
+            <button type="button" data-n="4">4</button>
+          </div>
+        </div>
+        <div class="row">
+          <label id="labPlan">側視外形</label>
+          <div class="seg" id="finPlan">
+            <button type="button" data-p="rect" class="on">矩形</button>
+            <button type="button" data-p="trap">梯形</button>
+            <button type="button" data-p="delta">截尖三角</button>
+            <button type="button" data-p="free">手繪</button>
+          </div>
+        </div>
+        <div id="finSliders">
+          <div class="row"><label id="labSpan">翼展</label><input id="finSpan" type="range" min="15" max="80" value="40"><span class="val" id="finSpanV">4.0 cm</span></div>
+          <div class="row"><label id="labRoot">根弦</label><input id="finRoot" type="range" min="20" max="90" value="50"><span class="val" id="finRootV">5.0 cm</span></div>
+          <div class="row"><label id="labTip">尖弦</label><input id="finTip" type="range" min="8" max="90" value="28"><span class="val" id="finTipV">2.8 cm</span></div>
+          <div class="row"><label id="labSweep">前緣後掠</label><input id="finSweep" type="range" min="0" max="60" value="18"><span class="val" id="finSweepV">18°</span></div>
+        </div>
+        <div class="fin-wrap" id="finCanvasWrap">
+          <canvas id="finDraw" width="640" height="300" aria-label="Fin planform canvas"></canvas>
+        </div>
+        <p class="hint" id="finHint">側視可見俯仰面嘅一對翼。翼展由箭體表面向外量度。</p>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card tunnel-card">
+        <div class="tunnel-stage">
+          <canvas id="tunnel" width="1280" height="640" role="img" aria-label="Wind tunnel view of the water rocket"></canvas>
+          <div class="tunnel-hud">
+            <div class="chip" id="hudFlow">氣流由左向右 · 課堂風洞</div>
+            <div class="chip" id="hudAlpha">迎角 α = <b>2°</b></div>
+          </div>
+        </div>
+        <div class="alpha-bar">
+          <label for="alpha">α</label>
+          <input id="alpha" type="range" min="-5" max="25" value="2" step="0.5">
+          <div class="deg" id="alphaV">2.0°</div>
+        </div>
+        <div class="toggles">
+          <label><input type="checkbox" id="togStream" checked> <span id="labStream">流線</span></label>
+          <label><input type="checkbox" id="togPress" checked> <span id="labPress">壓力標記</span></label>
+          <label><input type="checkbox" id="togForce" checked> <span id="labForce">阻力／升力箭嘴</span></label>
+          <label><input type="checkbox" id="togWater" checked> <span id="labWater">顯示水量</span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="hRead">課堂估算結果</h2>
+        <div class="metrics" id="metrics"></div>
+        <div class="think" id="think"></div>
+        <div class="warnbox" id="warn"></div>
+        <div class="graphs">
+          <div class="graph">
+            <h3 id="g1t">升力／阻力係數對迎角</h3>
+            <canvas id="graphCL" width="640" height="340"></canvas>
+          </div>
+          <div class="graph">
+            <h3 id="g2t">估算射程對發射角</h3>
+            <canvas id="graphRange" width="640" height="340"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="hTeach">3. 發射條件（教師可調）</h2>
+        <div class="params">
+          <div class="param">
+            <label id="labTheta">發射角 θ</label><span class="v" id="thetaV">45°</span>
+            <div class="ctrl"><input id="theta" type="range" min="20" max="80" value="45" step="1"></div>
+          </div>
+          <div class="param">
+            <label id="labP">初始錶壓</label><span class="v" id="pressV">5.0 bar</span>
+            <div class="ctrl"><input id="press" type="range" min="2" max="8" value="5" step="0.1"></div>
+          </div>
+          <div class="param">
+            <label id="labFill">水量（佔外形容積）</label><span class="v" id="fillV">33%</span>
+            <div class="ctrl"><input id="fill" type="range" min="10" max="70" value="33" step="1"></div>
+          </div>
+          <div class="param">
+            <label id="labMass">空箭質量（連翼）</label><span class="v" id="massV">54 g</span>
+            <div class="ctrl"><input id="mass" type="range" min="15" max="120" value="54" step="1"></div>
+          </div>
+          <div class="param">
+            <label id="labNoz">噴嘴直徑</label><span class="v" id="nozV">9.0 mm</span>
+            <div class="ctrl"><input id="noz" type="range" min="5" max="22" value="9" step="0.5"></div>
+          </div>
+          <div class="param">
+            <label id="labG">重力加速度 g</label><span class="v" id="gV">9.81 m s⁻²</span>
+            <div class="ctrl">
+              <div class="seg" id="gSeg">
+                <button type="button" data-g="9.81" class="on">9.81</button>
+                <button type="button" data-g="10">10</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="hint" id="teachHint">預設：離地 1.0 m 發射、空氣密度 1.20 kg m⁻³、噴嘴流量係數 0.90。以下結果標示為課堂估算。</p>
+      </section>
+    </div>
+  </div>
+
+  <details class="notes" open>
+    <summary id="sumLearn">學習目標、用法同模型假設</summary>
+    <div class="body" id="notesBody"></div>
+  </details>
+
+  <footer class="foot">
+    <span id="credit">原創課堂互動教材 · 可離線使用 · 非實驗室級彈道預測</span>
+    <a href="index.html" id="footBack">返回主頁</a>
+  </footer>
+</div>
+<script>
+
+(() => {
+  "use strict";
+
+  const RHO_W = 1000;
+  const RHO_AIR = 1.20;
+  const MU_AIR = 1.8e-5;
+  const GAMMA = 1.4;
+  const P_ATM = 101325;
+  const H_LAUNCH = 1.0;
+  const U_REF = 30;
+  const CD_NOZ = 0.90;
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const deg = (r) => r * 180 / Math.PI;
+  const rad = (d) => d * Math.PI / 180;
+  const hypot = Math.hypot;
+  const fmt = (x, n) => Number(x).toFixed(n);
+  const fmtG = (x) => {
+    if (x >= 100) return x.toFixed(0);
+    if (x >= 10) return x.toFixed(1);
+    return x.toFixed(2);
+  };
+
+  function interp(xs, x) {
+    if (x <= xs[0].x) return xs[0].r;
+    if (x >= xs[xs.length - 1].x) return xs[xs.length - 1].r;
+    for (let i = 0; i < xs.length - 1; i++) {
+      if (x <= xs[i + 1].x) {
+        const t = (x - xs[i].x) / Math.max(1e-12, xs[i + 1].x - xs[i].x);
+        return lerp(xs[i].r, xs[i + 1].r, t);
+      }
+    }
+    return xs[xs.length - 1].r;
+  }
+
+  function resampleProfile(pts, n) {
+    if (!pts.length) return [];
+    const L = pts[pts.length - 1].x;
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const x = L * i / n;
+      out.push({ x, r: Math.max(0, interp(pts, x)) });
+    }
+    return out;
+  }
+
+  function smoothProfile(pts) {
+    const a = pts.map((p) => ({ x: p.x, r: p.r }));
+    for (let k = 0; k < 2; k++) {
+      const b = a.map((p) => p.r);
+      for (let i = 1; i < a.length - 1; i++) {
+        a[i].r = 0.25 * b[i - 1] + 0.5 * b[i] + 0.25 * b[i + 1];
+      }
+    }
+    return a;
+  }
+
+  function trapIntegral(pts, fn) {
+    let s = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const dx = pts[i + 1].x - pts[i].x;
+      s += 0.5 * (fn(pts[i]) + fn(pts[i + 1])) * dx;
+    }
+    return s;
+  }
+
+  function volumeOf(pts) {
+    return Math.PI * trapIntegral(pts, (p) => p.r * p.r);
+  }
+
+  function wetArea(pts) {
+    let s = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const dx = pts[i + 1].x - pts[i].x;
+      const dr = pts[i + 1].r - pts[i].r;
+      const ds = hypot(dx, dr);
+      s += Math.PI * (pts[i].r + pts[i + 1].r) * ds;
+    }
+    return s;
+  }
+
+  function surfaceCentroid(pts) {
+    let m = 0, mx = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const dx = pts[i + 1].x - pts[i].x;
+      const dr = pts[i + 1].r - pts[i].r;
+      const ds = hypot(dx, dr);
+      const w = Math.PI * (pts[i].r + pts[i + 1].r) * ds;
+      const x = 0.5 * (pts[i].x + pts[i + 1].x);
+      m += w; mx += w * x;
+    }
+    return m > 0 ? mx / m : pts[pts.length - 1].x / 2;
+  }
+
+  function waterInterfaceX(pts, fillFrac) {
+    const V = volumeOf(pts);
+    const target = fillFrac * V;
+    const L = pts[pts.length - 1].x;
+    let lo = 0, hi = L, x = L * (1 - fillFrac);
+    for (let k = 0; k < 28; k++) {
+      x = 0.5 * (lo + hi);
+      const slice = pts.filter((p) => p.x >= x).map((p) => ({ x: p.x, r: p.r }));
+      if (!slice.length || slice[0].x > x) slice.unshift({ x, r: interp(pts, x) });
+      const v = volumeOf(slice);
+      if (v > target) lo = x; else hi = x;
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  function makeBottle(spec) {
+    const L = spec.H;
+    const R = spec.D / 2;
+    const rN = spec.neck / 2;
+    const n = 80;
+    const pts = [];
+    const aNose = spec.noseA * R;
+    const waist = spec.waist;
+    const wPos = spec.waistPos;
+    const shoulder = spec.shoulder;
+    const neckStart = spec.neckStart;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const x = t * L;
+      let r;
+      if (x <= aNose) {
+        const u = x / Math.max(1e-6, aNose);
+        const R0 = R * spec.noseR;
+        r = R0 * Math.sqrt(Math.max(0, 1 - (1 - u) * (1 - u) * (1 - spec.flat)));
+        r = lerp(0.15 * R0, r, Math.min(1, u * 1.15));
+      } else if (t < shoulder) {
+        const u = (t - aNose / L) / Math.max(1e-6, shoulder - aNose / L);
+        const rStart = R * spec.noseR;
+        let body = R;
+        if (waist < 0.99) {
+          const g = Math.exp(-Math.pow((t - wPos) / 0.13, 2));
+          body = R * (1 - (1 - waist) * g);
+        }
+        r = lerp(rStart, body, Math.min(1, u * 2.2));
+        if (u > 0.15) r = body;
+      } else if (t < neckStart) {
+        const u = (t - shoulder) / (neckStart - shoulder);
+        const s = u * u * (3 - 2 * u);
+        const rBody = (waist < 0.99)
+          ? R * (1 - (1 - waist) * Math.exp(-Math.pow((shoulder - wPos) / 0.13, 2)))
+          : R;
+        r = lerp(rBody, rN * 1.15, s);
+      } else {
+        const u = (t - neckStart) / (1 - neckStart);
+        r = lerp(rN * 1.15, rN, Math.min(1, u * 1.4));
+      }
+      pts.push({ x, r: Math.max(rN * 0.4, r) });
+    }
+    pts[0].r = 0;
+    pts[pts.length - 1].r = rN;
+    return snapVolume(pts, spec.V);
+  }
+
+  function snapVolume(pts, target) {
+    if (!target) return pts;
+    const rN = pts[pts.length - 1].r;
+    const L = pts[pts.length - 1].x;
+    let cut = 0.86;
+    let best = pts;
+    let bestErr = Math.abs(volumeOf(pts) - target);
+    for (let tries = 0; tries < 16; tries++) {
+      const out = pts.map((p) => {
+        const tau = p.x / L;
+        if (tau < cut) return { x: p.x, r: p.r };
+        const u = (tau - cut) / Math.max(1e-6, 1 - cut);
+        const s = u * u * (3 - 2 * u);
+        return { x: p.x, r: lerp(p.r, rN, s) };
+      });
+      out[0].r = 0;
+      out[out.length - 1].r = rN;
+      const err = Math.abs(volumeOf(out) - target);
+      if (err < bestErr) { best = out; bestErr = err; }
+      const V = volumeOf(out);
+      if (V > target * 1.05) cut -= 0.03;
+      else if (V < target * 0.97) cut += 0.015;
+      else return resampleProfile(out, pts.length - 1);
+    }
+    return resampleProfile(best, pts.length - 1);
+  }
+
+  const PRESETS = [
+    { id: "c330", zh: "330 mL 可樂樽", en: "330 mL cola", V: 330e-6, H: 0.180, D: 0.061, neck: 0.025, mass: 0.020, waist: 0.84, waistPos: 0.36, shoulder: 0.70, neckStart: 0.86, noseA: 0.70, noseR: 0.96, flat: 0.62, style: "cola" },
+    { id: "c500", zh: "500 mL 可樂樽（經典輪廓）", en: "500 mL cola (contour)", V: 500e-6, H: 0.225, D: 0.065, neck: 0.025, mass: 0.025, waist: 0.82, waistPos: 0.37, shoulder: 0.77, neckStart: 0.90, noseA: 0.68, noseR: 0.96, flat: 0.64, style: "cola" },
+    { id: "w600", zh: "600 mL 水樽／運動飲品", en: "600 mL water / sports", V: 600e-6, H: 0.230, D: 0.068, neck: 0.026, mass: 0.024, waist: 0.99, waistPos: 0.4, shoulder: 0.78, neckStart: 0.90, noseA: 0.85, noseR: 0.98, flat: 0.40, style: "cyl" },
+    { id: "c1250", zh: "1.25 L 可樂樽", en: "1.25 L cola", V: 1250e-6, H: 0.300, D: 0.082, neck: 0.028, mass: 0.042, waist: 0.83, waistPos: 0.36, shoulder: 0.82, neckStart: 0.92, noseA: 0.66, noseR: 0.96, flat: 0.62, style: "cola" },
+    { id: "c1500", zh: "1.5 L 可樂樽", en: "1.5 L cola", V: 1500e-6, H: 0.325, D: 0.092, neck: 0.028, mass: 0.048, waist: 0.82, waistPos: 0.37, shoulder: 0.78, neckStart: 0.90, noseA: 0.64, noseR: 0.97, flat: 0.63, style: "cola" },
+    { id: "d1500", zh: "1.5 L 蒸餾水樽（較高圓柱）", en: "1.5 L distilled water", V: 1500e-6, H: 0.345, D: 0.088, neck: 0.028, mass: 0.042, waist: 0.995, waistPos: 0.4, shoulder: 0.78, neckStart: 0.91, noseA: 0.90, noseR: 0.99, flat: 0.35, style: "cyl" },
+    { id: "c2000", zh: "2 L 可樂樽", en: "2 L cola", V: 2000e-6, H: 0.338, D: 0.108, neck: 0.028, mass: 0.058, waist: 0.84, waistPos: 0.35, shoulder: 0.77, neckStart: 0.90, noseA: 0.60, noseR: 0.97, flat: 0.66, style: "cola" }
+  ];
+
+  PRESETS.forEach((p) => { p.profile = makeBottle(p); });
+
+  /* ---------- i18n ---------- */
+  let lang = "zh";
+  const T = {
+    zh: {
+      back: "← 返回主頁",
+      eyebrow: "SHSS 物理虛擬實驗室 · 力學",
+      title: "水火箭風洞模擬",
+      subtitle: "手繪或選用膠樽外形與安定翼，觀察氣流與阻力，並估算射程。",
+      hBody: "1. 箭體外形（縱向截面）",
+      bodyHint: "只畫右半邊，左半會自動鏡像，成為旋轉體。座標以厘米為單位，對應真實膠樽大小。飛行時樽底朝前（鼻），瓶口／噴嘴在後。",
+      drawHint: "可先選膠樽，再拖動輪廓上嘅圓點改形（例如加尖鼻罩）。按「手繪右半」由鼻至尾畫一條輪廓線。",
+      undo: "復原", smooth: "平滑", clear: "清除手繪", drawMode: "手繪右半", drawOn: "繪畫中…再按結束",
+      hFin: "2. 安定翼（定風翼）",
+      labNFins: "數量", labPlan: "側視外形",
+      plan: { rect: "矩形", trap: "梯形", delta: "截尖三角", free: "手繪" },
+      labSpan: "翼展", labRoot: "根弦", labTip: "尖弦", labSweep: "前緣後掠",
+      finHint: "側視可見俯仰面嘅一對翼。翼展由箭體表面向外量度。手繪時，左便係貼住樽身嘅根部。",
+      hudFlow: "氣流由左向右 · 課堂風洞",
+      hRead: "課堂估算結果",
+      g1t: "升力／阻力係數對迎角",
+      g2t: "估算射程對發射角",
+      hTeach: "3. 發射條件（教師可調）",
+      labTheta: "發射角 θ", labP: "初始錶壓", labFill: "水量（佔外形容積）",
+      labMass: "空箭質量（連翼）", labNoz: "噴嘴直徑", labG: "重力加速度 g",
+      teachHint: "預設：離地 1.0 m 發射、空氣密度 1.20 kg m⁻³、噴嘴流量係數 0.90。以下結果標示為課堂估算。",
+      labStream: "流線", labPress: "壓力標記", labForce: "阻力／升力箭嘴", labWater: "顯示水量",
+      credit: "原創課堂互動教材 · 可離線使用 · 非實驗室級彈道預測",
+      footBack: "返回主頁",
+      sumLearn: "學習目標、用法同模型假設",
+      custom: "自訂外形",
+      dimH: "高度", dimD: "最大直徑", dimV: "外形推算容積", dimM: "預設空樽",
+      mCd: "阻力係數 Cd", mCl: "升力係數 CL", mRange: "估算射程", mApo: "估算最高點",
+      classroom: "課堂估算",
+      notes: `
+        <h3>學習目標</h3>
+        <ul>
+          <li>解釋迎角 α 如何影響流線、升力同阻力，並認識高迎角時嘅氣流分離（細長火箭＋平板安定翼，而唔係機翼翼型）。</li>
+          <li>由外形特徵推斷阻力來源：鼻錐鈍度、細長比 L/D、底部（船尾）面積，以及翼面積。</li>
+          <li>說明安定翼點樣把壓力中心移後，令火箭喺飛行中對準速度方向。</li>
+          <li>用簡化「推力段＋滑翔段」模型，比較不同設計同發射角嘅估算射程。</li>
+        </ul>
+        <h3>課堂用法</h3>
+        <ol>
+          <li>選一個常見膠樽，或手繪右半縱向截面（自動鏡像）。可拖動圓點加尖鼻罩。</li>
+          <li>設計安定翼：數量（一般 3 或 4）、側視外形同大小。</li>
+          <li>拉動迎角滑桿，觀察流線有冇貼住表面；高迎角時背風面會分離，阻力急升，升力見頂後下跌。</li>
+          <li>比較鈍鼻／尖鼻、有翼／無翼對 Cd 同射程嘅影響。</li>
+          <li>教師可改發射角、錶壓、水量、空箭質量、噴嘴直徑，以及 g = 9.81 或 10 m s⁻²。</li>
+        </ol>
+        <h3>模型假設（請向學生說明）</h3>
+        <ul>
+          <li>所有射程同力都係<strong>課堂估算</strong>，並非實驗室級預測。實際結果受發射架、風、密封、樽壁膨脹等影響。</li>
+          <li>風洞入面嘅迎角用嚟觀察氣流。穩定嘅火箭飛行途中大致會對準速度方向，迎角接近 0°；射程積分因此採用 Cd(α ≈ 0)。若安定不足，模型會改用翻滾時嘅較高有效阻力，並發出警告。</li>
+          <li>阻力：Cd ≈ Cd_鼻 + Cd_摩擦 + Cd_底 + Cd_翼 + 迎角項。參考面積 A 為最大橫截面積。摩擦用參考速率 30 m s⁻¹ 嘅湍流平板近似。高迎角時加入橫流阻力（近似 Allen–Perkins／Jorgensen），翼失速約 14°–16°，比機翼更「軟」。</li>
+          <li>推力段：水不可壓縮，空氣作絕熱膨脹（γ = 1.4）。噴出速率 v<sub>e</sub> = √(2 P<sub>錶</sub> / ρ<sub>水</sub>)，推力 F = C<sub>d,噴嘴</sub> · 2 P<sub>錶</sub> A<sub>噴嘴</sub>，C<sub>d,噴嘴</sub> = 0.90。水噴完後忽略殘餘空氣推力。其後只受重力同二次阻力。</li>
+          <li>穩定：以簡化壓力中心（箭體 + 翼）對比質心。水喺噴嘴一端（尾）。靜穩定裕度細過約 0.5 倍最大直徑時視為不穩。</li>
+          <li>膠樽高度、直徑同空質量為市面常見約值，並非某品牌規格。外形容積由旋轉體積分得出，可能同標示容量略有差別。</li>
+          <li>g 可選 9.81 或 10 m s⁻²（即 10 N kg⁻¹）。空氣密度固定 1.20 kg m⁻³，離地 1.0 m 發射，無風。</li>
+        </ul>`
+    },
+    en: {
+      back: "← Back to hub",
+      eyebrow: "SHSS Physics Lab · Mechanics",
+      title: "Water Rocket Wind Tunnel",
+      subtitle: "Design a bottle-and-fin shape, watch the flow and drag, and estimate range.",
+      hBody: "1. Body shape (longitudinal section)",
+      bodyHint: "Draw only the right half; the left half is mirrored to make a body of revolution. The scale is in centimetres. In flight the bottle base is the nose; the neck / nozzle is at the rear.",
+      drawHint: "Start from a preset, then drag the handles (for example to add a pointed nose). “Draw right half” lets you stroke a new outline from nose to tail.",
+      undo: "Undo", smooth: "Smooth", clear: "Reset outline", drawMode: "Draw right half", drawOn: "Drawing… tap again to end",
+      hFin: "2. Stabiliser fins",
+      labNFins: "Count", labPlan: "Side-view planform",
+      plan: { rect: "Rectangle", trap: "Trapezoid", delta: "Clipped delta", free: "Freehand" },
+      labSpan: "Span", labRoot: "Root chord", labTip: "Tip chord", labSweep: "LE sweep",
+      finHint: "The side view shows the pair of fins in the pitch plane. Span is measured outward from the body. For freehand, the root (against the bottle) is on the left.",
+      hudFlow: "Flow from the left · classroom tunnel",
+      hRead: "Classroom estimates",
+      g1t: "CL and Cd versus angle of attack",
+      g2t: "Estimated range versus launch angle",
+      hTeach: "3. Launch conditions (teacher)",
+      labTheta: "Launch angle θ", labP: "Initial gauge pressure", labFill: "Water fill (of shape volume)",
+      labMass: "Empty mass (incl. fins)", labNoz: "Nozzle diameter", labG: "Gravitational acceleration g",
+      teachHint: "Defaults: launch height 1.0 m, air density 1.20 kg m⁻³, nozzle discharge coefficient 0.90. Results are classroom estimates.",
+      labStream: "Streamlines", labPress: "Pressure marks", labForce: "Drag / lift arrows", labWater: "Show water fill",
+      credit: "Original classroom tool · works offline · not a lab-grade trajectory prediction",
+      footBack: "Back to hub",
+      sumLearn: "Learning goals, how to use, and model assumptions",
+      custom: "Custom shape",
+      dimH: "Height", dimD: "Max. diameter", dimV: "Volume from shape", dimM: "Typical empty bottle",
+      mCd: "Drag coefficient Cd", mCl: "Lift coefficient CL", mRange: "Estimated range", mApo: "Estimated apogee",
+      classroom: "classroom estimate",
+      notes: `
+        <h3>Learning goals</h3>
+        <ul>
+          <li>Explain how angle of attack α changes the streamlines, lift and drag, and recognise flow separation at high α (a slender rocket with flat fins, not a cambered aerofoil).</li>
+          <li>Infer sources of drag from the shape: nose bluntness, fineness ratio L/D, base (boat-tail) area, and fin area.</li>
+          <li>Describe how fins move the centre of pressure aft so the rocket points along its velocity.</li>
+          <li>Compare estimated range for different designs and launch angles with a simple thrust-plus-coast model.</li>
+        </ul>
+        <h3>How to use</h3>
+        <ol>
+          <li>Pick a common PET bottle, or draw the right-hand half of the side view (it is mirrored). Drag handles to add a nose cone.</li>
+          <li>Design the fins: count (usually 3 or 4), planform and size.</li>
+          <li>Move the α slider and watch whether the flow stays attached. At high α the leeward side separates, drag rises and lift peaks then falls.</li>
+          <li>Compare a blunt vs pointed nose, and fins vs no fins, in Cd and range.</li>
+          <li>The teacher can change launch angle, pressure, fill fraction, empty mass, nozzle diameter, and g = 9.81 or 10 m s⁻².</li>
+        </ol>
+        <h3>Model assumptions (share these with the class)</h3>
+        <ul>
+          <li>All ranges and forces are <strong>classroom estimates</strong>, not lab-grade predictions. A real flight also depends on the launcher, wind, seals and bottle stretch.</li>
+          <li>The tunnel angle of attack is for studying the flow. A stable rocket weathercocks so that α ≈ 0° in flight; the range integral therefore uses Cd(α ≈ 0). If the design is unstable, the model switches to a higher tumbling drag and shows a warning.</li>
+          <li>Drag: Cd ≈ Cd_nose + Cd_skin + Cd_base + Cd_fins + α terms. The reference area A is the maximum cross-section. Skin friction uses a turbulent flat-plate estimate at 30 m s⁻¹. At high α a cross-flow term (Allen–Perkins / Jorgensen style) is added. Fin stall is around 14°–16° and is softer than a wing stall.</li>
+          <li>Thrust phase: incompressible water and adiabatic air (γ = 1.4). Exhaust speed v<sub>e</sub> = √(2 P<sub>gauge</sub> / ρ<sub>water</sub>), thrust F = C<sub>d,noz</sub> · 2 P<sub>gauge</sub> A<sub>noz</sub>, with C<sub>d,noz</sub> = 0.90. Residual air thrust after burnout is neglected. The coast phase has gravity and quadratic drag only.</li>
+          <li>Stability: a simplified centre-of-pressure (body + fins) is compared with the centre of mass. Water sits at the nozzle (aft) end. A static margin below about 0.5 body diameters is treated as unstable.</li>
+          <li>Heights, diameters and empty masses are typical market values, not a brand specification. The geometric volume may differ slightly from the labelled capacity.</li>
+          <li>g may be 9.81 or 10 m s⁻² (i.e. 10 N kg⁻¹). Air density is 1.20 kg m⁻³, launch height 1.0 m, no wind.</li>
+        </ul>`
+    }
+  };
+
+  function applyLang() {
+    const t = T[lang];
+    document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+    $("backLink").textContent = t.back;
+    $("eyebrow").textContent = t.eyebrow;
+    $("title").textContent = t.title;
+    $("subtitle").textContent = t.subtitle;
+    $("hBody").textContent = t.hBody;
+    $("bodyHint").textContent = t.bodyHint;
+    $("drawHint").textContent = t.drawHint;
+    $("btnUndo").textContent = t.undo;
+    $("btnSmooth").textContent = t.smooth;
+    $("btnClear").textContent = t.clear;
+    $("btnDrawMode").textContent = state.drawing ? t.drawOn : t.drawMode;
+    $("hFin").textContent = t.hFin;
+    $("labNFins").textContent = t.labNFins;
+    $("labPlan").textContent = t.labPlan;
+    $("labSpan").textContent = t.labSpan;
+    $("labRoot").textContent = t.labRoot;
+    $("labTip").textContent = t.labTip;
+    $("labSweep").textContent = t.labSweep;
+    $("finHint").textContent = t.finHint;
+    $("hudFlow").textContent = t.hudFlow;
+    $("hRead").textContent = t.hRead;
+    $("g1t").textContent = t.g1t;
+    $("g2t").textContent = t.g2t;
+    $("hTeach").textContent = t.hTeach;
+    $("labTheta").textContent = t.labTheta;
+    $("labP").textContent = t.labP;
+    $("labFill").textContent = t.labFill;
+    $("labMass").textContent = t.labMass;
+    $("labNoz").textContent = t.labNoz;
+    $("labG").textContent = t.labG;
+    $("teachHint").textContent = t.teachHint;
+    $("labStream").textContent = t.labStream;
+    $("labPress").textContent = t.labPress;
+    $("labForce").textContent = t.labForce;
+    $("labWater").textContent = t.labWater;
+    $("credit").textContent = t.credit;
+    $("footBack").textContent = t.footBack;
+    $("sumLearn").textContent = t.sumLearn;
+    $("notesBody").innerHTML = t.notes;
+    document.querySelectorAll("#finPlan button").forEach((b) => {
+      b.textContent = t.plan[b.dataset.p];
+    });
+    document.querySelectorAll(".lang span").forEach((s) => {
+      s.classList.toggle("on", s.dataset.l === lang);
+    });
+    renderPresets();
+    updateStaticLabels();
+    refresh(true);
+  }
+
+  /* ---------- state ---------- */
+  const state = {
+    preset: "c1500",
+    profile: PRESETS.find((p) => p.id === "c1500").profile.map((p) => ({ ...p })),
+    history: [],
+    drawing: false,
+    drawStroke: [],
+    dragIdx: -1,
+    nFins: 3,
+    plan: "rect",
+    finSpan: 0.040,
+    finRoot: 0.050,
+    finTip: 0.028,
+    finSweep: 18,
+    finFree: null,
+    alpha: 2,
+    theta: 45,
+    pressBar: 5,
+    fill: 0.33,
+    mass: 0.054,
+    nozMm: 9,
+    g: 9.81,
+    showStream: true,
+    showPress: true,
+    showForce: true,
+    showWater: true,
+    massTouched: false
+  };
+
+  function currentPreset() {
+    return PRESETS.find((p) => p.id === state.preset) || null;
+  }
+
+  function pushHistory() {
+    state.history.push(state.profile.map((p) => ({ x: p.x, r: p.r })));
+    if (state.history.length > 40) state.history.shift();
+  }
+
+  /* ---------- fins ---------- */
+  function finPolyLocal() {
+    // Body axis: x along body, y outward (span). Root at y=0, from x=xLE to x=xTE.
+    // Returns polygon in (x along body, y span) with y>=0.
+    const L = state.profile[state.profile.length - 1].x;
+    const cRoot = state.finRoot;
+    const cTip = state.plan === "rect" ? state.finRoot : state.finTip;
+    const b = state.finSpan;
+    const sweep = rad(state.plan === "rect" ? 0 : state.finSweep);
+    const xTE = L - 0.006;
+    const xLE = xTE - cRoot;
+    if (state.plan === "free" && state.finFree && state.finFree.length > 2) {
+      return state.finFree.map((p) => ({ x: xLE + p.x, y: p.y }));
+    }
+    const xLEtip = xLE + b * Math.tan(sweep);
+    const xTEtip = xLEtip + cTip;
+    return [
+      { x: xLE, y: 0 },
+      { x: xLEtip, y: b },
+      { x: xTEtip, y: b },
+      { x: xTE, y: 0 }
+    ];
+  }
+
+  function finAreaOne() {
+    const poly = finPolyLocal();
+    let a = 0;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      a += (poly[j].x * poly[i].y - poly[i].x * poly[j].y);
+    }
+    return Math.abs(a) / 2;
+  }
+
+  function finCentroidX() {
+    const poly = finPolyLocal();
+    let a = 0, cx = 0;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const c = poly[j].x * poly[i].y - poly[i].x * poly[j].y;
+      a += c;
+      cx += (poly[j].x + poly[i].x) * c;
+    }
+    if (Math.abs(a) < 1e-12) return state.profile[state.profile.length - 1].x;
+    return cx / (3 * a);
+  }
+
+  function defaultFinMass() {
+    // ~3 g per fin as foam / plastic card, zero if no fins
+    return state.nFins * 0.003;
+  }
+
+  function presetDryMass() {
+    const p = currentPreset();
+    const bottle = p ? p.mass : Math.max(0.015, 1380 * 0.00035 * wetArea(state.profile));
+    return bottle + defaultFinMass();
+  }
+
+  function suggestFinsForBody() {
+    const L = state.profile[state.profile.length - 1].x;
+    let rMax = 0;
+    state.profile.forEach((p) => { if (p.r > rMax) rMax = p.r; });
+    const D = 2 * rMax;
+    state.finSpan = clamp(0.58 * D, 0.022, 0.085);
+    state.finRoot = clamp(0.17 * L, 0.032, 0.085);
+    if (state.plan === "rect") state.finTip = state.finRoot;
+    else state.finTip = clamp(state.finRoot * 0.55, 0.012, state.finRoot);
+    if (state.plan === "rect") state.finSweep = 0;
+    else if (state.plan === "delta") state.finSweep = 28;
+    else state.finSweep = 18;
+    syncFinSliders();
+  }
+
+  function syncFinSliders() {
+    const a = $("finSpan"), b = $("finRoot"), c = $("finTip"), d = $("finSweep");
+    if (!a) return;
+    a.value = Math.round(state.finSpan * 1000);
+    b.value = Math.round(state.finRoot * 1000);
+    c.value = Math.round(state.finTip * 1000);
+    d.value = Math.round(state.finSweep);
+  }
+
+  /* ---------- aero ---------- */
+  function shapeMetrics() {
+    const pts = state.profile;
+    const L = pts[pts.length - 1].x;
+    let rMax = 0, xMax = 0;
+    pts.forEach((p) => { if (p.r > rMax) { rMax = p.r; xMax = p.x; } });
+    const A = Math.PI * rMax * rMax;
+    const fineness = L / (2 * rMax);
+    let x90 = L;
+    for (let i = 0; i < pts.length; i++) {
+      if (pts[i].r >= 0.9 * rMax) { x90 = pts[i].x; break; }
+    }
+    const blunt = 1 / (1 + x90 / rMax);
+    const rRear = pts[pts.length - 1].r;
+    // Effective base: if rear taper steeper than ~18°, separate earlier
+    let rBase = rRear;
+    for (let i = pts.length - 2; i > pts.length * 0.45; i--) {
+      const dx = pts[i + 1].x - pts[i].x;
+      const dr = pts[i + 1].r - pts[i].r;
+      if (dx > 0 && Math.abs(Math.atan2(-dr, dx)) > rad(18) && pts[i].r > rBase * 1.15) {
+        rBase = pts[i].r;
+        break;
+      }
+    }
+    const Abase = Math.PI * rBase * rBase;
+    const boat = clamp(1 - (rBase - rRear) / Math.max(rMax, 1e-6), 0, 1);
+    const Swet = wetArea(pts);
+    const V = volumeOf(pts);
+    const xCgDry = surfaceCentroid(pts);
+    return { L, rMax, xMax, A, fineness, blunt, rRear, rBase, Abase, boat, Swet, V, xCgDry };
+  }
+
+  function aeroAt(alphaDeg, metrics) {
+    const m = metrics || shapeMetrics();
+    const a = rad(alphaDeg);
+    const sa = Math.sin(a), ca = Math.cos(a);
+    const Re = RHO_AIR * U_REF * m.L / MU_AIR;
+    const Cf = 0.074 / Math.pow(Math.max(Re, 1e4), 0.2);
+    const form = 1 + 1.5 / Math.pow(Math.max(m.fineness, 1.2), 1.5);
+    const CdSkin = Cf * form * (m.Swet / m.A);
+    const CdNose = 0.06 + 0.52 * Math.pow(m.blunt, 1.55);
+    const CdBase = (0.20 - 0.10 * m.boat) * (m.Abase / m.A);
+    const S1 = finAreaOne();
+    const SfinTot = state.nFins * S1;
+    const CdFin0 = state.nFins === 0 ? 0 : 0.018 * (SfinTot / m.A) + 0.008;
+    const Cd0 = CdNose + CdSkin + CdBase + CdFin0;
+
+    const b = Math.max(state.finSpan, 1e-4);
+    const AR = S1 > 0 ? (b * b) / S1 : 1;
+    const ClaTheory = 2 * Math.PI * AR / (2 + Math.sqrt(4 + AR * AR));
+    const kTB = 1 + (2 * m.rMax) / (2 * m.rMax + 2 * b);
+    const ClaFin = state.nFins === 0 ? 0 : ClaTheory * kTB * (SfinTot / m.A) * (state.nFins === 3 ? 0.75 : 1);
+    const ClaBody = 2.0; // slender-body CN_α per rad, ~referenced to A, times sin2α/2 later
+    const aStall = rad(15);
+    const soft = 1 / (1 + Math.exp((Math.abs(a) - aStall) / rad(2.8)));
+    // Body normal force ~ 2 sinα |sinα| style plus linear fin lift
+    const CN_body = ClaBody * sa * Math.abs(sa);
+    const CN_fin = ClaFin * a * soft;
+    const CN = CN_body + CN_fin;
+    const CA = Cd0 * (1 + 0.12 * sa * sa);
+    let CL = CN * ca - CA * sa;
+    let Cd = CA * ca + CN * Math.abs(sa);
+    // Cross-flow / stall drag on side area
+    const A_side = trapIntegral(state.profile, (p) => 2 * p.r) + (state.nFins > 0 ? 2 * S1 : 0);
+    const CdCF = 1.1 * (A_side / m.A) * sa * sa * (0.35 + 0.65 * (1 - soft));
+    Cd += CdCF;
+    if (Math.abs(alphaDeg) > 1) {
+      // keep signs: lift positive when alpha positive
+      CL = Math.sign(a || 1) * Math.abs(CL);
+    }
+    return { Cd0, Cd, CL, CdNose, CdSkin, CdBase, CdFin0, CdCF, ClaFin, SfinTot, AR, soft, aStall };
+  }
+
+  function stability(metrics, aero) {
+    const m = metrics;
+    const fillX = waterInterfaceX(state.profile, state.fill);
+    const Vw = state.fill * m.V;
+    const mw = Vw * RHO_W;
+    const md = state.mass;
+    // Water CG: centroid of aft volume
+    const tail = [];
+    const pts = state.profile;
+    tail.push({ x: fillX, r: interp(pts, fillX) });
+    pts.forEach((p) => { if (p.x > fillX) tail.push(p); });
+    const xW = tail.length > 1
+      ? trapIntegral(tail, (p) => p.x * p.r * p.r) / Math.max(1e-12, trapIntegral(tail, (p) => p.r * p.r))
+      : m.L;
+    // Coast / late-thrust: still some water at start; report start-of-flight and empty
+    const xCg0 = (md * m.xCgDry + mw * xW) / (md + mw);
+    const xCgE = m.xCgDry;
+    const xBodyCP = 0.46 * m.L;
+    const xFinCP = state.nFins > 0 ? finCentroidX() : xBodyCP;
+    const CNaB = 2.0;
+    const CNaF = aero.ClaFin || 0;
+    const xCp = (CNaB * xBodyCP + CNaF * xFinCP) / Math.max(1e-6, CNaB + CNaF);
+    const sm0 = (xCp - xCg0) / (2 * m.rMax);
+    const smE = (xCp - xCgE) / (2 * m.rMax);
+    const stable = smE >= 0.35 && state.nFins >= 3;
+    const marginal = !stable && smE >= 0 && state.nFins >= 3;
+    return { fillX, mw, xW, xCg0, xCgE, xCp, sm0, smE, stable, marginal };
+  }
+
+  /* ---------- flight ---------- */
+  function simulateFlight(opt) {
+    const theta = rad(opt.thetaDeg);
+    const g = opt.g;
+    const m = opt.metrics;
+    const aero0 = opt.aero0;
+    const st = opt.stab;
+    const Vtot = m.V;
+    const A = m.A;
+    const An = Math.PI * Math.pow(opt.noz / 2, 2);
+    const CdFly = st.stable ? aero0.Cd0 : (st.marginal ? aero0.Cd0 * 1.8 + 0.25 : 1.15);
+    let mw = opt.fill * Vtot * RHO_W;
+    let md = opt.mass;
+    let Vw = opt.fill * Vtot;
+    let Vair = Math.max(1e-7, Vtot - Vw);
+    let Pabs = opt.Pgauge + P_ATM;
+    const K = Pabs * Math.pow(Vair, GAMMA);
+
+    let x = 0, y = H_LAUNCH;
+    let vx = 0, vy = 0;
+    // short 0.25 m rail along theta
+    const rail = 0.25;
+    let t = 0;
+    const dt = 0.0015;
+    let apogee = y;
+    let burnoutV = 0, burnoutT = 0, thrusting = true;
+    const traj = [];
+    let steps = 0;
+    const maxSteps = 40000;
+
+    while (steps++ < maxSteps) {
+      const mtot = md + mw;
+      const v = hypot(vx, vy);
+      const flight = t > 0 && (v > 0.05 || y > H_LAUNCH + 0.02);
+
+      let Fx = 0, Fy = -mtot * g;
+      if (thrusting && mw > 1e-5 && Pabs > P_ATM + 2000) {
+        const Pg = Pabs - P_ATM;
+        const ve = Math.sqrt(Math.max(0, 2 * Pg / RHO_W));
+        const mdot = CD_NOZ * RHO_W * An * ve;
+        const F = CD_NOZ * 2 * Pg * An;
+        const axdir = flight && v > 0.4 ? vx / v : Math.cos(theta);
+        const aydir = flight && v > 0.4 ? vy / v : Math.sin(theta);
+        Fx += F * axdir;
+        Fy += F * aydir;
+        const dm = Math.min(mw, mdot * dt);
+        mw -= dm;
+        Vw = mw / RHO_W;
+        Vair = Math.max(1e-7, Vtot - Vw);
+        Pabs = K / Math.pow(Vair, GAMMA);
+        if (mw <= 1e-5) {
+          thrusting = false;
+          burnoutV = hypot(vx, vy);
+          burnoutT = t;
+        }
+      } else if (thrusting) {
+        thrusting = false;
+        burnoutV = hypot(vx, vy);
+        burnoutT = t;
+      }
+
+      if (v > 0.05) {
+        const D = 0.5 * RHO_AIR * v * v * CdFly * A;
+        Fx -= D * (vx / v);
+        Fy -= D * (vy / v);
+      }
+
+      const ax = Fx / mtot, ay = Fy / mtot;
+      vx += ax * dt;
+      vy += ay * dt;
+      x += vx * dt;
+      y += vy * dt;
+      t += dt;
+      if (y > apogee) apogee = y;
+      if (steps % 12 === 0) traj.push({ x, y });
+      // Rail constraint
+      if (hypot(x, y - H_LAUNCH) < rail && vy < 0 && t < 0.05) vy = Math.max(vy, 0);
+      if (y <= 0 && t > 0.05) {
+        if (vy !== 0) {
+          const k = y / vy;
+          x -= vx * k;
+          y = 0;
+        }
+        break;
+      }
+    }
+    if (burnoutT === 0) { burnoutV = hypot(vx, vy); burnoutT = t; }
+    return { range: Math.max(0, x), apogee, t, burnoutV, burnoutT, CdFly, traj };
+  }
+
+  function rangeVsAngle(metrics, stab) {
+    const aero0 = aeroAt(0, metrics);
+    const pts = [];
+    for (let th = 20; th <= 80; th += 5) {
+      const fl = simulateFlight({
+        thetaDeg: th, g: state.g, metrics, aero0, stab,
+        noz: state.nozMm / 1000, fill: state.fill, mass: state.mass,
+        Pgauge: state.pressBar * 1e5
+      });
+      pts.push({ th, range: fl.range, apogee: fl.apogee });
+    }
+    return pts;
+  }
+
+  /* ---------- linear solver for panels ---------- */
+  function solveLinear(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => row.slice().concat([b[i]]));
+    for (let i = 0; i < n; i++) {
+      let p = i;
+      for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
+      if (Math.abs(M[p][i]) < 1e-12) continue;
+      if (p !== i) { const tmp = M[i]; M[i] = M[p]; M[p] = tmp; }
+      const div = M[i][i];
+      for (let c = i; c <= n; c++) M[i][c] /= div;
+      for (let r = 0; r < n; r++) {
+        if (r === i) continue;
+        const f = M[r][i];
+        if (f === 0) continue;
+        for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c];
+      }
+    }
+    return M.map((row) => row[n]);
+  }
+
+  function sourceVel(px, py, ax, ay, bx, by, sigma) {
+    const dx = bx - ax, dy = by - ay;
+    const len = hypot(dx, dy);
+    if (len < 1e-10) return [0, 0];
+    const tx = dx / len, ty = dy / len;
+    const nx = ty, ny = -tx;
+    const r1x = px - ax, r1y = py - ay;
+    const r2x = px - bx, r2y = py - by;
+    const r1 = Math.max(hypot(r1x, r1y), 1e-10);
+    const r2 = Math.max(hypot(r2x, r2y), 1e-10);
+    const th1 = Math.atan2(r1x * nx + r1y * ny, r1x * tx + r1y * ty);
+    const th2 = Math.atan2(r2x * nx + r2y * ny, r2x * tx + r2y * ty);
+    let dth = th2 - th1;
+    if (dth > Math.PI) dth -= 2 * Math.PI;
+    if (dth < -Math.PI) dth += 2 * Math.PI;
+    const vt = (sigma / (2 * Math.PI)) * Math.log(r1 / r2);
+    const vn = (sigma / (2 * Math.PI)) * dth;
+    return [vt * tx + vn * nx, vt * ty + vn * ny];
+  }
+
+  function buildPanels(profile, alpha) {
+    const m = shapeMetrics();
+    const L = m.L;
+    const ca = Math.cos(rad(alpha)), sa = Math.sin(rad(alpha));
+    const rot = (x, y) => [x * ca - y * sa, x * sa + y * ca];
+    // Center body around mid-length
+    const x0 = L / 2;
+    const upper = [];
+    const lower = [];
+    const nSamp = 28;
+    for (let i = 0; i <= nSamp; i++) {
+      const x = L * i / nSamp;
+      const r = interp(profile, x);
+      upper.push({ x, y: r });
+      lower.push({ x, y: -r });
+    }
+    // Insert pitch-plane fins into upper / lower outlines
+    let outline = [];
+    if (state.nFins > 0) {
+      const fin = finPolyLocal();
+      const attach = (side) => {
+        const s = side; // +1 upper
+        const body = side > 0 ? upper : lower;
+        const pts = [];
+        const xRoot0 = fin[0].x, xRoot1 = fin[fin.length - 1].x;
+        let i0 = 0, i1 = body.length - 1;
+        for (let i = 0; i < body.length; i++) if (body[i].x <= xRoot0) i0 = i;
+        for (let i = body.length - 1; i >= 0; i--) if (body[i].x >= xRoot1) i1 = i;
+        for (let i = 0; i <= i0; i++) pts.push(body[i]);
+        const seq = fin.map((p) => ({ x: p.x, y: s * (interp(profile, clamp(p.x, 0, L)) + p.y) }));
+        if (s < 0) {
+          for (let i = 0; i < seq.length; i++) pts.push(seq[i]);
+        } else {
+          for (let i = 0; i < seq.length; i++) pts.push(seq[i]);
+        }
+        for (let i = i1; i < body.length; i++) pts.push(body[i]);
+        return pts;
+      };
+      const U = attach(1);
+      const Lo = attach(-1);
+      outline = U.concat(Lo.slice().reverse());
+    } else {
+      outline = upper.concat(lower.slice().reverse());
+    }
+    // Close and rotate
+    const world = outline.map((p) => {
+      const [x, y] = rot(p.x - x0, p.y);
+      return { x, y };
+    });
+    if (world.length && (world[0].x !== world[world.length - 1].x || world[0].y !== world[world.length - 1].y)) {
+      world.push({ x: world[0].x, y: world[0].y });
+    }
+    // Panels
+    const panels = [];
+    for (let i = 0; i < world.length - 1; i++) {
+      const ax = world[i].x, ay = world[i].y, bx = world[i + 1].x, by = world[i + 1].y;
+      const len = hypot(bx - ax, by - ay);
+      if (len < 1e-5) continue;
+      const tx = (bx - ax) / len, ty = (by - ay) / len;
+      const nx = ty, ny = -tx; // right normal; outline is CCW (upper then reversed lower) so outward is right? 
+      // upper goes nose->tail (left to right), then lower tail->nose. That's clockwise actually!
+      // upper left-to-right, jump to lower at tail, lower right-to-left: clockwise. Right normal points inward.
+      // So outward = left normal = (-ty, tx)
+      const ox = -ty, oy = tx;
+      panels.push({
+        ax, ay, bx, by, len,
+        mx: 0.5 * (ax + bx), my: 0.5 * (ay + by),
+        nx: ox, ny: oy, tx, ty
+      });
+    }
+    return { panels, world, x0, L, rot, ca, sa };
+  }
+
+  function solveFlow(bundle) {
+    const U = 1;
+    const ps = bundle.panels;
+    const n = ps.length;
+    if (n < 8) return null;
+    const A = Array.from({ length: n }, () => Array(n).fill(0));
+    const b = new Array(n);
+    for (let i = 0; i < n; i++) {
+      b[i] = -U * ps[i].nx; // uniform flow in +x, cancel normal
+      for (let j = 0; j < n; j++) {
+        if (i === j) { A[i][j] = 0.5; continue; }
+        const v = sourceVel(ps[i].mx, ps[i].my, ps[j].ax, ps[j].ay, ps[j].bx, ps[j].by, 1);
+        A[i][j] = v[0] * ps[i].nx + v[1] * ps[i].ny;
+      }
+    }
+    const sigma = solveLinear(A, b);
+    if (!sigma || sigma.some((s) => !Number.isFinite(s))) {
+      bundle.sigma = ps.map(() => 0);
+      return bundle;
+    }
+    bundle.sigma = sigma;
+    return bundle;
+  }
+
+  function flowVel(px, py, bundle, circ) {
+    let vx = 1, vy = 0;
+    const ps = bundle.panels;
+    for (let i = 0; i < ps.length; i++) {
+      const v = sourceVel(px, py, ps[i].ax, ps[i].ay, ps[i].bx, ps[i].by, bundle.sigma[i]);
+      vx += v[0]; vy += v[1];
+    }
+    if (!Number.isFinite(vx) || !Number.isFinite(vy)) { vx = 1; vy = 0; }
+    if (circ && Math.abs(circ.G) > 1e-8) {
+      const rx = px - circ.x, ry = py - circ.y;
+      const r2 = rx * rx + ry * ry + 1e-6;
+      vx += -circ.G * ry / (2 * Math.PI * r2);
+      vy += circ.G * rx / (2 * Math.PI * r2);
+    }
+    return [vx, vy];
+  }
+
+  function pointInPoly(x, y, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+      const inter = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi + 1e-15) + xi);
+      if (inter) inside = !inside;
+    }
+    return inside;
+  }
+
+
+  /* ---------- draw editor ---------- */
+  const drawC = $("draw");
+  const drawX = drawC.getContext("2d");
+
+  function drawScale() {
+    const W = drawC.width, H = drawC.height;
+    const padT = 40, padB = 52, padX = 44;
+    const y0 = padT, y1 = H - padB;
+    const L = state.profile[state.profile.length - 1].x;
+    let rMax = 0;
+    state.profile.forEach((pt) => { if (pt.r > rMax) rMax = pt.r; });
+    const span = state.nFins > 0 ? state.finSpan : 0;
+    const cmH = Math.min(0.42, Math.max(0.20, L + 0.045));
+    const cmR = Math.min(0.095, Math.max(0.045, rMax + span + 0.012));
+    const pxPerM = Math.min((y1 - y0) / cmH, (W / 2 - padX) / cmR);
+    const cx = W / 2;
+    return { W, H, padT, padB, padX, y0, y1, cmH, cmR, pxPerM, cx };
+  }
+
+  function bodyToCanvas(x, r, S) {
+    return { px: S.cx + r * S.pxPerM, py: S.y0 + x * S.pxPerM };
+  }
+  function canvasToBody(px, py, S) {
+    const x = clamp((py - S.y0) / S.pxPerM, 0, Math.max(state.profile[state.profile.length - 1].x, 0.05));
+    const r = Math.abs(px - S.cx) / S.pxPerM;
+    return { x, r };
+  }
+
+  function renderDraw() {
+    const S = drawScale();
+    const ctx = drawX;
+    ctx.clearRect(0, 0, S.W, S.H);
+    ctx.fillStyle = "#0d1524";
+    ctx.fillRect(0, 0, S.W, S.H);
+    // grid every 2 cm
+    ctx.strokeStyle = "rgba(255,255,255,.06)";
+    ctx.lineWidth = 1;
+    for (let cm = 0; cm <= Math.ceil(S.cmH * 100); cm += 2) {
+      const y = S.y0 + (cm / 100) * S.pxPerM;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S.W, y); ctx.stroke();
+    }
+    for (let cm = -8; cm <= 8; cm += 1) {
+      const x = S.cx + (cm / 100) * S.pxPerM;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, S.H); ctx.stroke();
+    }
+    // axis
+    ctx.strokeStyle = "rgba(90,208,255,.45)";
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(S.cx, S.y0 - 8); ctx.lineTo(S.cx, S.y1 + 8); ctx.stroke();
+    ctx.setLineDash([]);
+    // labels
+    ctx.fillStyle = "#9aa8c2";
+    ctx.font = "22px ui-monospace, monospace";
+    ctx.fillText(lang === "zh" ? "鼻（樽底）" : "nose (base)", S.cx + 14, S.y0 - 8);
+    const L = state.profile[state.profile.length - 1].x;
+    const tail = bodyToCanvas(L, 0, S);
+    ctx.fillText(lang === "zh" ? "噴嘴" : "nozzle", S.cx + 14, Math.min(S.H - 10, tail.py + 24));
+    ctx.font = "18px ui-monospace, monospace";
+    const cmMax = Math.ceil(S.cmH * 100 / 5) * 5;
+    for (let cm = 0; cm <= cmMax; cm += 5) {
+      const y = S.y0 + (cm / 100) * S.pxPerM;
+      if (y > S.y1 + 8) break;
+      ctx.fillText(cm + " cm", 8, y + 6);
+    }
+
+    const pts = state.profile;
+    const waterOn = state.showWater;
+    const fillX = waterInterfaceX(pts, state.fill);
+
+    function trace(side) {
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const q = bodyToCanvas(p.x, side * p.r, S);
+        if (i === 0) ctx.moveTo(q.px, q.py); else ctx.lineTo(q.px, q.py);
+      });
+    }
+
+    // water
+    if (waterOn) {
+      ctx.beginPath();
+      let started = false;
+      pts.forEach((p) => {
+        if (p.x < fillX) return;
+        const q = bodyToCanvas(p.x, p.r, S);
+        if (!started) { ctx.moveTo(q.px, q.py); started = true; }
+        else ctx.lineTo(q.px, q.py);
+      });
+      for (let i = pts.length - 1; i >= 0; i--) {
+        if (pts[i].x < fillX) continue;
+        const q = bodyToCanvas(pts[i].x, -pts[i].r, S);
+        ctx.lineTo(q.px, q.py);
+      }
+      const q0 = bodyToCanvas(fillX, interp(pts, fillX), S);
+      const q1 = bodyToCanvas(fillX, -interp(pts, fillX), S);
+      // close across interface already by path
+      ctx.closePath();
+      ctx.fillStyle = "rgba(70,170,255,.28)";
+      ctx.fill();
+    }
+
+    // body fill
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const q = bodyToCanvas(p.x, p.r, S);
+      if (i === 0) ctx.moveTo(q.px, q.py); else ctx.lineTo(q.px, q.py);
+    });
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const q = bodyToCanvas(pts[i].x, -pts[i].r, S);
+      ctx.lineTo(q.px, q.py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "rgba(90,208,255,.10)";
+    ctx.fill();
+    ctx.strokeStyle = "#8be0ff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // fins in editor (side, both)
+    if (state.nFins > 0) {
+      const fin = finPolyLocal();
+      ctx.fillStyle = "rgba(255,193,74,.35)";
+      ctx.strokeStyle = "#ffc14a";
+      ctx.lineWidth = 2;
+      [1, -1].forEach((s) => {
+        ctx.beginPath();
+        fin.forEach((p, i) => {
+          const r0 = interp(pts, clamp(p.x, 0, L));
+          const q = bodyToCanvas(p.x, s * (r0 + p.y), S);
+          if (i === 0) ctx.moveTo(q.px, q.py); else ctx.lineTo(q.px, q.py);
+        });
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      });
+    }
+
+    // handles on right half
+    const handles = resampleProfile(pts, 18);
+    handles.forEach((p) => {
+      const q = bodyToCanvas(p.x, p.r, S);
+      ctx.beginPath();
+      ctx.arc(q.px, q.py, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#151d2d";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#5ad0ff";
+      ctx.stroke();
+    });
+
+    // live stroke
+    if (state.drawStroke.length > 1) {
+      ctx.strokeStyle = "#ffc14a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      state.drawStroke.forEach((p, i) => {
+        const q = bodyToCanvas(p.x, p.r, S);
+        if (i === 0) ctx.moveTo(q.px, q.py); else ctx.lineTo(q.px, q.py);
+      });
+      ctx.stroke();
+    }
+  }
+
+  function nearestHandle(px, py) {
+    const S = drawScale();
+    const handles = resampleProfile(state.profile, 18);
+    let best = -1, bestD = 16;
+    handles.forEach((p, i) => {
+      const q = bodyToCanvas(p.x, p.r, S);
+      const d = hypot(q.px - px, q.py - py);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return { idx: best, handles };
+  }
+
+  function pointerPos(ev, canvas) {
+    const r = canvas.getBoundingClientRect();
+    const sx = canvas.width / r.width, sy = canvas.height / r.height;
+    const t = ev.touches ? ev.touches[0] || ev.changedTouches[0] : ev;
+    return { x: (t.clientX - r.left) * sx, y: (t.clientY - r.top) * sy };
+  }
+
+  function commitStroke(stroke) {
+    if (stroke.length < 4) return;
+    const L0 = state.profile[state.profile.length - 1].x;
+    // If the stroke covers most of the length, replace; else patch local r
+    const xs = stroke.map((p) => p.x);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    pushHistory();
+    if (maxX - minX > 0.45 * L0) {
+      const sorted = stroke.slice().sort((a, b) => a.x - b.x);
+      const merged = [];
+      const n = 50;
+      const L = Math.max(maxX, L0 * 0.6);
+      for (let i = 0; i <= n; i++) {
+        const x = L * i / n;
+        merged.push({ x, r: Math.max(0.004, interp(sorted, x)) });
+      }
+      state.profile = smoothProfile(merged);
+      state.preset = null;
+    } else {
+      const sorted = stroke.slice().sort((a, b) => a.x - b.x);
+      state.profile = state.profile.map((p) => {
+        if (p.x < minX - 0.005 || p.x > maxX + 0.005) return { ...p };
+        return { x: p.x, r: Math.max(0.004, interp(sorted, p.x)) };
+      });
+      state.preset = null;
+    }
+    if (!state.massTouched) state.mass = presetDryMass();
+  }
+
+  function bindDraw() {
+    const c = drawC;
+    const down = (ev) => {
+      ev.preventDefault();
+      const p = pointerPos(ev, c);
+      const S = drawScale();
+      if (state.drawing) {
+        const b = canvasToBody(p.x, p.y, S);
+        state.drawStroke = [{ x: b.x, r: Math.max(0.003, b.r) }];
+        return;
+      }
+      const hit = nearestHandle(p.x, p.y);
+      if (hit.idx >= 0) {
+        pushHistory();
+        state.dragIdx = hit.idx;
+        state.dragHandles = hit.handles;
+      }
+    };
+    const move = (ev) => {
+      if (!state.drawing && state.dragIdx < 0 && !state.drawStroke.length) return;
+      ev.preventDefault();
+      const p = pointerPos(ev, c);
+      const S = drawScale();
+      const b = canvasToBody(p.x, p.y, S);
+      if (state.drawing || state.drawStroke.length) {
+        state.drawStroke.push({ x: b.x, r: Math.max(0.003, b.r) });
+        renderDraw();
+        return;
+      }
+      if (state.dragIdx >= 0) {
+        const handles = state.dragHandles;
+        handles[state.dragIdx].r = clamp(b.r, 0.003, 0.08);
+        // also allow stretching length if dragging last/first along axis? skip
+        const L = state.profile[state.profile.length - 1].x;
+        const src = handles.map((h) => ({ x: h.x, r: h.r }));
+        state.profile = resampleProfile(src, 60);
+        // keep original length
+        if (Math.abs(state.profile[state.profile.length - 1].x - L) > 1e-6) {
+          state.profile.forEach((pt) => { /* length already from handles */ });
+        }
+        state.preset = null;
+        if (!state.massTouched) state.mass = presetDryMass();
+        refresh();
+      }
+    };
+    const up = (ev) => {
+      if (state.drawStroke.length) {
+        commitStroke(state.drawStroke);
+        state.drawStroke = [];
+        refresh(true);
+      }
+      state.dragIdx = -1;
+    };
+    c.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    c.addEventListener("touchstart", down, { passive: false });
+    window.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("touchend", up);
+  }
+
+  /* ---------- fin editor ---------- */
+  const finC = $("finDraw");
+  const finX = finC.getContext("2d");
+
+  function renderFinEditor() {
+    const ctx = finX;
+    const W = finC.width, H = finC.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#0d1524";
+    ctx.fillRect(0, 0, W, H);
+    // body wall on the left, span to the right, chord vertical (nose up on screen? root chord along y)
+    // Layout: x canvas = span, y canvas = along body (TE at bottom)
+    const pad = { l: 70, r: 24, t: 20, b: 28 };
+    const spanMax = 0.09, chordMax = 0.12;
+    const sx = (W - pad.l - pad.r) / spanMax;
+    const sy = (H - pad.t - pad.b) / chordMax;
+    const L = state.profile[state.profile.length - 1].x;
+    const poly = finPolyLocal();
+    const xTE = Math.max(...poly.map((p) => p.x));
+    const toC = (p) => ({
+      x: pad.l + p.y * sx,
+      y: pad.t + (xTE - p.x) * sy
+    });
+    ctx.strokeStyle = "rgba(255,255,255,.06)";
+    ctx.lineWidth = 1;
+    for (let cm = 0; cm <= 9; cm++) {
+      const x = pad.l + (cm / 100) * sx;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    }
+    ctx.fillStyle = "#9aa8c2";
+    ctx.font = "18px ui-monospace, monospace";
+    ctx.fillText(lang === "zh" ? "根（樽身）" : "root", 8, H / 2);
+    ctx.fillText(lang === "zh" ? "尖" : "tip", W - 40, 28);
+    ctx.fillStyle = "rgba(255,193,74,.55)";
+    ctx.strokeStyle = "#ffd56a";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    poly.forEach((p, i) => {
+      const q = toC(p);
+      if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+    });
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    if (state.plan === "free" && state.finFreeStroke) {
+      ctx.strokeStyle = "#5ad0ff";
+      ctx.beginPath();
+      state.finFreeStroke.forEach((p, i) => {
+        const q = toC({ x: (poly[0] ? poly[0].x : 0) + p.x, y: p.y });
+        if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      });
+      ctx.stroke();
+    }
+    state._finMap = { pad, sx, sy, xTE, toC, L };
+  }
+
+  function bindFinDraw() {
+    const c = finC;
+    const toBody = (px, py) => {
+      const M = state._finMap;
+      const ySpan = (px - M.pad.l) / M.sx;
+      const xBodyFromTE = (py - M.pad.t) / M.sy;
+      const xLocal = (M.xTE - state.profile[state.profile.length - 1].x + 0.006) + (state.finRoot) - xBodyFromTE;
+      // simpler: store as (x along chord from LE, y span)
+      return { x: clamp(M.xTE - (py - M.pad.t) / M.sy - (M.xTE - (finPolyLocal()[0]?.x || 0)), -0.02, 0.15), y: clamp(ySpan, 0, 0.10) };
+    };
+    const down = (ev) => {
+      if (state.plan !== "free") return;
+      ev.preventDefault();
+      const p = pointerPos(ev, c);
+      const M = state._finMap;
+      const y = clamp((p.x - M.pad.l) / M.sx, 0, 0.10);
+      const xFromLE = clamp((M.pad.t + state.finRoot * M.sy - p.y) / M.sy, -0.01, 0.14);
+      state.finFreeStroke = [{ x: xFromLE, y }];
+      renderFinEditor();
+    };
+    const move = (ev) => {
+      if (!state.finFreeStroke) return;
+      ev.preventDefault();
+      const p = pointerPos(ev, c);
+      const M = state._finMap;
+      const y = clamp((p.x - M.pad.l) / M.sx, 0, 0.10);
+      const xFromLE = clamp((M.pad.t + state.finRoot * M.sy - p.y) / M.sy, -0.01, 0.14);
+      state.finFreeStroke.push({ x: xFromLE, y });
+      renderFinEditor();
+    };
+    const up = () => {
+      if (!state.finFreeStroke || state.finFreeStroke.length < 4) { state.finFreeStroke = null; return; }
+      // Interpret stroke as outline; take upper envelope of span vs chord, then close along root
+      const st = state.finFreeStroke;
+      const xs = st.map((p) => p.x);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const n = 16;
+      const top = [], bot = [];
+      for (let i = 0; i <= n; i++) {
+        const x = minX + (maxX - minX) * i / n;
+        const near = st.filter((p) => Math.abs(p.x - x) < (maxX - minX) / n + 0.002);
+        const ys = near.length ? near.map((p) => p.y) : [interp(st.map((p) => ({ x: p.x, r: p.y })), x)];
+        const yMax = Math.max(...ys, 0.004);
+        top.push({ x, y: yMax });
+      }
+      state.finFree = [{ x: top[0].x, y: 0 }, ...top, { x: top[top.length - 1].x, y: 0 }];
+      state.finFreeStroke = null;
+      if (!state.massTouched) state.mass = presetDryMass();
+      refresh(true);
+    };
+    c.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  }
+
+  /* ---------- wind tunnel ---------- */
+  const tunC = $("tunnel");
+  const tunX = tunC.getContext("2d");
+  let flowBundle = null;
+  let flowDirty = true;
+  let particles = [];
+  let dashT = 0;
+
+  function tunnelMap() {
+    const W = tunC.width, H = tunC.height;
+    const m = shapeMetrics();
+    const margin = 90;
+    const pxPerM = Math.min((W - 180) / (m.L * 1.55), (H - 80) / (m.rMax * 2 + state.finSpan * 2 + 0.12));
+    return { W, H, cx: W * 0.46, cy: H * 0.52, pxPerM, m };
+  }
+
+  function rebuildFlow() {
+    const b = buildPanels(state.profile, state.alpha);
+    try { flowBundle = solveFlow(b); }
+    catch (e) { flowBundle = b; flowBundle.sigma = b.panels.map(() => 0); }
+    flowDirty = false;
+  }
+
+  function renderTunnel(dt) {
+    if (flowDirty || !flowBundle) rebuildFlow();
+    const ctx = tunX;
+    const M = tunnelMap();
+    const W = M.W, H = M.H;
+    ctx.clearRect(0, 0, W, H);
+    // background
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0a1220");
+    g.addColorStop(1, "#070b14");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    // faint grid
+    ctx.strokeStyle = "rgba(90,208,255,.05)";
+    ctx.lineWidth = 1;
+    for (let y = 40; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (let x = 40; x < W; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+
+    const worldTo = (x, y) => ({ X: M.cx + x * M.pxPerM, Y: M.cy - y * M.pxPerM });
+    const toWorld = (X, Y) => ({ x: (X - M.cx) / M.pxPerM, y: (M.cy - Y) / M.pxPerM });
+
+    const aero = aeroAt(state.alpha, M.m);
+    const sep = Math.max(0, (Math.abs(state.alpha) - 10) / 12);
+    const leewardUp = state.alpha > 0; // nose up, leeward is +y in body? After rotation, leeward is "above" in screen if alpha>0
+
+    // Streamlines
+    if (state.showStream && flowBundle && flowBundle.sigma) {
+      const nLines = 17;
+      const yMin = -0.14, yMax = 0.14;
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < nLines; i++) {
+        const y0 = lerp(yMin, yMax, i / (nLines - 1));
+        const path = [];
+        let x = toWorld(20, 0).x, y = y0;
+        if (pointInPoly(x, y, flowBundle.world)) continue;
+        let hitSep = false;
+        for (let s = 0; s < 420; s++) {
+          if (pointInPoly(x, y, flowBundle.world)) {
+            // back out and stop so lines do not cross the body
+            break;
+          }
+          const w = worldTo(x, y);
+          if (w.X > W - 10 || w.Y < 8 || w.Y > H - 8) break;
+          path.push(w);
+          let [vx, vy] = flowVel(x, y, flowBundle, circulation(M.m, aero));
+          // Separation: on leeward after mid body, bleed velocity toward free stream and add wake
+          if (sep > 0) {
+            const body = toBodyFrame(x, y, M.m);
+            if (body && body.xb > 0.15 * M.m.L) {
+              const lee = leewardUp ? body.yb > 0 : body.yb < 0;
+              if (lee && body.yb * Math.sign(body.yb) > interp(state.profile, clamp(body.xb, 0, M.m.L)) * 0.15) {
+                const k = clamp(sep * (body.xb / M.m.L), 0, 1);
+                vx = lerp(vx, 0.55 + 0.2 * sep, k);
+                vy = lerp(vy, (leewardUp ? 0.12 : -0.12) * sep + 0.04 * Math.sin(body.xb * 40 + dashT * 3), k);
+                if (k > 0.45) hitSep = true;
+              }
+            }
+          }
+          const sp = Math.max(0.15, hypot(vx, vy));
+          const ds = 0.0045 * (80 / Math.max(M.pxPerM, 40));
+          x += vx / sp * ds;
+          y += vy / sp * ds;
+        }
+        if (path.length < 2) continue;
+        ctx.beginPath();
+        path.forEach((p, k) => { if (k === 0) ctx.moveTo(p.X, p.Y); else ctx.lineTo(p.X, p.Y); });
+        ctx.strokeStyle = hitSep ? "rgba(110,200,255,.42)" : "rgba(110,200,255,.82)";
+        ctx.setLineDash([5, 7]);
+        ctx.lineDashOffset = -dashT * 22;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // particles
+    if (state.showStream) {
+      if (particles.length < 90) {
+        for (let k = 0; k < 6; k++) {
+          particles.push({
+            x: toWorld(12, 0).x,
+            y: lerp(-0.13, 0.13, Math.random()),
+            life: Math.random() * 80
+          });
+        }
+      }
+      ctx.fillStyle = "rgba(180,230,255,.85)";
+      const next = [];
+      particles.forEach((p) => {
+        if (!flowBundle || !flowBundle.sigma) return;
+        if (pointInPoly(p.x, p.y, flowBundle.world)) return;
+        let [vx, vy] = flowVel(p.x, p.y, flowBundle, circulation(M.m, aero));
+        if (sep > 0) {
+          const body = toBodyFrame(p.x, p.y, M.m);
+          if (body && body.xb > 0.15 * M.m.L) {
+            const lee = leewardUp ? body.yb > 0 : body.yb < 0;
+            if (lee) {
+              const k = clamp(sep * (body.xb / M.m.L), 0, 1);
+              vx = lerp(vx, 0.55, k);
+              vy = lerp(vy, (leewardUp ? 0.12 : -0.12) * sep, k);
+            }
+          }
+        }
+        const sp = Math.max(0.2, hypot(vx, vy));
+        p.x += vx / sp * 0.0038 * (dt / 16);
+        p.y += vy / sp * 0.0038 * (dt / 16);
+        p.life++;
+        const w = worldTo(p.x, p.y);
+        if (w.X < W - 8 && w.Y > 0 && w.Y < H && p.life < 220) {
+          ctx.beginPath(); ctx.arc(w.X, w.Y, 2.1, 0, Math.PI * 2); ctx.fill();
+          next.push(p);
+        }
+      });
+      particles = next;
+    }
+
+    // Wake shade at high alpha
+    if (sep > 0.05 && flowBundle) {
+      ctx.fillStyle = `rgba(255,107,107,${0.05 + 0.10 * sep})`;
+      const tail = flowBundle.world.reduce((a, p) => p.x > a.x ? p : a, flowBundle.world[0]);
+      const w0 = worldTo(tail.x, tail.y);
+      ctx.beginPath();
+      ctx.moveTo(w0.X, M.cy - 20);
+      ctx.quadraticCurveTo(w0.X + 80, M.cy + (leewardUp ? -70 : 70) * sep, W, M.cy + (leewardUp ? -90 : 90) * sep);
+      ctx.lineTo(W, M.cy + (leewardUp ? 40 : -40));
+      ctx.quadraticCurveTo(w0.X + 40, M.cy, w0.X, M.cy + 20);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    drawRocket(ctx, M);
+    if (state.showPress) drawPressure(ctx, M, aero);
+    if (state.showForce) drawForces(ctx, M, aero);
+    drawAlphaAnnot(ctx, M);
+
+    if (sep > 0.35) {
+      ctx.fillStyle = "rgba(255,107,107,.92)";
+      ctx.font = "700 22px Noto Sans TC, sans-serif";
+      ctx.fillText(lang === "zh" ? "氣流分離／近失速" : "Separation / near stall", 28, H - 24);
+    }
+  }
+
+  function circulation(metrics, aero) {
+    // Place a weak vortex near mid-fin for visualisation, scaled by CL
+    const L = metrics.L;
+    const ca = Math.cos(rad(state.alpha)), sa = Math.sin(rad(state.alpha));
+    const xf = (state.nFins > 0 ? finCentroidX() : L * 0.6) - L / 2;
+    const [x, y] = [xf * ca, xf * sa];
+    const G = 0.18 * aero.CL * metrics.L;
+    return { x, y, G };
+  }
+
+  function toBodyFrame(x, y, metrics) {
+    const ca = Math.cos(rad(state.alpha)), sa = Math.sin(rad(state.alpha));
+    // world was rot(xbody - L/2, r)
+    const xb = x * ca + y * sa + metrics.L / 2;
+    const yb = -x * sa + y * ca;
+    if (xb < -0.02 || xb > metrics.L + 0.02) return null;
+    return { xb, yb };
+  }
+
+  function drawRocket(ctx, M) {
+    if (!flowBundle) return;
+    const poly = flowBundle.world;
+    ctx.beginPath();
+    poly.forEach((p, i) => {
+      const w = { X: M.cx + p.x * M.pxPerM, Y: M.cy - p.y * M.pxPerM };
+      if (i === 0) ctx.moveTo(w.X, w.Y); else ctx.lineTo(w.X, w.Y);
+    });
+    ctx.closePath();
+    const fill = ctx.createLinearGradient(0, 0, 0, M.H);
+    fill.addColorStop(0, "rgba(200, 232, 245, .55)");
+    fill.addColorStop(1, "rgba(90, 160, 190, .42)");
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    if (state.showWater) {
+      const fillX = waterInterfaceX(state.profile, state.fill);
+      const ca = Math.cos(rad(state.alpha)), sa = Math.sin(rad(state.alpha));
+      const pts = state.profile;
+      const x0 = M.m.L / 2;
+      ctx.save();
+      ctx.clip();
+      ctx.beginPath();
+      let first = true;
+      const add = (xb, r) => {
+        const x = (xb - x0) * ca - r * sa;
+        const y = (xb - x0) * sa + r * ca;
+        const X = M.cx + x * M.pxPerM, Y = M.cy - y * M.pxPerM;
+        if (first) { ctx.moveTo(X, Y); first = false; } else ctx.lineTo(X, Y);
+      };
+      const rI = interp(pts, fillX);
+      add(fillX, rI);
+      pts.forEach((p) => { if (p.x > fillX) add(p.x, p.r); });
+      for (let i = pts.length - 1; i >= 0; i--) if (pts[i].x > fillX) add(pts[i].x, -pts[i].r);
+      add(fillX, -rI);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(40,140,230,.55)";
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = "rgba(230,248,255,.95)";
+    ctx.stroke();
+
+    // dashed body axis (chord)
+    const L = M.m.L, x0 = L / 2;
+    const ca = Math.cos(rad(state.alpha)), sa = Math.sin(rad(state.alpha));
+    const p0 = { X: M.cx + (-x0) * ca * M.pxPerM, Y: M.cy - (-x0) * sa * M.pxPerM };
+    const p1 = { X: M.cx + (L - x0) * ca * M.pxPerM, Y: M.cy - (L - x0) * sa * M.pxPerM };
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "rgba(255,193,74,.75)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(p0.X, p0.Y); ctx.lineTo(p1.X, p1.Y); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function surfaceNormalWorld(xb, side, M) {
+    const L = M.m.L;
+    const r = interp(state.profile, xb);
+    const dr = (interp(state.profile, Math.min(L, xb + 0.004)) - interp(state.profile, Math.max(0, xb - 0.004))) / 0.008;
+    // body tangent in body frame: (1, side*dr), normal outward ≈ (-side*dr, side) normalized? 
+    // meridian: (dx, side dr). Outward: rotate 90 depending on side
+    let tx = 1, ty = side * dr;
+    const tl = hypot(tx, ty) || 1;
+    tx /= tl; ty /= tl;
+    // outward: for upper side=+1, rotate tangent 90 CCW from body interior... outward is (-ty, tx) wait
+    // tangent along body nose to tail: (1, side*dr). Inward toward axis is toward y=0, so inward = (0, -side) roughly.
+    let nx = -ty, ny = tx;
+    // ensure outward: ny should have sign of side at mid (dr=0): ny = tx = 1, need sign side
+    if (ny * side < 0) { nx = -nx; ny = -ny; }
+    const ca = Math.cos(rad(state.alpha)), sa = Math.sin(rad(state.alpha));
+    return {
+      x: (xb - L / 2) * ca - side * r * sa,
+      y: (xb - L / 2) * sa + side * r * ca,
+      nx: nx * ca - ny * sa,
+      ny: nx * sa + ny * ca
+    };
+  }
+
+  function drawPressure(ctx, M, aero) {
+    const L = M.m.L;
+    const n = 12;
+    for (let i = 1; i < n; i++) {
+      const xb = L * (0.08 + 0.84 * i / n);
+      [1, -1].forEach((side) => {
+        const s = surfaceNormalWorld(xb, side, M);
+        // Qualitative Cp: windward high P (red, outward ticks small / inward push), leeward low P (violet)
+        const bodyY = side; // + upper
+        const windward = (state.alpha >= 0 && side < 0) || (state.alpha < 0 && side > 0);
+        const nearNose = xb < 0.25 * L;
+        const sep = Math.max(0, (Math.abs(state.alpha) - 10) / 12);
+        const lee = !windward;
+        let mag = 8 + 10 * Math.abs(Math.sin(rad(state.alpha)));
+        if (nearNose) mag += 4;
+        if (lee && sep > 0) mag *= 0.65;
+        const X = M.cx + s.x * M.pxPerM, Y = M.cy - s.y * M.pxPerM;
+        const dir = windward ? 1 : -1; // windward: arrows toward surface (pressure), leeward: off the surface (suction)
+        const len = mag * (windward ? 1 : 0.9);
+        const ex = X + s.nx * dir * len * 0.15 * M.pxPerM * 20;
+        // scale in pixels
+        const px = s.nx * dir * (windward ? 16 : 14);
+        const py = -s.ny * dir * (windward ? 16 : 14);
+        ctx.strokeStyle = windward ? "rgba(255,107,107,.85)" : "rgba(185,164,255,.9)";
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.lineWidth = 1.7;
+        arrow(ctx, X + (windward ? px : 0), Y + (windward ? py : 0), X + (windward ? 0 : px), Y + (windward ? 0 : py));
+      });
+    }
+  }
+
+  function arrow(ctx, x0, y0, x1, y1) {
+    const dx = x1 - x0, dy = y1 - y0;
+    const L = hypot(dx, dy) || 1;
+    const ux = dx / L, uy = dy / L;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * 8 + uy * 5, y1 - uy * 8 - ux * 5);
+    ctx.lineTo(x1 - ux * 8 - uy * 5, y1 - uy * 8 + ux * 5);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawForces(ctx, M, aero) {
+    const A = M.m.A;
+    const q = 0.5 * RHO_AIR * U_REF * U_REF;
+    const D = q * aero.Cd * A;
+    const Lft = q * aero.CL * A;
+    const Fmax = Math.max(D, Math.abs(Lft), 0.25);
+    const scale = 100 / Fmax;
+    const origin = { X: M.cx, Y: M.cy };
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = "#ff6b6b";
+    ctx.fillStyle = "#ff6b6b";
+    arrow(ctx, origin.X, origin.Y, origin.X + D * scale, origin.Y);
+    ctx.strokeStyle = "#b9a4ff";
+    ctx.fillStyle = "#b9a4ff";
+    arrow(ctx, origin.X, origin.Y, origin.X, origin.Y - Lft * scale);
+    ctx.font = "700 18px Noto Sans TC, sans-serif";
+    ctx.fillStyle = "rgba(7,11,20,.72)";
+    const boxX = 22, boxY = M.H - 92, boxW = 250, boxH = 74;
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeStyle = "rgba(255,255,255,.14)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+    ctx.fillStyle = "#ff6b6b";
+    ctx.fillText((lang === "zh" ? "阻力 D ≈ " : "Drag D ≈ ") + fmtG(D) + " N", boxX + 12, boxY + 28);
+    ctx.fillStyle = "#b9a4ff";
+    ctx.fillText((lang === "zh" ? "升力 L ≈ " : "Lift L ≈ ") + fmtG(Lft) + " N", boxX + 12, boxY + 50);
+    ctx.font = "15px ui-monospace, monospace";
+    ctx.fillStyle = "#9aa8c2";
+    ctx.fillText("U = 30 m s⁻¹", boxX + 12, boxY + 68);
+  }
+
+  function drawAlphaAnnot(ctx, M) {
+    const L = M.m.L, x0 = L / 2;
+    const ca = Math.cos(rad(state.alpha)), sa = Math.sin(rad(state.alpha));
+    const nose = { X: M.cx + (-x0 * ca) * M.pxPerM, Y: M.cy - (-x0 * sa) * M.pxPerM };
+    // velocity / horizon line through mid
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = "rgba(255,255,255,.28)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(40, M.cy); ctx.lineTo(M.W - 40, M.cy); ctx.stroke();
+    ctx.setLineDash([]);
+    // alpha arc at nose
+    const r = 46;
+    ctx.strokeStyle = "#ffc14a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(nose.X, nose.Y, r, 0, -rad(state.alpha), state.alpha > 0);
+    ctx.stroke();
+    ctx.fillStyle = "#ffc14a";
+    ctx.font = "700 20px ui-monospace, monospace";
+    ctx.fillText("α", nose.X + r + 6, nose.Y - 8);
+  }
+
+  /* ---------- graphs ---------- */
+  function renderGraphs(metrics) {
+    const a0 = aeroAt(0, metrics);
+    const cur = aeroAt(state.alpha, metrics);
+    const clC = $("graphCL"), ctx = clC.getContext("2d");
+    const W = clC.width, H = clC.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#0d1524";
+    ctx.fillRect(0, 0, W, H);
+    const pad = { l: 52, r: 16, t: 16, b: 40 };
+    const aMin = -5, aMax = 25;
+    let cMin = -0.2, cMax = 1.4;
+    const samples = [];
+    for (let a = aMin; a <= aMax; a += 0.5) samples.push({ a, ...aeroAt(a, metrics) });
+    samples.forEach((s) => {
+      cMax = Math.max(cMax, s.Cd, s.CL, 0.2);
+      cMin = Math.min(cMin, s.CL, s.Cd, 0);
+    });
+    cMax *= 1.12;
+    const xOf = (a) => pad.l + (a - aMin) / (aMax - aMin) * (W - pad.l - pad.r);
+    const yOf = (c) => pad.t + (cMax - c) / (cMax - cMin) * (H - pad.t - pad.b);
+    // stall shade
+    ctx.fillStyle = "rgba(255,107,107,.10)";
+    ctx.fillRect(xOf(15), pad.t, xOf(aMax) - xOf(15), H - pad.t - pad.b);
+    ctx.fillStyle = "#9aa8c2";
+    ctx.font = "16px ui-monospace, monospace";
+    ctx.fillText(lang === "zh" ? "分離／失速區" : "separation / stall", xOf(15) + 6, pad.t + 18);
+    // axes
+    ctx.strokeStyle = "rgba(255,255,255,.2)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+    ctx.fillStyle = "#9aa8c2";
+    for (let a = 0; a <= 25; a += 5) {
+      const x = xOf(a);
+      ctx.fillText(String(a), x - 8, H - pad.b + 18);
+    }
+    ctx.fillText("α / °", W / 2 - 10, H - 8);
+    {
+      const step = cMax > 2 ? 0.5 : 0.2;
+      const n0 = Math.ceil(cMin / step - 1e-9);
+      const n1 = Math.floor(cMax / step + 1e-9);
+      for (let n = n0; n <= n1; n++) {
+        const c = n * step;
+        const y = yOf(c);
+        ctx.fillText(c.toFixed(1), 8, y + 4);
+      }
+    }
+    function strokeSeries(key, color) {
+      ctx.beginPath();
+      samples.forEach((s, i) => {
+        const x = xOf(s.a), y = yOf(s[key]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    }
+    strokeSeries("CL", "#b9a4ff");
+    strokeSeries("Cd", "#ff6b6b");
+    // current
+    ctx.fillStyle = "#ffc14a";
+    ctx.beginPath(); ctx.arc(xOf(state.alpha), yOf(cur.CL), 5, 0, 6.3); ctx.fill();
+    ctx.fillStyle = "#ffa0a0";
+    ctx.beginPath(); ctx.arc(xOf(state.alpha), yOf(cur.Cd), 5, 0, 6.3); ctx.fill();
+    ctx.font = "16px sans-serif";
+    ctx.fillStyle = "#b9a4ff"; ctx.fillText("CL", W - 50, yOf(samples[samples.length - 1].CL) - 8);
+    ctx.fillStyle = "#ff6b6b"; ctx.fillText("Cd", W - 50, yOf(samples[samples.length - 1].Cd) + 16);
+
+    // range graph
+    const rc = $("graphRange"), rx = rc.getContext("2d");
+    const Wr = rc.width, Hr = rc.height;
+    rx.clearRect(0, 0, Wr, Hr);
+    rx.fillStyle = "#0d1524";
+    rx.fillRect(0, 0, Wr, Hr);
+    const stab = stability(metrics, a0);
+    const pts = rangeVsAngle(metrics, stab);
+    const pad2 = { l: 52, r: 16, t: 16, b: 40 };
+    const rMax = Math.max(20, ...pts.map((p) => p.range)) * 1.15;
+    const xR = (th) => pad2.l + (th - 20) / 60 * (Wr - pad2.l - pad2.r);
+    const yR = (rg) => pad2.t + (rMax - rg) / rMax * (Hr - pad2.t - pad2.b);
+    rx.strokeStyle = "rgba(255,255,255,.2)";
+    rx.beginPath(); rx.moveTo(pad2.l, pad2.t); rx.lineTo(pad2.l, Hr - pad2.b); rx.lineTo(Wr - pad2.r, Hr - pad2.b); rx.stroke();
+    rx.fillStyle = "#9aa8c2";
+    rx.font = "16px ui-monospace, monospace";
+    for (let th = 20; th <= 80; th += 10) rx.fillText(String(th), xR(th) - 8, Hr - pad2.b + 18);
+    rx.fillText(lang === "zh" ? "發射角 θ / °" : "launch angle θ / °", Wr / 2 - 40, Hr - 8);
+    rx.fillText("m", 10, 18);
+    for (let k = 0; k <= 4; k++) {
+      const rg = rMax * k / 4;
+      rx.fillText(fmtG(rg), 8, yR(rg) + 4);
+    }
+    rx.beginPath();
+    pts.forEach((p, i) => { const x = xR(p.th), y = yR(p.range); if (i === 0) rx.moveTo(x, y); else rx.lineTo(x, y); });
+    rx.strokeStyle = "#2ec9c0";
+    rx.lineWidth = 2.6;
+    rx.stroke();
+    const curF = simulateFlight({
+      thetaDeg: state.theta, g: state.g, metrics, aero0: a0, stab,
+      noz: state.nozMm / 1000, fill: state.fill, mass: state.mass, Pgauge: state.pressBar * 1e5
+    });
+    rx.fillStyle = "#ffc14a";
+    rx.beginPath(); rx.arc(xR(state.theta), yR(curF.range), 6, 0, 6.3); rx.fill();
+    return { cur, a0, stab, flight: curF, pts };
+  }
+
+  /* ---------- UI readouts ---------- */
+  function updateStaticLabels() {
+    $("alphaV").textContent = fmt(state.alpha, 1) + "°";
+    $("hudAlpha").innerHTML = (lang === "zh" ? "迎角 α = " : "α = ") + "<b>" + fmt(state.alpha, 1) + "°</b>";
+    $("thetaV").textContent = state.theta + "°";
+    $("pressV").textContent = fmt(state.pressBar, 1) + " bar  (" + fmt(state.pressBar * 100, 0) + " kPa)";
+    $("fillV").textContent = Math.round(state.fill * 100) + "%";
+    $("massV").textContent = Math.round(state.mass * 1000) + " g";
+    $("nozV").textContent = fmt(state.nozMm, 1) + " mm";
+    $("gV").textContent = state.g === 10 ? "10 m s⁻²" : "9.81 m s⁻²";
+    $("finSpanV").textContent = fmt(state.finSpan * 100, 1) + " cm";
+    $("finRootV").textContent = fmt(state.finRoot * 100, 1) + " cm";
+    $("finTipV").textContent = fmt(state.finTip * 100, 1) + " cm";
+    $("finSweepV").textContent = Math.round(state.finSweep) + "°";
+    $("mass").value = Math.round(state.mass * 1000);
+    const hideChord = state.plan === "rect";
+    $("finTip").closest(".row").style.display = hideChord ? "none" : "";
+    $("finSweep").closest(".row").style.display = hideChord ? "none" : "";
+  }
+
+  function renderPresets() {
+    const box = $("presets");
+    box.innerHTML = "";
+    PRESETS.forEach((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "preset" + (state.preset === p.id ? " on" : "");
+      b.innerHTML = miniBottleSVG(p) + "<span><b>" + (lang === "zh" ? p.zh : p.en) + "</b><small>" +
+        Math.round(p.H * 1000) / 10 + " cm × Ø " + Math.round(p.D * 1000) / 10 + " cm</small></span>";
+      b.addEventListener("click", () => {
+        state.preset = p.id;
+        pushHistory();
+        state.profile = p.profile.map((q) => ({ x: q.x, r: q.r }));
+        suggestFinsForBody();
+        state.massTouched = false;
+        state.mass = presetDryMass();
+        refresh(true);
+        renderPresets();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function miniBottleSVG(p) {
+    const pts = p.profile;
+    const L = p.H, R = p.D / 2;
+    let d = "";
+    pts.forEach((q, i) => {
+      const x = 14 + (q.r / R) * 10;
+      const y = 4 + (q.x / L) * 44;
+      d += (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1);
+    });
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const x = 14 - (pts[i].r / R) * 10;
+      const y = 4 + (pts[i].x / L) * 44;
+      d += "L" + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    d += "Z";
+    const col = p.style === "cola" ? "#ffb4a2" : "#9be7ff";
+    return '<svg viewBox="0 0 28 52" aria-hidden="true"><path d="' + d + '" fill="' + col + '" fill-opacity=".35" stroke="' + col + '" stroke-width="1.2"/></svg>';
+  }
+
+  function renderDims(metrics) {
+    const t = T[lang];
+    const p = currentPreset();
+    const Vml = metrics.V * 1e6;
+    const label = p && state.preset ? (lang === "zh" ? p.zh : p.en) : t.custom;
+    $("dims").innerHTML =
+      "<div><div>" + t.dimH + "</div><b>" + fmt(metrics.L * 100, 1) + " cm</b></div>" +
+      "<div><div>" + t.dimD + "</div><b>" + fmt(2 * metrics.rMax * 100, 1) + " cm</b></div>" +
+      "<div><div>" + t.dimV + "</div><b>" + fmt(Vml, 0) + " mL</b>" +
+      (p && p.V ? "<br><span>" + (lang === "zh" ? "標示 " : "labelled ") + fmt(p.V * 1e6, 0) + " mL</span>" : "") +
+      "</div>" +
+      "<div><div>" + t.dimM + "</div><b>" + (p ? Math.round(p.mass * 1000) + " g" : "—") + "</b></div>";
+  }
+
+  function renderMetrics(pack) {
+    const t = T[lang];
+    const { cur, flight, metrics, stab } = pack;
+    const items = [
+      { k: t.mCd, n: fmt(cur.Cd, 2), s: "", warn: false },
+      { k: t.mCl, n: (cur.CL < 0 ? "" : "") + fmt(cur.CL, 2), s: "", warn: false },
+      { k: t.mRange, n: fmtG(flight.range), s: "m", warn: !stab.stable, good: stab.stable },
+      { k: t.mApo, n: fmtG(flight.apogee), s: "m", warn: !stab.stable }
+    ];
+    $("metrics").innerHTML = items.map((it) =>
+      '<div class="metric' + (it.warn ? " warn" : it.good ? " good" : "") + '"><div class="k">' + it.k +
+      '</div><div class="n">' + it.n + (it.s ? "<small>" + it.s + "</small>" : "") + "</div></div>"
+    ).join("");
+  }
+
+  function renderThink(pack) {
+    const { cur, a0, flight, metrics, stab } = pack;
+    const zh = lang === "zh";
+    const bluntW = metrics.blunt > 0.62 ? (zh ? "鼻部頗鈍（膠樽底部朝前好常見），頭部壓力阻力較大。畫一個較尖嘅鼻罩通常會明顯降低 Cd。" : "The nose is quite blunt (typical when the bottle base flies first), so pressure drag at the head is large. A more pointed nose cone usually cuts Cd clearly.")
+      : metrics.blunt > 0.45 ? (zh ? "鼻部中等鈍度。" : "The nose has moderate bluntness.")
+      : (zh ? "鼻部較尖，頭部壓力阻力較細。" : "The nose is relatively pointed, so nose pressure drag is smaller.");
+    const fine = zh
+      ? ("細長比 L/D ≈ " + fmt(metrics.fineness, 1) + "。太矮肥（例如 2 L 樽）迎風面積大；較修長嘅樽摩擦面積較大但通常整體較利於減阻。")
+      : ("Fineness ratio L/D ≈ " + fmt(metrics.fineness, 1) + ". A squat bottle (e.g. 2 L) has a large frontal area; a slimmer bottle has more skin area but is often cleaner overall.");
+    const base = zh
+      ? ("底部／船尾：有效底部面積約為最大截面嘅 " + fmt(100 * metrics.Abase / metrics.A, 0) + "%。樽肩若緩緩收窄到瓶口，有助減低底部阻力。")
+      : ("Base / boat-tail: the effective base is about " + fmt(100 * metrics.Abase / metrics.A, 0) + "% of the maximum cross-section. A gradual shoulder down to the neck helps cut base drag.");
+    const fin = state.nFins === 0
+      ? (zh ? "未裝安定翼。壓力中心難以留在質心之後，飛行中容易翻滾，有效阻力會遠高於風洞在 α = 0° 讀到嘅 Cd。" : "No fins. The centre of pressure is unlikely to stay behind the centre of mass, so the rocket may tumble and the effective drag will be much higher than the tunnel Cd at α = 0°.")
+      : (zh ? (state.nFins + " 片安定翼，單翼面積約 " + fmt(finAreaOne() * 1e4, 1) + " cm²。翼本身會加一點外形阻力，但把壓力中心移後，令火箭對準氣流，整體射程通常更遠。")
+        : (state.nFins + " fins, about " + fmt(finAreaOne() * 1e4, 1) + " cm² each. Fins add a little profile drag but move the centre of pressure aft so the rocket points into the flow, and range is usually better."));
+    const stxt = stab.stable
+      ? (zh ? "現時估算靜穩定裕度約 " + fmt(stab.smE, 1) + " 倍最大直徑（空箭），屬較穩定設計。射程積分採用 Cd(α ≈ 0) = " + fmt(a0.Cd0, 2) + "。"
+        : "Estimated static margin ≈ " + fmt(stab.smE, 1) + " body diameters (empty), which is reasonably stable. The range integral uses Cd(α ≈ 0) = " + fmt(a0.Cd0, 2) + ".")
+      : stab.marginal
+      ? (zh ? "穩定裕度只得 " + fmt(stab.smE, 1) + " 倍直徑，偏邊際。模型已把飛行 Cd 提高作保守估算。" : "Static margin is only " + fmt(stab.smE, 1) + " diameters (marginal). The model raises flight Cd as a conservative estimate.")
+      : (zh ? "安定不足（空箭裕度 " + fmt(stab.smE, 1) + " 倍直徑）。飛行 Cd 改用約 " + fmt(flight.CdFly, 2) + " 模擬翻滾，射程會明顯偏短。"
+        : "Not stable enough (empty margin " + fmt(stab.smE, 1) + " diameters). Flight Cd is taken as about " + fmt(flight.CdFly, 2) + " to represent tumbling, so the range is much shorter.");
+    const parts = zh
+      ? ("現時迎角 " + fmt(state.alpha, 1) + "°：Cd = " + fmt(cur.Cd, 2) + "（鼻 " + fmt(cur.CdNose, 2) + "、摩擦 " + fmt(cur.CdSkin, 2) + "、底部 " + fmt(cur.CdBase, 2) + "、翼 " + fmt(cur.CdFin0, 2) + "，其餘來自迎角／橫流）。參考面積 A = " + fmt(metrics.A * 1e4, 1) + " cm²。")
+      : ("At α = " + fmt(state.alpha, 1) + "°, Cd = " + fmt(cur.Cd, 2) + " (nose " + fmt(cur.CdNose, 2) + ", skin " + fmt(cur.CdSkin, 2) + ", base " + fmt(cur.CdBase, 2) + ", fins " + fmt(cur.CdFin0, 2) + ", the rest from α / cross-flow). Reference area A = " + fmt(metrics.A * 1e4, 1) + " cm².");
+    const fly = zh
+      ? ("發射條件：θ = " + state.theta + "°，錶壓 " + fmt(state.pressBar, 1) + " bar，水量 " + Math.round(state.fill * 100) + "%（約 " + fmt(stab.mw, 2) + " kg），空箭 " + Math.round(state.mass * 1000) + " g，噴嘴 " + fmt(state.nozMm, 1) + " mm，g = " + state.g + " m s⁻²。估算燃盡速率 " + fmtG(flight.burnoutV) + " m s⁻¹，最高點 " + fmtG(flight.apogee) + " m，射程 " + fmtG(flight.range) + " m（課堂估算）。")
+      : ("Launch: θ = " + state.theta + "°, gauge " + fmt(state.pressBar, 1) + " bar, fill " + Math.round(state.fill * 100) + "% (about " + fmt(stab.mw, 2) + " kg), empty mass " + Math.round(state.mass * 1000) + " g, nozzle " + fmt(state.nozMm, 1) + " mm, g = " + state.g + " m s⁻². Estimated burnout speed " + fmtG(flight.burnoutV) + " m s⁻¹, apogee " + fmtG(flight.apogee) + " m, range " + fmtG(flight.range) + " m (classroom estimate).");
+    $("think").innerHTML = "<b>" + (zh ? "點樣由外形推斷：" : "How the shape is read: ") + "</b>" +
+      bluntW + " " + fine + " " + base + " " + fin + "<br><br>" + parts + " " + stxt + "<br><br>" + fly;
+
+    const warn = $("warn");
+    if (!stab.stable) {
+      warn.className = "warnbox show";
+      warn.innerHTML = stab.marginal
+        ? (zh ? "<b>注意：</b>安定裕度偏細。建議加大翼展或把翼再移近尾段，再比較射程曲線。" : "<b>Note:</b> The static margin is slim. Try a larger span or moving the fins further aft, then compare the range curve.")
+        : (zh ? "<b>警告：</b>呢個設計喺課堂模型中唔夠安定，射程數字只反映翻滾時嘅高阻力，唔好當成真實準射程。" : "<b>Warning:</b> This design is not stable in the classroom model. The range only reflects a high tumbling drag; do not treat it as a precise shot.");
+    } else {
+      warn.className = "warnbox";
+      warn.innerHTML = "";
+    }
+  }
+
+  /* ---------- refresh / loop ---------- */
+  let needsHeavy = true;
+  let lastPack = null;
+
+  function refresh(heavy) {
+    if (heavy) needsHeavy = true;
+    flowDirty = true;
+    updateStaticLabels();
+    const metrics = shapeMetrics();
+    renderDims(metrics);
+    renderDraw();
+    renderFinEditor();
+    if (heavy) {
+      const aeroPack = renderGraphs(metrics);
+      lastPack = { ...aeroPack, metrics };
+      renderMetrics(lastPack);
+      renderThink(lastPack);
+      needsHeavy = false;
+    } else if (lastPack) {
+      const cur = aeroAt(state.alpha, metrics);
+      lastPack.cur = cur;
+      renderMetrics({ ...lastPack, cur, metrics });
+    }
+  }
+
+  let acc = 0;
+  function loop(ts) {
+    if (!loop.t0) loop.t0 = ts;
+    const dt = Math.min(48, ts - loop.t0);
+    loop.t0 = ts;
+    dashT += dt / 1000;
+    acc += dt;
+    if (needsHeavy && acc > 80) { refresh(true); acc = 0; }
+    renderTunnel(dt);
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- bind controls ---------- */
+  function bind() {
+    $("langBtn").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+    $("btnUndo").addEventListener("click", () => {
+      if (!state.history.length) return;
+      state.profile = state.history.pop();
+      state.preset = null;
+      if (!state.massTouched) state.mass = presetDryMass();
+      refresh(true);
+      renderPresets();
+    });
+    $("btnSmooth").addEventListener("click", () => {
+      pushHistory();
+      state.profile = smoothProfile(state.profile);
+      state.preset = null;
+      refresh(true);
+      renderPresets();
+    });
+    $("btnClear").addEventListener("click", () => {
+      const p = currentPreset() || PRESETS.find((x) => x.id === "c1500");
+      pushHistory();
+      state.preset = p.id;
+      state.profile = p.profile.map((q) => ({ x: q.x, r: q.r }));
+      suggestFinsForBody();
+      state.massTouched = false;
+      state.mass = presetDryMass();
+      refresh(true);
+      renderPresets();
+    });
+    $("btnDrawMode").addEventListener("click", () => {
+      state.drawing = !state.drawing;
+      $("btnDrawMode").textContent = T[lang][state.drawing ? "drawOn" : "drawMode"];
+      $("btnDrawMode").classList.toggle("primary", !state.drawing);
+    });
+    $("finCount").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      state.nFins = +b.dataset.n;
+      [...$("finCount").children].forEach((x) => x.classList.toggle("on", x === b));
+      if (!state.massTouched) state.mass = presetDryMass();
+      refresh(true);
+    });
+    $("finPlan").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      state.plan = b.dataset.p;
+      [...$("finPlan").children].forEach((x) => x.classList.toggle("on", x === b));
+      refresh(true);
+    });
+    const sliders = [
+      ["finSpan", (v) => { state.finSpan = v / 1000; }],
+      ["finRoot", (v) => { state.finRoot = v / 1000; }],
+      ["finTip", (v) => { state.finTip = v / 1000; }],
+      ["finSweep", (v) => { state.finSweep = +v; }],
+      ["alpha", (v) => { state.alpha = +v; }],
+      ["theta", (v) => { state.theta = +v; }],
+      ["press", (v) => { state.pressBar = +v; }],
+      ["fill", (v) => { state.fill = v / 100; }],
+      ["mass", (v) => { state.mass = v / 1000; state.massTouched = true; }],
+      ["noz", (v) => { state.nozMm = +v; }]
+    ];
+    sliders.forEach(([id, fn]) => {
+      const el = $(id);
+      const handler = () => {
+        fn(+el.value);
+        const heavy = id !== "alpha";
+        refresh(heavy);
+        if (id === "alpha") {
+          // update think Cd at least lightly
+          if (lastPack) {
+            lastPack.cur = aeroAt(state.alpha, lastPack.metrics);
+            renderThink(lastPack);
+          }
+        }
+      };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", () => refresh(true));
+    });
+    $("gSeg").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      state.g = parseFloat(b.dataset.g);
+      [...$("gSeg").children].forEach((x) => x.classList.toggle("on", x === b));
+      refresh(true);
+    });
+    ["togStream", "togPress", "togForce", "togWater"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        state.showStream = $("togStream").checked;
+        state.showPress = $("togPress").checked;
+        state.showForce = $("togForce").checked;
+        state.showWater = $("togWater").checked;
+        renderDraw();
+      });
+    });
+    bindDraw();
+    bindFinDraw();
+  }
+
+  suggestFinsForBody();
+  state.mass = presetDryMass();
+  bind();
+  applyLang();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
