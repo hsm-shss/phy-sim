@@ -9,6 +9,9 @@
   改動：能見度（正常／薄霧／濃霧／豪雨能見度極差）、行人隨機由左或右行出、
   可出現動物突然彈出、障礙物出現時不再顯示紅色警告畫面、
   路面與路旁景物向前移動以模擬行駛，剎車後減速。
+  豪雨模式加強司機視角：模擬擋風玻璃雨幕／雨撥、日間灰霧能見度下降與前車尾燈、
+  大型車輛水花，以及夜間燈光折射眩光（可切換日間／夜間）。
+  feature: windscreen-rain-v4
 -->
 <style>
   :root{
@@ -92,6 +95,10 @@
     border:1px solid var(--line);border-radius:10px;padding:6px 10px
   }
   .opts .tag{margin-left:auto;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+  label.rain-only{display:none}
+  .opts.is-rain label.rain-only{display:flex}
+  .wx-hint{flex:1 0 100%;margin:2px 0 0;font-size:.82rem;color:var(--muted);font-weight:500;line-height:1.45;display:none}
+  .opts.is-rain .wx-hint{display:block}
 
   .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
@@ -149,7 +156,10 @@
           <stop offset="0" stop-color="#08122b"/><stop offset=".55" stop-color="#1c3558"/><stop offset="1" stop-color="#f09a4a"/>
         </linearGradient>
         <linearGradient id="stormSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#0a0e14"/><stop offset=".6" stop-color="#1a222c"/><stop offset="1" stop-color="#2a3340"/>
+          <stop offset="0" stop-color="#5a6570"/><stop offset=".55" stop-color="#7b8690"/><stop offset="1" stop-color="#9aa3ad"/>
+        </linearGradient>
+        <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#05070c"/><stop offset=".65" stop-color="#101824"/><stop offset="1" stop-color="#1a2430"/>
         </linearGradient>
         <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#3a3d47"/><stop offset="1" stop-color="#1a1c22"/>
@@ -159,6 +169,9 @@
         </linearGradient>
         <radialGradient id="lampGlow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
         <radialGradient id="rainLampGlow"><stop offset="0" stop-color="#fff2c4" stop-opacity=".85"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".28"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="nightLampGlow"><stop offset="0" stop-color="#fff7e0" stop-opacity=".95"/><stop offset=".2" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset=".55" stop-color="#ffc35a" stop-opacity=".16"/><stop offset="1" stop-color="#ffc35a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="tailGlow"><stop offset="0" stop-color="#ff6a6a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff2a2a" stop-opacity=".45"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="roadReflect"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
         <radialGradient id="brakeGlow"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".95"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient>
         <radialGradient id="headlight" cx="50%" cy="100%" r="70%">
           <stop offset="0" stop-color="#fff3c4" stop-opacity=".42"/>
@@ -183,6 +196,7 @@
       <g id="zebra" fill="#e9eaf0" opacity=".92"></g>
       <g id="props"></g>
       <g id="lamps"></g>
+      <g id="traffic"></g>
 
       <g id="ped" visibility="hidden">
         <ellipse cx="0" cy="2" rx="26" ry="6" fill="rgba(0,0,0,.45)"/>
@@ -247,7 +261,7 @@
     <button class="btn brake" id="brakeBtn" disabled></button>
   </div>
 
-  <div class="opts">
+  <div class="opts" id="optsBox">
     <label>
       <span data-i="visLabel"></span>
       <select id="visSel">
@@ -261,7 +275,19 @@
       <input type="checkbox" id="animalChk" checked>
       <span data-i="animalLabel"></span>
     </label>
-    <span class="tag">剎車測試 v3</span>
+    <label class="rain-only">
+      <span data-i="todLabel"></span>
+      <select id="todSel">
+        <option value="day" data-i="todDay"></option>
+        <option value="night" data-i="todNight"></option>
+      </select>
+    </label>
+    <label class="rain-only">
+      <input type="checkbox" id="wiperChk" checked>
+      <span data-i="wiperLabel"></span>
+    </label>
+    <span class="tag">剎車測試 v4</span>
+    <p class="wx-hint" id="rainHint" data-i="rainHint"></p>
   </div>
 
   <div class="grid">
@@ -296,7 +322,7 @@
     clear: { fog: 0, beam: 0, timeout: 3000, edgeOpacity: 1, midOpacity: 1, rain: false, dark: 0, wet: 0, fogTint: "light" },
     mist:  { fog: 0.48, beam: 0.7, timeout: 4000, edgeOpacity: 0.28, midOpacity: 0.85, rain: false, dark: 0.15, wet: 0, fogTint: "light" },
     fog:   { fog: 0.86, beam: 1, timeout: 5000, edgeOpacity: 0.08, midOpacity: 0.7, rain: false, dark: 0.25, wet: 0, fogTint: "light" },
-    rain:  { fog: 0.72, beam: 1.15, timeout: 6500, edgeOpacity: 0.03, midOpacity: 0.4, rain: true, dark: 0.7, wet: 0.28, fogTint: "storm" }
+    rain:  { fog: 0.8, beam: 0.45, timeout: 6500, edgeOpacity: 0.03, midOpacity: 0.42, rain: true, dark: 0.28, wet: 0.4, fogTint: "daystorm" }
   };
   var HAZARDS = {
     ped: { u0L: -1.45, u0R: 1.45, u1L: 0.15, u1R: -0.15, uSpeed: 0.55, scale: 1 },
@@ -308,7 +334,7 @@
     zh: {
       eyebrow: "反應時間 · 駕駛模擬",
       title: "剎車反應時間測試",
-      subtitle: "你是行駛中的司機：路面會向前移動。看到行人走出馬路，或動物突然彈出，立即按「剎車」。畫面上不會有紅色警告。",
+      subtitle: "你是行駛中的司機：路面會向前移動。看到行人走出馬路，或動物突然彈出，立即按「剎車」。畫面上不會有紅色警告。豪雨模式會模擬擋風玻璃雨幕／雨撥。",
       start: "開始", next: "下一次", restart: "重新開始",
       startSub: "START", nextSub: "NEXT TRIAL", restartSub: "RESTART",
       brake: "剎車", brakeSub: "BRAKE（空白鍵）",
@@ -333,6 +359,11 @@
       visFog: "濃霧（低能見度）",
       visRain: "豪雨（能見度極差）",
       animalLabel: "可出現動物突然彈出",
+      todLabel: "時段",
+      todDay: "日間",
+      todNight: "夜間（燈光折射）",
+      wiperLabel: "雨撥（高速）",
+      rainHint: "模擬擋風玻璃雨幕／雨撥：日間前方能見度大幅下降，並可能受大型車輛水花影響；夜間積水與水珠會折射路燈及尾燈，造成眩光，路線標記更難辨認。",
       kindPed: "行人",
       kindDog: "狗",
       kindCat: "貓",
@@ -342,7 +373,7 @@
         "選擇<b>能見度</b>（正常／薄霧／濃霧／豪雨），再按下綠色<b>「開始」</b>。路面同路燈會向前移動，模擬行駛。",
         "看著前方道路，耐心等待（時間隨機，約 2–5 秒）。畫面<b>不會</b>出現紅色警告。",
         "當<b>行人從左或右走出馬路</b>，或<b>動物突然彈出</b>，立即按紅色<b>「剎車」</b>（或按<kbd>空白鍵</kbd>）。剎車後路面會減速停下。",
-        "豪雨模式下視線極差，障礙物要更近先看得清。共測試 5 次，最後估算思考距離。"
+        "豪雨模式會模擬擋風玻璃雨幕與雨撥（可開關）。日間前方能見度大幅下降；夜間水珠會折射路燈及尾燈造成眩光。可切換日間／夜間比較。共測試 5 次，最後估算思考距離。"
       ],
       note: "反應時間由「障礙物開始出現／走動」一刻計到按下剎車（不包括隨機等待）。行人出現時不會有紅色警告。若在出現前按剎車，該次作廢。",
       credit: "課堂改編。原作：<a href=\"https://kkyu0316.github.io/brake-test.html\" target=\"_blank\" rel=\"noopener\">剎車反應時間測試</a>。"
@@ -350,7 +381,7 @@
     en: {
       eyebrow: "Reaction time · Driving simulation",
       title: "Brake Reaction Time Test",
-      subtitle: "You are driving: the road moves toward you. When a pedestrian steps out, or an animal darts out, press BRAKE. There is no red warning overlay.",
+      subtitle: "You are driving: the road moves toward you. When a pedestrian steps out, or an animal darts out, press BRAKE. There is no red warning overlay. Heavy rain simulates a rain-covered windscreen and wipers.",
       start: "START", next: "NEXT TRIAL", restart: "RESTART",
       startSub: "開始", nextSub: "下一次", restartSub: "重新開始",
       brake: "BRAKE", brakeSub: "or press Space",
@@ -375,6 +406,11 @@
       visFog: "Dense fog (low visibility)",
       visRain: "Heavy rain (very poor visibility)",
       animalLabel: "Animals may dart out",
+      todLabel: "Time of day",
+      todDay: "Daytime",
+      todNight: "Night (light glare)",
+      wiperLabel: "Wipers (high speed)",
+      rainHint: "Simulates a rain film and wipers on the windscreen. By day, forward visibility drops sharply and spray from large vehicles can obscure the view. At night, water on the glass and road refracts street lights and tail lights into glare, and lane markings are hard to see.",
       kindPed: "Pedestrian",
       kindDog: "Dog",
       kindCat: "Cat",
@@ -384,7 +420,7 @@
         "Choose <b>visibility</b> (clear / mist / fog / heavy rain), then press the green <b>START</b> button. The road and lamps move toward you, as if you are driving.",
         "Watch the road and wait (random delay of about 2–5 seconds). There is <b>no</b> red warning screen.",
         "When a <b>pedestrian walks out from the left or right</b>, or an <b>animal suddenly darts out</b>, press the red <b>BRAKE</b> button (or the <kbd>Space</kbd> bar). The view then slows to a stop.",
-        "In heavy rain, visibility is extremely poor and hazards are hard to see until they are closer. After 5 trials, the thinking distance is estimated."
+        "Heavy rain simulates a windscreen rain film and wipers (which you can turn off). By day, forward visibility drops sharply; at night, droplets refract street and tail lights into glare. Switch Daytime / Night to compare. After 5 trials, the thinking distance is estimated."
       ],
       note: "Reaction time is measured from the moment the hazard starts to appear or move, to the moment you press BRAKE (the random waiting time is not included). Braking before they appear cancels that trial.",
       credit: "Classroom adaptation. Original: <a href=\"https://kkyu0316.github.io/brake-test.html\" target=\"_blank\" rel=\"noopener\">Brake Reaction Time Test</a>."
@@ -418,22 +454,44 @@
   }
   function clearGroup(g) { while (g.firstChild) g.removeChild(g.firstChild); }
 
+  function isNightRain() { return visMode() === "rain" && $("todSel") && $("todSel").value === "night"; }
+  function wipersOn() { return !$("wiperChk") || $("wiperChk").checked; }
+
   function applyWeather(v) {
     var cfg = VIS[v] || VIS.clear;
+    var night = v === "rain" && $("todSel") && $("todSel").value === "night";
     stage.setAttribute("data-vis", v);
-    $("skyRect").setAttribute("fill", cfg.rain || cfg.dark > 0.4 ? "url(#stormSky)" : "url(#sky)");
-    $("roadFill").setAttribute("fill", cfg.wet ? "url(#wetRoad)" : "url(#road)");
-    $("wetShine").setAttribute("opacity", String(cfg.wet));
-    $("verge").setAttribute("fill", cfg.rain ? "#252830" : "#33363f");
-    $("fogLayer").setAttribute("opacity", String(cfg.fog));
-    $("headlightBeam").setAttribute("opacity", String(cfg.beam));
-    var tint = cfg.fogTint === "storm";
-    $("fogStop0").setAttribute("stop-color", tint ? "#1a222c" : "#b7c0cb");
-    $("fogStop1").setAttribute("stop-color", tint ? "#24303c" : "#c5ccd4");
-    $("fogStop2").setAttribute("stop-color", tint ? "#2c3a48" : "#d5dae0");
-    $("fogStop3").setAttribute("stop-color", tint ? "#364554" : "#e4e7eb");
-    var dim = 1 - cfg.dark * 0.55;
+    stage.setAttribute("data-tod", v === "rain" ? (night ? "night" : "day") : "");
+    stage.setAttribute("data-feature", v === "rain" ? "windscreen-rain-v4" : "");
+    $("optsBox").classList.toggle("is-rain", v === "rain");
+    $("skyRect").setAttribute("fill", v === "rain" ? (night ? "url(#nightSky)" : "url(#stormSky)") : (cfg.dark > 0.4 ? "url(#stormSky)" : "url(#sky)"));
+    $("roadFill").setAttribute("fill", cfg.wet || night ? "url(#wetRoad)" : "url(#road)");
+    $("wetShine").setAttribute("opacity", String(night ? 0.55 : cfg.wet));
+    $("verge").setAttribute("fill", v === "rain" ? (night ? "#14181f" : "#3a414a") : "#33363f");
+    var fogOp = v === "rain" ? (night ? 0.52 : 0.84) : cfg.fog;
+    $("fogLayer").setAttribute("opacity", String(fogOp));
+    $("headlightBeam").setAttribute("opacity", String(v === "rain" ? (night ? 1.35 : 0.45) : cfg.beam));
+    var tint = v === "rain" ? (night ? "night" : "daystorm") : cfg.fogTint;
+    if (tint === "night") {
+      $("fogStop0").setAttribute("stop-color", "#070a10");
+      $("fogStop1").setAttribute("stop-color", "#121820");
+      $("fogStop2").setAttribute("stop-color", "#1a2430");
+      $("fogStop3").setAttribute("stop-color", "#243040");
+    } else if (tint === "daystorm") {
+      $("fogStop0").setAttribute("stop-color", "#8a939e");
+      $("fogStop1").setAttribute("stop-color", "#a8b0b8");
+      $("fogStop2").setAttribute("stop-color", "#c5ccd3");
+      $("fogStop3").setAttribute("stop-color", "#d8dee4");
+    } else {
+      $("fogStop0").setAttribute("stop-color", "#b7c0cb");
+      $("fogStop1").setAttribute("stop-color", "#c5ccd4");
+      $("fogStop2").setAttribute("stop-color", "#d5dae0");
+      $("fogStop3").setAttribute("stop-color", "#e4e7eb");
+    }
+    var dim = v === "rain" ? (night ? 0.55 : 0.18) : (1 - cfg.dark * 0.55);
     $("city").setAttribute("opacity", String(dim));
+    $("dashes").setAttribute("opacity", night ? "0.22" : (v === "rain" ? "0.55" : "1"));
+    $("zebra").setAttribute("opacity", night ? "0.16" : (v === "rain" ? "0.7" : "0.92"));
   }
 
   /* ---------- static city skyline (far, barely moves) ---------- */
@@ -465,10 +523,15 @@
     }
   }
 
+  var lampPts = [];
+  var tailPts = [];
+
   function drawMovingScene() {
-    var dashes = $("dashes"), zebra = $("zebra"), lamps = $("lamps"), props = $("props");
-    clearGroup(dashes); clearGroup(zebra); clearGroup(lamps); clearGroup(props);
+    var dashes = $("dashes"), zebra = $("zebra"), lamps = $("lamps"), props = $("props"), traffic = $("traffic");
+    clearGroup(dashes); clearGroup(zebra); clearGroup(lamps); clearGroup(props); clearGroup(traffic);
+    lampPts = []; tailPts = [];
     var rainy = VIS[visMode()].rain;
+    var night = isNightRain();
 
     forVisible(DASH_GAP, function (z) {
       var y1 = projectY(z + DASH_LEN), y2 = projectY(z);
@@ -496,7 +559,7 @@
       var h = 36 * s, w = 16 * s;
       [-1, 1].forEach(function (side) {
         var xx = 400 + side * (half(y) + 18 * s);
-        el("rect", { x: xx - w / 2, y: y - h, width: w, height: h, fill: rainy ? "#1b1f26" : "#1a1e28" }, props);
+        el("rect", { x: xx - w / 2, y: y - h, width: w, height: h, fill: rainy ? (night ? "#10141a" : "#4a535c") : "#1a1e28" }, props);
       });
     });
 
@@ -506,65 +569,500 @@
       var sc = (y - 190) / 110 + 0.25;
       [-1, 1].forEach(function (side) {
         var xx = 400 + side * (half(y) + 14 * sc);
+        var lx = xx - side * 24 * sc, ly = y - 122 * sc;
         el("line", { x1: xx, y1: y, x2: xx, y2: y - 120 * sc, stroke: "#14161c", "stroke-width": Math.max(1, 3 * sc) }, lamps);
-        el("line", { x1: xx, y1: y - 120 * sc, x2: xx - side * 22 * sc, y2: y - 124 * sc, stroke: "#14161c", "stroke-width": Math.max(1, 3 * sc) }, lamps);
-        el("circle", { cx: xx - side * 24 * sc, cy: y - 122 * sc, r: (rainy ? 38 : 26) * sc, fill: rainy ? "url(#rainLampGlow)" : "url(#lampGlow)" }, lamps);
-        el("circle", { cx: xx - side * 24 * sc, cy: y - 122 * sc, r: 3.2 * sc, fill: "#fff3cc" }, lamps);
+        el("line", { x1: xx, y1: y - 120 * sc, x2: lx + side * 2 * sc, y2: y - 124 * sc, stroke: "#14161c", "stroke-width": Math.max(1, 3 * sc) }, lamps);
+        var glowR = (night ? 64 : (rainy ? 42 : 26)) * sc;
+        el("circle", { cx: lx, cy: ly, r: glowR, fill: night ? "url(#nightLampGlow)" : (rainy ? "url(#rainLampGlow)" : "url(#lampGlow)") }, lamps);
+        el("circle", { cx: lx, cy: ly, r: (night ? 4.4 : 3.2) * sc, fill: night ? "#fffdf0" : "#fff3cc" }, lamps);
+        if (night && y > HORIZON + 20) {
+          var rr = 10 * sc, rh = (y - HORIZON) * 0.55;
+          el("ellipse", { cx: lx, cy: y + rh * 0.15, rx: rr, ry: rh, fill: "url(#roadReflect)", opacity: "0.55" }, lamps);
+        }
+        lampPts.push({ x: lx, y: ly, sc: sc, night: night });
       });
     });
+
+    if (rainy) drawTraffic(traffic, night);
   }
 
-  /* ---------- rain ---------- */
-  var drops = [];
+  var truck = null, nextTruckS = 40, sprayBurst = 0, spraySide = 1;
+
+  function drawTraffic(g, night) {
+    var zLead = 20 + 3 * Math.sin(camS * 0.07);
+    var y = projectY(zLead);
+    if (y > HORIZON + 8 && y < Y_MAX - 6) {
+      var sc = Math.max(0.2, (y - 190) / 150);
+      var bw = 46 * sc, bh = 28 * sc;
+      var x = 400, top = y - bh, op = night ? 0.55 : 0.35;
+      el("rect", { x: x - bw / 2, y: top, width: bw, height: bh, rx: 3 * sc, fill: night ? "#1a1d24" : "#3a424c", opacity: String(op) }, g);
+      el("rect", { x: x - bw * 0.42, y: top + 4 * sc, width: bw * 0.84, height: 7 * sc, fill: night ? "#0c0e12" : "#2a3238", opacity: String(op) }, g);
+      var tr = 7 * sc, gy = top + bh * 0.62, gx1 = x - bw * 0.28, gx2 = x + bw * 0.28;
+      el("circle", { cx: gx1, cy: gy, r: tr * 3.6, fill: "url(#tailGlow)" }, g);
+      el("circle", { cx: gx2, cy: gy, r: tr * 3.6, fill: "url(#tailGlow)" }, g);
+      el("circle", { cx: gx1, cy: gy, r: tr, fill: night ? "#ff8a8a" : "#ff4a4a" }, g);
+      el("circle", { cx: gx2, cy: gy, r: tr, fill: night ? "#ff8a8a" : "#ff4a4a" }, g);
+      tailPts.push({ x: gx1, y: gy, sc: sc, night: night });
+      tailPts.push({ x: gx2, y: gy, sc: sc, night: night });
+    }
+
+    if (!truck && camS > nextTruckS) {
+      truck = { side: Math.random() < 0.5 ? -1 : 1, s: camS + 52, sprayed: false };
+      nextTruckS = camS + 55 + Math.random() * 40;
+    }
+    if (truck) {
+      var zt = truck.s - camS;
+      if (zt < 3.5) { truck = null; }
+      else {
+        var yt = projectY(zt);
+        if (yt > HORIZON + 6 && yt < Y_MAX) {
+          var tsc = Math.max(0.22, (yt - 190) / 140);
+          var tw = 58 * tsc, th = 52 * tsc;
+          var tx = 400 + truck.side * (half(yt) * 0.72);
+          var opT = Math.min(0.85, 0.15 + (1 - Math.min(1, zt / 50)) * 0.7);
+          el("rect", { x: tx - tw / 2, y: yt - th, width: tw, height: th, rx: 2 * tsc, fill: night ? "#151820" : "#2c333c", opacity: String(opT) }, g);
+          el("rect", { x: tx - tw * 0.46, y: yt - th * 0.38, width: tw * 0.92, height: th * 0.2, fill: "#0d1016", opacity: String(opT) }, g);
+          el("circle", { cx: tx - tw * 0.28, cy: yt - th * 0.18, r: 5 * tsc, fill: "#ff5050", opacity: String(opT) }, g);
+          el("circle", { cx: tx + tw * 0.28, cy: yt - th * 0.18, r: 5 * tsc, fill: "#ff5050", opacity: String(opT) }, g);
+          if (!truck.sprayed && zt < 16 && speed > 2) {
+            truck.sprayed = true;
+            sprayBurst = 0.85;
+            spraySide = truck.side;
+          }
+        }
+      }
+    }
+  }
+
+  /* ---------- windscreen rain / wipers (windscreen-rain-v4) ---------- */
+  var drops = [], beads = [];
+  var maskCv = null, maskCtx = null, glassCv = null, glassCtx = null;
+  var wiperT = 0, wiperAng = [0, 0];
+
+  function hoodY(x, w, h) {
+    var t = x / w;
+    // SVG hood is Q400 366: peak of the curve is y=387, not the control point
+    return h * (408 - 84 * t * (1 - t)) / 450;
+  }
+  function inGlass(x, y, w, h) {
+    return y < hoodY(x, w, h) - 2 && y > h * 0.02;
+  }
+  function ensureLayer(cv, w, h, fill) {
+    if (!cv || cv.width !== w || cv.height !== h) {
+      cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      if (fill) {
+        var cx = cv.getContext("2d");
+        cx.fillStyle = fill;
+        cx.fillRect(0, 0, w, h);
+      }
+    }
+    return cv;
+  }
   function resizeWx() {
     var c = $("wx"), r = stage.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = Math.max(1, Math.floor(r.width * dpr));
     c.height = Math.max(1, Math.floor(r.height * dpr));
+    maskCv = null; glassCv = null;
   }
   function ensureDrops(n) {
     while (drops.length < n) {
       drops.push({
         x: Math.random(), y: Math.random(),
-        len: 0.04 + Math.random() * 0.08,
-        spd: 1.6 + Math.random() * 1.8,
-        thick: 1 + Math.random() * 1.4
+        len: 0.04 + Math.random() * 0.1,
+        spd: 1.5 + Math.random() * 2.2,
+        thick: 1 + Math.random() * 1.6
       });
     }
     if (drops.length > n) drops.length = n;
   }
+  function spawnBead(w, h, x, y) {
+    var r = 2 + Math.random() * (Math.random() < 0.2 ? 10 : 5.5);
+    return {
+      x: x != null ? x : Math.random() * w,
+      y: y != null ? y : Math.random() * h * 0.82,
+      r: r,
+      vy: (0.8 + Math.random() * 2.2) * (r / 8),
+      hue: Math.random()
+    };
+  }
+  function ensureBeads(n, w, h) {
+    while (beads.length < n) beads.push(spawnBead(w, h));
+    if (beads.length > n) beads.length = n;
+  }
+  function wiperRigs(w, h) {
+    var py = h * 0.895, len = Math.min(w * 0.52, h * 0.95);
+    return [
+      { px: w * 0.34, py: py, len: len, a0: 0.06, a1: 1.95 },
+      { px: w * 0.66, py: py, len: len, a0: Math.PI - 0.06, a1: Math.PI - 1.95 }
+    ];
+  }
+  function svgToCanvas(pt, w, h) {
+    return { x: pt.x / 800 * w, y: pt.y / 450 * h };
+  }
+
   function drawRain(dt) {
     var c = $("wx"), ctx = c.getContext("2d");
     var w = c.width, h = c.height;
     ctx.clearRect(0, 0, w, h);
-    if (!VIS[visMode()].rain) { drops.length = 0; return; }
-    ensureDrops(160);
-    // dark rain veil + spray
-    ctx.fillStyle = "rgba(8,12,18,0.28)";
-    ctx.fillRect(0, 0, w, h);
-    var wind = 0.18 + speed * 0.004;
-    ctx.strokeStyle = "rgba(210,220,230,0.55)";
+    if (!VIS[visMode()].rain) {
+      drops.length = 0; beads.length = 0; bokehs.length = 0; sprayBurst = 0;
+      if (maskCtx) { maskCtx.clearRect(0, 0, w, h); maskCtx.fillStyle = "#fff"; maskCtx.fillRect(0, 0, w, h); }
+      wiperT = 0;
+      return;
+    }
+    var night = isNightRain();
+    var wind = 0.2 + speed * 0.005;
+    ensureDrops(night ? 200 : 180);
+    ensureBeads(night ? 120 : 150, w, h);
+    maskCv = ensureLayer(maskCv, w, h, "#fff");
+    glassCv = ensureLayer(glassCv, w, h);
+    maskCtx = maskCv.getContext("2d");
+    glassCtx = glassCv.getContext("2d");
+
+    var rigs = wiperRigs(w, h);
+    var period = 0.72;
+    var on = wipersOn();
+    if (on) {
+      wiperT += dt;
+      var phase = (wiperT % period) / period;
+      var tt = phase < 0.5 ? phase * 2 : 2 - phase * 2;
+      var e = tt * tt * (3 - 2 * tt);
+      wiperAng[0] = rigs[0].a0 + (rigs[0].a1 - rigs[0].a0) * e;
+      wiperAng[1] = rigs[1].a0 + (rigs[1].a1 - rigs[1].a0) * e;
+    } else {
+      wiperAng[0] = rigs[0].a0;
+      wiperAng[1] = rigs[1].a0;
+    }
+
+    // re-wet the glass quickly so even high-speed wipers never stay clear
+    maskCtx.globalCompositeOperation = "source-over";
+    maskCtx.fillStyle = "rgba(255,255,255," + (1 - Math.exp(-dt / 0.36)).toFixed(3) + ")";
+    maskCtx.fillRect(0, 0, w, h);
+    if (sprayBurst > 0) {
+      var sx = spraySide < 0 ? w * 0.22 : w * 0.78;
+      var sg = maskCtx.createRadialGradient(sx, h * 0.55, 10, sx, h * 0.55, w * 0.42);
+      sg.addColorStop(0, "rgba(255,255,255,0.85)");
+      sg.addColorStop(1, "rgba(255,255,255,0)");
+      maskCtx.fillStyle = sg;
+      maskCtx.fillRect(0, 0, w, h);
+    }
+    if (on) {
+      maskCtx.globalCompositeOperation = "destination-out";
+      maskCtx.lineCap = "round";
+      for (var wi = 0; wi < 2; wi++) {
+        var wr = rigs[wi], ang = wiperAng[wi];
+        maskCtx.strokeStyle = "rgba(0,0,0,0.92)";
+        maskCtx.lineWidth = Math.max(18, wr.len * 0.09);
+        maskCtx.beginPath();
+        maskCtx.moveTo(wr.px, wr.py);
+        maskCtx.lineTo(wr.px + Math.cos(ang) * wr.len, wr.py - Math.sin(ang) * wr.len);
+        maskCtx.stroke();
+        maskCtx.strokeStyle = "rgba(0,0,0,0.35)";
+        maskCtx.lineWidth = Math.max(36, wr.len * 0.16);
+        maskCtx.beginPath();
+        maskCtx.moveTo(wr.px, wr.py);
+        maskCtx.lineTo(wr.px + Math.cos(ang) * wr.len, wr.py - Math.sin(ang) * wr.len);
+        maskCtx.stroke();
+      }
+      maskCtx.globalCompositeOperation = "source-over";
+    }
+
+    // falling rain (in the air — still visible in the cleared arc)
+    ctx.save();
+    clipGlass(ctx, w, h);
+    ctx.strokeStyle = night ? "rgba(200,214,230,0.5)" : "rgba(230,236,240,0.62)";
     ctx.lineCap = "round";
     for (var i = 0; i < drops.length; i++) {
       var d = drops[i];
       d.y += d.spd * dt;
       d.x += wind * dt * 0.35;
-      if (d.y > 1.1) { d.y = -0.1; d.x = Math.random(); }
-      if (d.x > 1.05) d.x -= 1.1;
+      if (d.y > 1.12) { d.y = -0.12; d.x = Math.random(); }
+      if (d.x > 1.08) d.x -= 1.16;
+      if (d.x < -0.08) d.x += 1.16;
       ctx.lineWidth = d.thick;
-      ctx.globalAlpha = 0.35 + Math.random() * 0.35;
+      ctx.globalAlpha = night ? 0.28 + Math.random() * 0.3 : 0.32 + Math.random() * 0.38;
       ctx.beginPath();
       ctx.moveTo(d.x * w, d.y * h);
-      ctx.lineTo((d.x - wind * 0.15) * w, (d.y + d.len) * h);
+      ctx.lineTo((d.x - wind * 0.16) * w, (d.y + d.len) * h);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    // headlight scatter in rain
-    var g = ctx.createRadialGradient(w * 0.5, h * 0.98, h * 0.05, w * 0.5, h * 0.98, h * 0.7);
-    g.addColorStop(0, "rgba(255,230,160,0.16)");
-    g.addColorStop(1, "rgba(255,230,160,0)");
-    ctx.fillStyle = g;
+    ctx.restore();
+
+    // night blooms / refraction streaks, drawn in air + on glass
+    if (night) drawNightGlare(ctx, w, h);
+
+    // truck spray mist
+    if (sprayBurst > 0) {
+      sprayBurst = Math.max(0, sprayBurst - dt * 0.85);
+      var spx = spraySide < 0 ? w * 0.2 : w * 0.8;
+      var spg = ctx.createRadialGradient(spx, h * 0.52, 8, spx, h * 0.52, w * 0.4);
+      var aS = 0.55 * sprayBurst;
+      spg.addColorStop(0, "rgba(220,228,234," + aS.toFixed(3) + ")");
+      spg.addColorStop(1, "rgba(220,228,234,0)");
+      ctx.fillStyle = spg;
+      ctx.fillRect(0, 0, w, h);
+      if (sprayBurst > 0.5 && beads.length < 160) {
+        for (var sb = 0; sb < 6; sb++) beads.push(spawnBead(w, h, spx + (Math.random() - 0.5) * w * 0.3, h * (0.25 + Math.random() * 0.5)));
+      }
+    }
+
+    // glass film + beads, masked by wiper clear zone
+    glassCtx.clearRect(0, 0, w, h);
+    glassCtx.save();
+    clipGlass(glassCtx, w, h);
+    if (night) {
+      glassCtx.fillStyle = "rgba(8,14,24,0.42)";
+    } else {
+      glassCtx.fillStyle = "rgba(176,188,200,0.46)";
+    }
+    glassCtx.fillRect(0, 0, w, h);
+    var film = glassCtx.createLinearGradient(0, 0, 0, h);
+    if (night) {
+      film.addColorStop(0, "rgba(8,12,20,0.2)");
+      film.addColorStop(1, "rgba(20,28,40,0.08)");
+    } else {
+      film.addColorStop(0, "rgba(210,218,224,0.2)");
+      film.addColorStop(1, "rgba(160,170,180,0.06)");
+    }
+    glassCtx.fillStyle = film;
+    glassCtx.fillRect(0, 0, w, h);
+
+    updateBeads(dt, w, h, rigs, on);
+    if (night) drawBokeh(glassCtx, w, h);
+    drawBeads(glassCtx, w, h, night);
+
+    glassCtx.globalCompositeOperation = "destination-in";
+    glassCtx.drawImage(maskCv, 0, 0);
+    glassCtx.globalCompositeOperation = "source-over";
+    glassCtx.restore();
+    ctx.drawImage(glassCv, 0, 0);
+
+    // wiper blades (always visible in rain)
+    drawWiperBlades(ctx, rigs, w, h, night);
+
+    // headlight scatter
+    var hg = ctx.createRadialGradient(w * 0.5, h * 0.98, h * 0.04, w * 0.5, h * 0.98, h * (night ? 0.8 : 0.62));
+    hg.addColorStop(0, night ? "rgba(255,230,170,0.2)" : "rgba(255,230,160,0.12)");
+    hg.addColorStop(1, "rgba(255,230,160,0)");
+    ctx.fillStyle = hg;
     ctx.fillRect(0, 0, w, h);
+
+    // cabin frame: A-pillars, mirror; night adds right-hand steering (HK)
+    drawCabin(ctx, w, h, night);
   }
+
+  function clipGlass(ctx, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w, 0);
+    ctx.lineTo(w, hoodY(w, w, h));
+    var steps = 16;
+    for (var i = steps; i >= 0; i--) {
+      var x = w * i / steps;
+      ctx.lineTo(x, hoodY(x, w, h));
+    }
+    ctx.closePath();
+    ctx.clip();
+  }
+
+  function bladeHits(x, y, rigs, rad) {
+    for (var i = 0; i < 2; i++) {
+      var wr = rigs[i], ang = wiperAng[i];
+      var bx = wr.px + Math.cos(ang) * wr.len * 0.5;
+      var by = wr.py - Math.sin(ang) * wr.len * 0.5;
+      // distance to segment
+      var x1 = wr.px, y1 = wr.py, x2 = wr.px + Math.cos(ang) * wr.len, y2 = wr.py - Math.sin(ang) * wr.len;
+      var vx = x2 - x1, vy = y2 - y1, l2 = vx * vx + vy * vy;
+      var t = l2 ? ((x - x1) * vx + (y - y1) * vy) / l2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      var dx = x - (x1 + t * vx), dy = y - (y1 + t * vy);
+      if (dx * dx + dy * dy < (rad + wr.len * 0.045) * (rad + wr.len * 0.045)) return true;
+    }
+    return false;
+  }
+
+  function updateBeads(dt, w, h, rigs, on) {
+    var i, b;
+    for (i = beads.length - 1; i >= 0; i--) {
+      b = beads[i];
+      if (!inGlass(b.x, b.y, w, h)) { beads.splice(i, 1); continue; }
+      if (on && bladeHits(b.x, b.y, rigs, b.r)) { beads.splice(i, 1); continue; }
+      if (b.r > 5) {
+        b.y += b.vy * dt * (0.35 + speed * 0.03);
+        b.x += (Math.random() - 0.5) * 4 * dt;
+      } else {
+        b.y += b.vy * dt * 0.12;
+      }
+      if (b.y > hoodY(b.x, w, h) - 4) beads.splice(i, 1);
+    }
+    var want = isNightRain() ? 120 : 150;
+    var guard = 0;
+    while (beads.length < want && guard++ < 40) {
+      var nb = spawnBead(w, h);
+      if (!on || !bladeHits(nb.x, nb.y, rigs, nb.r)) beads.push(nb);
+    }
+  }
+
+  function drawBeads(g, w, h, night) {
+    for (var i = 0; i < beads.length; i++) {
+      var b = beads[i];
+      if (!inGlass(b.x, b.y, w, h)) continue;
+      g.save();
+      g.translate(b.x, b.y);
+      g.scale(1, 1.2);
+      var rg = g.createRadialGradient(-b.r * 0.25, -b.r * 0.3, 0, 0, 0, b.r);
+      if (night) {
+        var col = b.hue < 0.45 ? "255,200,90" : (b.hue < 0.7 ? "255,90,80" : (b.hue < 0.88 ? "160,200,255" : "255,255,230"));
+        rg.addColorStop(0, "rgba(" + col + ",0.7)");
+        rg.addColorStop(0.4, "rgba(" + col + ",0.22)");
+        rg.addColorStop(0.78, "rgba(255,255,255,0.28)");
+        rg.addColorStop(1, "rgba(255,255,255,0.05)");
+      } else {
+        rg.addColorStop(0, "rgba(255,255,255,0.38)");
+        rg.addColorStop(0.45, "rgba(220,230,236,0.18)");
+        rg.addColorStop(0.82, "rgba(90,100,110,0.28)");
+        rg.addColorStop(1, "rgba(60,70,80,0.18)");
+      }
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(0, 0, b.r, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = night ? "rgba(230,240,255,0.28)" : "rgba(50,60,70,0.4)";
+      g.lineWidth = Math.max(0.7, b.r * 0.08);
+      g.stroke();
+      g.fillStyle = "rgba(255,255,255," + (night ? 0.85 : 0.72) + ")";
+      g.beginPath();
+      g.arc(-b.r * 0.28, -b.r * 0.34, Math.max(0.9, b.r * 0.2), 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+  }
+
+  function drawNightGlare(ctx, w, h) {
+    var i, p, q;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (i = 0; i < lampPts.length; i++) {
+      p = lampPts[i];
+      q = svgToCanvas(p, w, h);
+      var R = Math.max(18, p.sc * 70) * (w / 800);
+      var lg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, R * 2.2);
+      lg.addColorStop(0, "rgba(255,244,210,0.55)");
+      lg.addColorStop(0.25, "rgba(255,210,120,0.22)");
+      lg.addColorStop(1, "rgba(255,200,80,0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(q.x, q.y, R * 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,230,180,0.18)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(q.x - R * 1.8, q.y);
+      ctx.lineTo(q.x + R * 1.8, q.y);
+      ctx.moveTo(q.x, q.y - R * 0.5);
+      ctx.lineTo(q.x, q.y + R * 2.4);
+      ctx.stroke();
+    }
+    for (i = 0; i < tailPts.length; i++) {
+      p = tailPts[i];
+      q = svgToCanvas(p, w, h);
+      var Rt = Math.max(16, p.sc * 60) * (w / 800);
+      var tg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, Rt * 2);
+      tg.addColorStop(0, "rgba(255,90,80,0.7)");
+      tg.addColorStop(0.4, "rgba(255,40,40,0.28)");
+      tg.addColorStop(1, "rgba(255,30,30,0)");
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.arc(q.x, q.y, Rt * 2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  var bokehs = [];
+  function ensureBokeh(n, w, h) {
+    while (bokehs.length < n) {
+      bokehs.push({
+        x: Math.random() * w,
+        y: Math.random() * h * 0.7,
+        r: 6 + Math.random() * 22,
+        hue: Math.random(),
+        a: 0.18 + Math.random() * 0.35
+      });
+    }
+    if (bokehs.length > n) bokehs.length = n;
+  }
+  function drawBokeh(g, w, h) {
+    ensureBokeh(36, w, h);
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    for (var i = 0; i < bokehs.length; i++) {
+      var b = bokehs[i];
+      if (!inGlass(b.x, b.y, w, h)) continue;
+      var col = b.hue < 0.4 ? "255,190,80" : (b.hue < 0.62 ? "255,70,60" : (b.hue < 0.82 ? "140,190,255" : "255,250,220"));
+      var rg = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      rg.addColorStop(0, "rgba(" + col + "," + b.a.toFixed(3) + ")");
+      rg.addColorStop(0.55, "rgba(" + col + "," + (b.a * 0.35).toFixed(3) + ")");
+      rg.addColorStop(1, "rgba(" + col + ",0)");
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  }
+
+  function drawWiperBlades(ctx, rigs, w, h, night) {
+    for (var i = 0; i < 2; i++) {
+      var wr = rigs[i], ang = wiperAng[i];
+      var x2 = wr.px + Math.cos(ang) * wr.len, y2 = wr.py - Math.sin(ang) * wr.len;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.strokeStyle = night ? "#14161a" : "#2a2e34";
+      ctx.lineWidth = Math.max(2.2, wr.len * 0.009);
+      ctx.beginPath();
+      ctx.moveTo(wr.px, wr.py);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.strokeStyle = night ? "#4a5058" : "#6a727c";
+      ctx.lineWidth = Math.max(1.2, wr.len * 0.005);
+      ctx.beginPath();
+      ctx.moveTo(wr.px, wr.py);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.fillStyle = night ? "#0c0d10" : "#1c1f24";
+      ctx.beginPath();
+      ctx.arc(wr.px, wr.py, Math.max(3, wr.len * 0.016), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawCabin(ctx, w, h, night) {
+    // A-pillars
+    ctx.fillStyle = night ? "rgba(6,7,10,0.96)" : "rgba(18,20,24,0.88)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(w * 0.075, 0); ctx.lineTo(w * 0.035, h * 0.78); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(w, 0); ctx.lineTo(w * 0.925, 0); ctx.lineTo(w * 0.965, h * 0.78); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+    if (!night) return;
+    // Hong Kong RHD: steering + faint instrument glow at lower right (no copied dashboard numerals)
+    var sx = w * 0.68, sy = h * 0.97;
+    ctx.strokeStyle = "rgba(20,22,28,0.95)";
+    ctx.lineWidth = Math.max(8, h * 0.028);
+    ctx.beginPath();
+    ctx.arc(sx, sy, h * 0.16, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(50,54,64,0.9)";
+    ctx.lineWidth = Math.max(3, h * 0.01);
+    ctx.beginPath();
+    ctx.arc(sx, sy, h * 0.16, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.stroke();
+    var ig = ctx.createRadialGradient(w * 0.62, h * 0.93, 0, w * 0.62, h * 0.93, w * 0.16);
+    ig.addColorStop(0, "rgba(40,160,190,0.28)");
+    ig.addColorStop(1, "rgba(40,160,190,0)");
+    ctx.fillStyle = ig;
+    ctx.beginPath(); ctx.arc(w * 0.62, h * 0.94, w * 0.16, 0, Math.PI * 2); ctx.fill();
+  }
+
 
   function hideAllHazards() {
     els.ped.setAttribute("visibility", "hidden");
@@ -803,11 +1301,28 @@
   });
   $("visSel").addEventListener("change", function () {
     if (state !== "waiting" && state !== "go") applyWeather(visMode());
+    else $("optsBox").classList.toggle("is-rain", visMode() === "rain");
+  });
+  $("todSel").addEventListener("change", function () {
+    if (visMode() === "rain") applyWeather("rain");
   });
   window.addEventListener("resize", resizeWx);
 
+  (function applyQuery() {
+    var q = {};
+    try {
+      location.search.slice(1).split("&").forEach(function (p) {
+        var i = p.indexOf("="); if (i < 0) return;
+        q[decodeURIComponent(p.slice(0, i))] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, " "));
+      });
+    } catch (e) {}
+    if (q.vis && VIS[q.vis]) $("visSel").value = q.vis;
+    if (q.tod === "day" || q.tod === "night") $("todSel").value = q.tod;
+    if (q.wiper === "0") $("wiperChk").checked = false;
+    if (q.drive === "1") targetSpeed = CRUISE;
+  })();
   resizeWx();
-  applyWeather("clear");
+  applyWeather(visMode());
   drawMovingScene();
   render();
   worldRaf = requestAnimationFrame(worldLoop);
