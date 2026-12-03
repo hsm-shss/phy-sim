@@ -148,8 +148,14 @@
 
   .graphs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .graph{background:#0d1524;border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px}
+  .graph.wide{grid-column:1/-1}
   .graph h3{margin:0 0 4px;font-size:.75rem;color:var(--muted);font-weight:700;padding:0 4px}
   .graph canvas{display:block;width:100%;height:auto}
+  .traj-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 4px 4px}
+  .traj-ctrl .read{margin-left:auto;font-family:var(--mono);font-size:.8rem;color:var(--amber)}
+  .row.emph label{color:var(--cyan)}
+  .nose-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+  .h3s{margin:12px 0 4px;font-size:.74rem;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 
   .think{
     margin-top:4px;padding:11px 12px;border-radius:12px;
@@ -223,6 +229,13 @@
         <p class="hint" id="bodyHint">只畫右半邊，左半會自動鏡像，成為旋轉體。座標以厘米為單位，對應真實膠樽大小。飛行時樽底朝前（鼻），瓶口／噴嘴在後。</p>
         <div class="presets" id="presets"></div>
         <div class="dims" id="dims"></div>
+        <h3 class="h3s" id="hNose">頭部加料（令鼻更流線）</h3>
+        <p class="hint" id="noseHint">飛行時樽底朝前。可喺樽底貼上其他物料做成鼻罩——課堂常用嘅做法係用屈臣氏蒸餾水大樽／桶嘅樽蓋，再用膠紙固定。</p>
+        <div class="nose-grid seg" id="noseType"></div>
+        <div id="customNoseSliders" hidden>
+          <div class="row"><label id="labNoseL">鼻罩長度</label><input id="noseL" type="range" min="20" max="120" value="60"><span class="val" id="noseLV">6.0 cm</span></div>
+          <div class="row"><label id="labNoseS">尖銳程度</label><input id="noseS" type="range" min="0" max="100" value="70"><span class="val" id="noseSV">較尖</span></div>
+        </div>
         <div class="draw-wrap">
           <canvas id="draw" width="560" height="700" aria-label="Rocket half-profile drawing canvas"></canvas>
         </div>
@@ -255,7 +268,7 @@
           </div>
         </div>
         <div id="finSliders">
-          <div class="row"><label id="labSpan">翼展</label><input id="finSpan" type="range" min="15" max="80" value="40"><span class="val" id="finSpanV">4.0 cm</span></div>
+          <div class="row emph"><label id="labSpan">翼高</label><input id="finSpan" type="range" min="15" max="100" value="40" step="1"><span class="val" id="finSpanV">4.0 cm</span></div>
           <div class="row"><label id="labRoot">根弦</label><input id="finRoot" type="range" min="20" max="90" value="50"><span class="val" id="finRootV">5.0 cm</span></div>
           <div class="row"><label id="labTip">尖弦</label><input id="finTip" type="range" min="8" max="90" value="28"><span class="val" id="finTipV">2.8 cm</span></div>
           <div class="row"><label id="labSweep">前緣後掠</label><input id="finSweep" type="range" min="0" max="60" value="18"><span class="val" id="finSweepV">18°</span></div>
@@ -263,7 +276,7 @@
         <div class="fin-wrap" id="finCanvasWrap">
           <canvas id="finDraw" width="640" height="300" aria-label="Fin planform canvas"></canvas>
         </div>
-        <p class="hint" id="finHint">側視可見俯仰面嘅一對翼。翼展由箭體表面向外量度。</p>
+        <p class="hint" id="finHint">翼高係安定翼由樽身表面向外伸出嘅高度，可獨立調校，並會影響阻力、安定同射程。側視可見俯仰面嘅一對翼。</p>
       </section>
     </div>
 
@@ -302,6 +315,17 @@
           <div class="graph">
             <h3 id="g2t">估算射程對發射角</h3>
             <canvas id="graphRange" width="640" height="340"></canvas>
+          </div>
+          <div class="graph wide">
+            <h3 id="g3t">估算飛行軌跡</h3>
+            <canvas id="graphTraj" width="1280" height="460" aria-label="Flight trajectory"></canvas>
+            <div class="traj-ctrl">
+              <button class="btn primary" id="btnPlay" type="button">播放飛行</button>
+              <button class="btn" id="btnReplay" type="button">重播</button>
+              <button class="btn" id="btnGhost" type="button">保留呢條軌跡作比較</button>
+              <button class="btn ghost" id="btnGhostClear" type="button">清除比較</button>
+              <span class="read" id="trajReadout"></span>
+            </div>
           </div>
         </div>
       </section>
@@ -344,9 +368,17 @@
     </div>
   </div>
 
-  <details class="notes" open>
-    <summary id="sumLearn">學習目標、用法同模型假設</summary>
-    <div class="body" id="notesBody"></div>
+  <details class="notes">
+    <summary id="sumGoals">學習目標</summary>
+    <div class="body" id="notesGoals"></div>
+  </details>
+  <details class="notes">
+    <summary id="sumHow">課堂用法</summary>
+    <div class="body" id="notesHow"></div>
+  </details>
+  <details class="notes">
+    <summary id="sumModel">模型假設</summary>
+    <div class="body" id="notesModel"></div>
   </details>
 
   <footer class="foot">
@@ -561,114 +593,124 @@
       back: "← 返回主頁",
       eyebrow: "SHSS 物理虛擬實驗室 · 力學",
       title: "水火箭風洞模擬",
-      subtitle: "手繪或選用膠樽外形與安定翼，觀察氣流與阻力，並估算射程。",
+      subtitle: "手繪或選用膠樽外形與安定翼，可加樽蓋等鼻罩，觀察氣流、阻力同飛行軌跡。",
       hBody: "1. 箭體外形（縱向截面）",
       bodyHint: "只畫右半邊，左半會自動鏡像，成為旋轉體。座標以厘米為單位，對應真實膠樽大小。飛行時樽底朝前（鼻），瓶口／噴嘴在後。",
-      drawHint: "可先選膠樽，再拖動輪廓上嘅圓點改形（例如加尖鼻罩）。按「手繪右半」由鼻至尾畫一條輪廓線。",
+      drawHint: "可先選膠樽，再用「頭部加料」加樽蓋或錐形鼻罩。亦可拖動圓點改形，或按「手繪右半」由鼻至尾畫輪廓。",
       undo: "復原", smooth: "平滑", clear: "清除手繪", drawMode: "手繪右半", drawOn: "繪畫中…再按結束",
       hFin: "2. 安定翼（定風翼）",
       labNFins: "數量", labPlan: "側視外形",
       plan: { rect: "矩形", trap: "梯形", delta: "截尖三角", free: "手繪" },
-      labSpan: "翼展", labRoot: "根弦", labTip: "尖弦", labSweep: "前緣後掠",
-      finHint: "側視可見俯仰面嘅一對翼。翼展由箭體表面向外量度。手繪時，左便係貼住樽身嘅根部。",
+      labSpan: "翼高", labRoot: "根弦", labTip: "尖弦", labSweep: "前緣後掠",
+      finHint: "翼高係安定翼由樽身表面向外伸出嘅高度，可獨立調校，並會影響阻力、安定同射程。側視可見俯仰面嘅一對翼。手繪翼形時，左便係貼住樽身嘅根部。",
       hudFlow: "氣流由左向右 · 課堂風洞",
       hRead: "課堂估算結果",
       g1t: "升力／阻力係數對迎角",
       g2t: "估算射程對發射角",
+      g3t: "估算飛行軌跡",
+      play: "播放飛行", pause: "暫停", replay: "重播",
+      ghost: "保留呢條軌跡作比較", ghostClear: "清除比較",
+      hNose: "頭部加料（令鼻更流線）",
+      noseHint: "飛行時樽底朝前。可喺樽底貼上其他物料做成鼻罩——課堂常用嘅做法係用屈臣氏蒸餾水大樽／桶嘅樽蓋，再用膠紙固定。",
+      labNoseL: "鼻罩長度", labNoseS: "尖銳程度",
+      sharpSoft: "較鈍", sharpHard: "較尖",
+      trajNow: "現時設計", trajGhost: "比較用軌跡",
+      rangeMark: "射程", apoMark: "最高點",
       hTeach: "3. 發射條件（教師可調）",
-      labTheta: "發射角 θ", labP: "初始錶壓", labFill: "水量（佔外形容積）",
-      labMass: "空箭質量（連翼）", labNoz: "噴嘴直徑", labG: "重力加速度 g",
+      labTheta: "發射角 θ", labP: "初始錶壓", labFill: "水量（佔膠樽容積）",
+      labMass: "空箭質量（連翼同鼻罩）", labNoz: "噴嘴直徑", labG: "重力加速度 g",
       teachHint: "預設：離地 1.0 m 發射、空氣密度 1.20 kg m⁻³、噴嘴流量係數 0.90。以下結果標示為課堂估算。",
       labStream: "流線", labPress: "壓力標記", labForce: "阻力／升力箭嘴", labWater: "顯示水量",
       credit: "原創課堂互動教材 · 可離線使用 · 非實驗室級彈道預測",
       footBack: "返回主頁",
-      sumLearn: "學習目標、用法同模型假設",
+      sumGoals: "學習目標", sumHow: "課堂用法", sumModel: "模型假設",
       custom: "自訂外形",
       dimH: "高度", dimD: "最大直徑", dimV: "外形推算容積", dimM: "預設空樽",
       mCd: "阻力係數 Cd", mCl: "升力係數 CL", mRange: "估算射程", mApo: "估算最高點",
       classroom: "課堂估算",
-      notes: `
-        <h3>學習目標</h3>
-        <ul>
+      notesGoals: `<ul>
           <li>解釋迎角 α 如何影響流線、升力同阻力，並認識高迎角時嘅氣流分離（細長火箭＋平板安定翼，而唔係機翼翼型）。</li>
           <li>由外形特徵推斷阻力來源：鼻錐鈍度、細長比 L/D、底部（船尾）面積，以及翼面積。</li>
-          <li>說明安定翼點樣把壓力中心移後，令火箭喺飛行中對準速度方向。</li>
-          <li>用簡化「推力段＋滑翔段」模型，比較不同設計同發射角嘅估算射程。</li>
-        </ul>
-        <h3>課堂用法</h3>
-        <ol>
-          <li>選一個常見膠樽，或手繪右半縱向截面（自動鏡像）。可拖動圓點加尖鼻罩。</li>
-          <li>設計安定翼：數量（一般 3 或 4）、側視外形同大小。</li>
-          <li>拉動迎角滑桿，觀察流線有冇貼住表面；高迎角時背風面會分離，阻力急升，升力見頂後下跌。</li>
-          <li>比較鈍鼻／尖鼻、有翼／無翼對 Cd 同射程嘅影響。</li>
+          <li>說明安定翼（包括可調嘅翼高）點樣把壓力中心移後，令火箭喺飛行中對準速度方向。</li>
+          <li>比較唔同頭部加料（例如屈臣氏蒸餾水樽蓋、紙錐、泡沫圓鼻）同發射角對估算飛行軌跡同射程嘅影響。</li>
+        </ul>`,
+      notesHow: `<ol>
+          <li>選一個常見膠樽，或手繪右半縱向截面（自動鏡像）。</li>
+          <li>用「頭部加料」喺樽底（飛行時嘅鼻）加上物料，例如課堂常用嘅屈臣氏蒸餾水大樽樽蓋，或紙錐／泡沫圓鼻；亦可自訂鼻罩長度同尖銳程度。</li>
+          <li>獨立調校安定翼嘅翼高（向外伸出嘅高度），並設定數量同側視外形。</li>
+          <li>拉動迎角滑桿，觀察流線；再按「播放飛行」睇估算軌跡、射程同最高點。可用「保留呢條軌跡作比較」對照鈍鼻同流線型鼻。</li>
           <li>教師可改發射角、錶壓、水量、空箭質量、噴嘴直徑，以及 g = 9.81 或 10 m s⁻²。</li>
-        </ol>
-        <h3>模型假設（請向學生說明）</h3>
-        <ul>
-          <li>所有射程同力都係<strong>課堂估算</strong>，並非實驗室級預測。實際結果受發射架、風、密封、樽壁膨脹等影響。</li>
+        </ol>`,
+      notesModel: `<ul>
+          <li>所有射程、軌跡同力都係<strong>課堂估算</strong>，並非實驗室級預測。實際結果受發射架、風、密封、樽壁膨脹等影響。</li>
           <li>風洞入面嘅迎角用嚟觀察氣流。穩定嘅火箭飛行途中大致會對準速度方向，迎角接近 0°；射程積分因此採用 Cd(α ≈ 0)。若安定不足，模型會改用翻滾時嘅較高有效阻力，並發出警告。</li>
           <li>阻力：Cd ≈ Cd_鼻 + Cd_摩擦 + Cd_底 + Cd_翼 + 迎角項。參考面積 A 為最大橫截面積。摩擦用參考速率 30 m s⁻¹ 嘅湍流平板近似。高迎角時加入橫流阻力（近似 Allen–Perkins／Jorgensen），翼失速約 14°–16°，比機翼更「軟」。</li>
+          <li>頭部加料視為實心鼻罩，會增加少許質量、改變鈍度同總長，但<strong>唔計入</strong>盛水容積。水量以膠樽外形推算容積為準。屈臣氏蒸餾水樽蓋採用課堂常見約值（直徑約 5.8 cm、拱高約 2.2 cm、連膠紙約 12 g），並非產品規格。</li>
           <li>推力段：水不可壓縮，空氣作絕熱膨脹（γ = 1.4）。噴出速率 v<sub>e</sub> = √(2 P<sub>錶</sub> / ρ<sub>水</sub>)，推力 F = C<sub>d,噴嘴</sub> · 2 P<sub>錶</sub> A<sub>噴嘴</sub>，C<sub>d,噴嘴</sub> = 0.90。水噴完後忽略殘餘空氣推力。其後只受重力同二次阻力。</li>
-          <li>穩定：以簡化壓力中心（箭體 + 翼）對比質心。水喺噴嘴一端（尾）。靜穩定裕度細過約 0.5 倍最大直徑時視為不穩。</li>
-          <li>膠樽高度、直徑同空質量為市面常見約值，並非某品牌規格。外形容積由旋轉體積分得出，可能同標示容量略有差別。</li>
-          <li>g 可選 9.81 或 10 m s⁻²（即 10 N kg⁻¹）。空氣密度固定 1.20 kg m⁻³，離地 1.0 m 發射，無風。</li>
+          <li>穩定：以簡化壓力中心（箭體 + 翼）對比質心。水喺噴嘴一端（尾）。空箭靜穩定裕度細過約 0.35 倍最大直徑時視為不穩。</li>
+          <li>膠樽高度、直徑同空質量為市面常見約值。外形容積由旋轉體積分得出，可能同標示容量略有差別。g 可選 9.81 或 10 m s⁻²。空氣密度固定 1.20 kg m⁻³，離地 1.0 m 發射，無風。</li>
         </ul>`
     },
     en: {
       back: "← Back to hub",
       eyebrow: "SHSS Physics Lab · Mechanics",
       title: "Water Rocket Wind Tunnel",
-      subtitle: "Design a bottle-and-fin shape, watch the flow and drag, and estimate range.",
+      subtitle: "Design a bottle, fins and a nose add-on, then watch the flow, drag and flight path.",
       hBody: "1. Body shape (longitudinal section)",
       bodyHint: "Draw only the right half; the left half is mirrored to make a body of revolution. The scale is in centimetres. In flight the bottle base is the nose; the neck / nozzle is at the rear.",
-      drawHint: "Start from a preset, then drag the handles (for example to add a pointed nose). “Draw right half” lets you stroke a new outline from nose to tail.",
+      drawHint: "Start from a preset, then use “Nose add-on” (for example a Watsons distilled-water cap). You can also drag handles or draw a new right-half outline.",
       undo: "Undo", smooth: "Smooth", clear: "Reset outline", drawMode: "Draw right half", drawOn: "Drawing… tap again to end",
       hFin: "2. Stabiliser fins",
       labNFins: "Count", labPlan: "Side-view planform",
       plan: { rect: "Rectangle", trap: "Trapezoid", delta: "Clipped delta", free: "Freehand" },
-      labSpan: "Span", labRoot: "Root chord", labTip: "Tip chord", labSweep: "LE sweep",
-      finHint: "The side view shows the pair of fins in the pitch plane. Span is measured outward from the body. For freehand, the root (against the bottle) is on the left.",
+      labSpan: "Fin height", labRoot: "Root chord", labTip: "Tip chord", labSweep: "LE sweep",
+      finHint: "Fin height is how far the fins stick out from the body. It is independently adjustable and changes drag, stability and range. The side view shows the pitch-plane pair. For freehand, the root (against the bottle) is on the left.",
       hudFlow: "Flow from the left · classroom tunnel",
       hRead: "Classroom estimates",
       g1t: "CL and Cd versus angle of attack",
       g2t: "Estimated range versus launch angle",
+      g3t: "Estimated flight trajectory",
+      play: "Play flight", pause: "Pause", replay: "Replay",
+      ghost: "Keep this path for comparison", ghostClear: "Clear comparison",
+      hNose: "Nose add-on (streamlining)",
+      noseHint: "In flight the bottle base is the nose. You can tape on another part as a nose cone — a common classroom method is a cap from a large Watsons distilled-water bottle.",
+      labNoseL: "Nose length", labNoseS: "Sharpness",
+      sharpSoft: "Blunter", sharpHard: "Sharper",
+      trajNow: "Current design", trajGhost: "Comparison path",
+      rangeMark: "range", apoMark: "apogee",
       hTeach: "3. Launch conditions (teacher)",
-      labTheta: "Launch angle θ", labP: "Initial gauge pressure", labFill: "Water fill (of shape volume)",
-      labMass: "Empty mass (incl. fins)", labNoz: "Nozzle diameter", labG: "Gravitational acceleration g",
+      labTheta: "Launch angle θ", labP: "Initial gauge pressure", labFill: "Water fill (of bottle volume)",
+      labMass: "Empty mass (incl. fins and nose)", labNoz: "Nozzle diameter", labG: "Gravitational acceleration g",
       teachHint: "Defaults: launch height 1.0 m, air density 1.20 kg m⁻³, nozzle discharge coefficient 0.90. Results are classroom estimates.",
       labStream: "Streamlines", labPress: "Pressure marks", labForce: "Drag / lift arrows", labWater: "Show water fill",
       credit: "Original classroom tool · works offline · not a lab-grade trajectory prediction",
       footBack: "Back to hub",
-      sumLearn: "Learning goals, how to use, and model assumptions",
+      sumGoals: "Learning goals", sumHow: "How to use", sumModel: "Model assumptions",
       custom: "Custom shape",
       dimH: "Height", dimD: "Max. diameter", dimV: "Volume from shape", dimM: "Typical empty bottle",
       mCd: "Drag coefficient Cd", mCl: "Lift coefficient CL", mRange: "Estimated range", mApo: "Estimated apogee",
       classroom: "classroom estimate",
-      notes: `
-        <h3>Learning goals</h3>
-        <ul>
+      notesGoals: `<ul>
           <li>Explain how angle of attack α changes the streamlines, lift and drag, and recognise flow separation at high α (a slender rocket with flat fins, not a cambered aerofoil).</li>
           <li>Infer sources of drag from the shape: nose bluntness, fineness ratio L/D, base (boat-tail) area, and fin area.</li>
-          <li>Describe how fins move the centre of pressure aft so the rocket points along its velocity.</li>
-          <li>Compare estimated range for different designs and launch angles with a simple thrust-plus-coast model.</li>
-        </ul>
-        <h3>How to use</h3>
-        <ol>
-          <li>Pick a common PET bottle, or draw the right-hand half of the side view (it is mirrored). Drag handles to add a nose cone.</li>
-          <li>Design the fins: count (usually 3 or 4), planform and size.</li>
-          <li>Move the α slider and watch whether the flow stays attached. At high α the leeward side separates, drag rises and lift peaks then falls.</li>
-          <li>Compare a blunt vs pointed nose, and fins vs no fins, in Cd and range.</li>
+          <li>Describe how fins, including adjustable fin height, move the centre of pressure aft so the rocket points along its velocity.</li>
+          <li>Compare nose add-ons (for example a Watsons distilled-water cap, a paper cone or a foam rounded nose) and launch angle using the estimated trajectory and range.</li>
+        </ul>`,
+      notesHow: `<ol>
+          <li>Pick a common PET bottle, or draw the right-hand half of the side view (it is mirrored).</li>
+          <li>Use “Nose add-on” to tape a part onto the bottle base (the nose in flight), for example a cap from a large Watsons distilled-water bottle, a paper cone, or a foam nose. You can also set a custom length and sharpness.</li>
+          <li>Adjust fin height independently (how far the fins stick out), as well as the count and planform.</li>
+          <li>Move the α slider to study the flow, then press “Play flight” to see the estimated path, range and apogee. Use “Keep this path for comparison” to contrast a blunt base with a streamlined nose.</li>
           <li>The teacher can change launch angle, pressure, fill fraction, empty mass, nozzle diameter, and g = 9.81 or 10 m s⁻².</li>
-        </ol>
-        <h3>Model assumptions (share these with the class)</h3>
-        <ul>
-          <li>All ranges and forces are <strong>classroom estimates</strong>, not lab-grade predictions. A real flight also depends on the launcher, wind, seals and bottle stretch.</li>
+        </ol>`,
+      notesModel: `<ul>
+          <li>All ranges, trajectories and forces are <strong>classroom estimates</strong>, not lab-grade predictions. A real flight also depends on the launcher, wind, seals and bottle stretch.</li>
           <li>The tunnel angle of attack is for studying the flow. A stable rocket weathercocks so that α ≈ 0° in flight; the range integral therefore uses Cd(α ≈ 0). If the design is unstable, the model switches to a higher tumbling drag and shows a warning.</li>
           <li>Drag: Cd ≈ Cd_nose + Cd_skin + Cd_base + Cd_fins + α terms. The reference area A is the maximum cross-section. Skin friction uses a turbulent flat-plate estimate at 30 m s⁻¹. At high α a cross-flow term (Allen–Perkins / Jorgensen style) is added. Fin stall is around 14°–16° and is softer than a wing stall.</li>
+          <li>A nose add-on is treated as a solid cap or cone: it adds a little mass, changes bluntness and overall length, but is <strong>not</strong> part of the water volume. Fill fraction is of the bottle volume. The Watsons distilled-water cap uses typical classroom values (about 5.8 cm diameter, 2.2 cm dome, 12 g including tape), not a product specification.</li>
           <li>Thrust phase: incompressible water and adiabatic air (γ = 1.4). Exhaust speed v<sub>e</sub> = √(2 P<sub>gauge</sub> / ρ<sub>water</sub>), thrust F = C<sub>d,noz</sub> · 2 P<sub>gauge</sub> A<sub>noz</sub>, with C<sub>d,noz</sub> = 0.90. Residual air thrust after burnout is neglected. The coast phase has gravity and quadratic drag only.</li>
-          <li>Stability: a simplified centre-of-pressure (body + fins) is compared with the centre of mass. Water sits at the nozzle (aft) end. A static margin below about 0.5 body diameters is treated as unstable.</li>
-          <li>Heights, diameters and empty masses are typical market values, not a brand specification. The geometric volume may differ slightly from the labelled capacity.</li>
-          <li>g may be 9.81 or 10 m s⁻² (i.e. 10 N kg⁻¹). Air density is 1.20 kg m⁻³, launch height 1.0 m, no wind.</li>
+          <li>Stability: a simplified centre-of-pressure (body + fins) is compared with the centre of mass. Water sits at the nozzle (aft) end. An empty-rocket static margin below about 0.35 body diameters is treated as unstable.</li>
+          <li>Heights, diameters and empty masses are typical market values. The geometric volume may differ slightly from the labelled capacity. g may be 9.81 or 10 m s⁻². Air density is 1.20 kg m⁻³, launch height 1.0 m, no wind.</li>
         </ul>`
     }
   };
@@ -699,6 +741,14 @@
     $("hRead").textContent = t.hRead;
     $("g1t").textContent = t.g1t;
     $("g2t").textContent = t.g2t;
+    $("g3t").textContent = t.g3t;
+    $("hNose").textContent = t.hNose;
+    $("noseHint").textContent = t.noseHint;
+    $("labNoseL").textContent = t.labNoseL;
+    $("labNoseS").textContent = t.labNoseS;
+    $("btnReplay").textContent = t.replay;
+    $("btnGhost").textContent = t.ghost;
+    $("btnGhostClear").textContent = t.ghostClear;
     $("hTeach").textContent = t.hTeach;
     $("labTheta").textContent = t.labTheta;
     $("labP").textContent = t.labP;
@@ -713,8 +763,14 @@
     $("labWater").textContent = t.labWater;
     $("credit").textContent = t.credit;
     $("footBack").textContent = t.footBack;
-    $("sumLearn").textContent = t.sumLearn;
-    $("notesBody").innerHTML = t.notes;
+    $("sumGoals").textContent = t.sumGoals;
+    $("sumHow").textContent = t.sumHow;
+    $("sumModel").textContent = t.sumModel;
+    $("notesGoals").innerHTML = t.notesGoals;
+    $("notesHow").innerHTML = t.notesHow;
+    $("notesModel").innerHTML = t.notesModel;
+    renderNoseButtons();
+    syncPlayBtn();
     document.querySelectorAll("#finPlan button").forEach((b) => {
       b.textContent = t.plan[b.dataset.p];
     });
@@ -729,13 +785,20 @@
   /* ---------- state ---------- */
   const state = {
     preset: "c1500",
+    baseProfile: PRESETS.find((p) => p.id === "c1500").profile.map((p) => ({ ...p })),
     profile: PRESETS.find((p) => p.id === "c1500").profile.map((p) => ({ ...p })),
+    nose: "none",
+    noseJoin: 0,
+    noseCustomL: 0.060,
+    noseSharp: 0.70,
+    noseCustomPts: null,
     history: [],
     drawing: false,
     drawStroke: [],
     dragIdx: -1,
     nFins: 3,
     plan: "rect",
+    finTouched: false,
     finSpan: 0.040,
     finRoot: 0.050,
     finTip: 0.028,
@@ -760,8 +823,155 @@
   }
 
   function pushHistory() {
-    state.history.push(state.profile.map((p) => ({ x: p.x, r: p.r })));
+    state.history.push({
+      profile: state.profile.map((p) => ({ x: p.x, r: p.r })),
+      baseProfile: state.baseProfile.map((p) => ({ x: p.x, r: p.r })),
+      nose: state.nose,
+      noseJoin: state.noseJoin,
+      noseCustomPts: state.noseCustomPts ? state.noseCustomPts.map((p) => ({ x: p.x, r: p.r })) : null,
+      noseCustomL: state.noseCustomL,
+      noseSharp: state.noseSharp
+    });
     if (state.history.length > 40) state.history.shift();
+  }
+
+  const NOSES = [
+    { id: "none", mass: 0, zh: "不加鼻罩（原樽底）", en: "No add-on (bottle base)" },
+    { id: "watsons", mass: 0.012, zh: "屈臣氏蒸餾水樽蓋", en: "Watsons distilled-water cap" },
+    { id: "cone", mass: 0.003, zh: "紙／卡紙錐", en: "Paper / card cone" },
+    { id: "foam", mass: 0.006, zh: "泡沫圓鼻", en: "Foam rounded nose" },
+    { id: "custom", mass: 0.005, zh: "自訂鼻罩", en: "Custom nose" }
+  ];
+
+  function bottleFace(body) {
+    let rMax = 0;
+    body.forEach((p) => { if (p.r > rMax) rMax = p.r; });
+    for (let i = 0; i < body.length; i++) {
+      if (body[i].r >= 0.90 * rMax) return { x: body[i].x, r: body[i].r, rMax };
+    }
+    return { x: 0, r: rMax, rMax };
+  }
+
+  function noseMassOf(id) {
+    const n = NOSES.find((x) => x.id === (id || state.nose));
+    return n ? n.mass : 0;
+  }
+
+  function makeNosePts(kind, rJoin) {
+    const pts = [];
+    const push = (x, r) => pts.push({ x, r: Math.max(0, r) });
+    if (kind === "none") return pts;
+    if (kind === "watsons") {
+      const rCap = Math.min(0.029, rJoin * 0.98);
+      const hDome = 0.022 * (rCap / 0.029);
+      const hSkirt = rJoin > rCap + 0.003 ? 0.012 : 0.005;
+      const n = 16;
+      for (let i = 0; i <= n; i++) {
+        const x = hDome * i / n;
+        const u = 1 - x / Math.max(hDome, 1e-6);
+        push(x, rCap * Math.sqrt(Math.max(0, 1 - u * u)));
+      }
+      pts[0].r = 0;
+      if (hSkirt > 0) {
+        const n2 = 6;
+        for (let i = 1; i <= n2; i++) {
+          const u = i / n2;
+          const s = u * u * (3 - 2 * u);
+          push(hDome + hSkirt * u, lerp(rCap, rJoin, s));
+        }
+      }
+      return pts;
+    }
+    if (kind === "cone") {
+      const L = clamp(0.95 * 2 * rJoin, 0.04, 0.11);
+      for (let i = 0; i <= 16; i++) {
+        const x = L * i / 16;
+        push(x, rJoin * (x / Math.max(L, 1e-6)));
+      }
+      pts[0].r = 0;
+      return pts;
+    }
+    if (kind === "foam") {
+      const L = clamp(1.15 * rJoin, 0.028, 0.07);
+      for (let i = 0; i <= 16; i++) {
+        const x = L * i / 16;
+        const u = 1 - x / Math.max(L, 1e-6);
+        push(x, rJoin * Math.sqrt(Math.max(0, 1 - u * u)));
+      }
+      pts[0].r = 0;
+      return pts;
+    }
+    if (state.noseCustomPts && state.noseCustomPts.length > 3) {
+      const src = state.noseCustomPts;
+      const rEnd = Math.max(1e-4, src[src.length - 1].r);
+      const scale = rJoin / rEnd;
+      return src.map((p) => ({ x: p.x, r: p.r * scale }));
+    }
+    const L = clamp(state.noseCustomL, 0.02, 0.14);
+    const pexp = lerp(0.42, 1.35, clamp(state.noseSharp, 0, 1));
+    for (let i = 0; i <= 18; i++) {
+      const x = L * i / 18;
+      push(x, rJoin * Math.pow(x / Math.max(L, 1e-6), pexp));
+    }
+    pts[0].r = 0;
+    return pts;
+  }
+
+  function composeProfile() {
+    const body = state.baseProfile;
+    const face = bottleFace(body);
+    const kind = state.nose;
+    if (kind === "none") {
+      state.profile = body.map((p) => ({ x: p.x, r: p.r }));
+      state.noseJoin = 0;
+      return state.profile;
+    }
+    const nose = makeNosePts(kind, face.r);
+    if (!nose.length) {
+      state.profile = body.map((p) => ({ x: p.x, r: p.r }));
+      state.noseJoin = 0;
+      return state.profile;
+    }
+    const Ln = nose[nose.length - 1].x;
+    const out = nose.map((p) => ({ x: p.x, r: p.r }));
+    body.forEach((p) => {
+      if (p.x > face.x) out.push({ x: Ln + (p.x - face.x), r: p.r });
+    });
+    state.profile = resampleProfile(out, 70);
+    state.noseJoin = Ln;
+    return state.profile;
+  }
+
+  function fillXFlight() {
+    const xB = waterInterfaceX(state.baseProfile, state.fill);
+    const face = bottleFace(state.baseProfile);
+    const Ln = state.noseJoin || 0;
+    if (xB <= face.x) return Ln;
+    return Ln + (xB - face.x);
+  }
+
+  function renderNoseButtons() {
+    const box = $("noseType");
+    if (!box) return;
+    box.innerHTML = "";
+    NOSES.forEach((n) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.nose = n.id;
+      b.textContent = lang === "zh" ? n.zh : n.en;
+      if (state.nose === n.id) b.classList.add("on");
+      b.addEventListener("click", () => {
+        pushHistory();
+        state.nose = n.id;
+        if (n.id !== "custom") state.noseCustomPts = null;
+        composeProfile();
+        if (!state.massTouched) state.mass = presetDryMass();
+        renderNoseButtons();
+        refresh(true);
+      });
+      box.appendChild(b);
+    });
+    $("customNoseSliders").hidden = state.nose !== "custom";
   }
 
   /* ---------- fins ---------- */
@@ -816,12 +1026,13 @@
 
   function presetDryMass() {
     const p = currentPreset();
-    const bottle = p ? p.mass : Math.max(0.015, 1380 * 0.00035 * wetArea(state.profile));
-    return bottle + defaultFinMass();
+    const bottle = p ? p.mass : Math.max(0.015, 1380 * 0.00035 * wetArea(state.baseProfile));
+    return bottle + defaultFinMass() + noseMassOf();
   }
 
   function suggestFinsForBody() {
-    const L = state.profile[state.profile.length - 1].x;
+    if (state.finTouched) { syncFinSliders(); return; }
+    const L = state.baseProfile[state.baseProfile.length - 1].x;
     let rMax = 0;
     state.profile.forEach((p) => { if (p.r > rMax) rMax = p.r; });
     const D = 2 * rMax;
@@ -871,9 +1082,10 @@
     const Abase = Math.PI * rBase * rBase;
     const boat = clamp(1 - (rBase - rRear) / Math.max(rMax, 1e-6), 0, 1);
     const Swet = wetArea(pts);
-    const V = volumeOf(pts);
+    const V = volumeOf(state.baseProfile);
+    const Vshape = volumeOf(pts);
     const xCgDry = surfaceCentroid(pts);
-    return { L, rMax, xMax, A, fineness, blunt, rRear, rBase, Abase, boat, Swet, V, xCgDry };
+    return { L, rMax, xMax, A, fineness, blunt, rRear, rBase, Abase, boat, Swet, V, Vshape, xCgDry, noseJoin: state.noseJoin || 0 };
   }
 
   function aeroAt(alphaDeg, metrics) {
@@ -919,7 +1131,7 @@
 
   function stability(metrics, aero) {
     const m = metrics;
-    const fillX = waterInterfaceX(state.profile, state.fill);
+    const fillX = fillXFlight();
     const Vw = state.fill * m.V;
     const mw = Vw * RHO_W;
     const md = state.mass;
@@ -1020,7 +1232,7 @@
       y += vy * dt;
       t += dt;
       if (y > apogee) apogee = y;
-      if (steps % 12 === 0) traj.push({ x, y });
+      if (steps % 4 === 0) traj.push({ x, y, t });
       // Rail constraint
       if (hypot(x, y - H_LAUNCH) < rail && vy < 0 && t < 0.05) vy = Math.max(vy, 0);
       if (y <= 0 && t > 0.05) {
@@ -1033,6 +1245,7 @@
       }
     }
     if (burnoutT === 0) { burnoutV = hypot(vx, vy); burnoutT = t; }
+    traj.push({ x, y, t });
     return { range: Math.max(0, x), apogee, t, burnoutV, burnoutT, CdFly, traj };
   }
 
@@ -1283,7 +1496,7 @@
 
     const pts = state.profile;
     const waterOn = state.showWater;
-    const fillX = waterInterfaceX(pts, state.fill);
+    const fillX = fillXFlight();
 
     function trace(side) {
       ctx.beginPath();
@@ -1396,15 +1609,42 @@
     return { x: (t.clientX - r.left) * sx, y: (t.clientY - r.top) * sy };
   }
 
+  function adoptComposed(composed) {
+    if (state.nose === "none" || !state.noseJoin) {
+      state.baseProfile = composed.map((p) => ({ x: p.x, r: p.r }));
+      state.profile = state.baseProfile.map((p) => ({ x: p.x, r: p.r }));
+      state.noseJoin = 0;
+      return;
+    }
+    const Ln = state.noseJoin;
+    let nosePts = composed.filter((p) => p.x <= Ln + 0.0005);
+    if (!nosePts.length || nosePts[0].x > 0) nosePts.unshift({ x: 0, r: interp(composed, 0) });
+    if (nosePts[nosePts.length - 1].x < Ln) nosePts.push({ x: Ln, r: interp(composed, Ln) });
+    state.nose = "custom";
+    state.noseCustomPts = nosePts.map((p) => ({ x: p.x, r: p.r }));
+    state.noseCustomL = Ln;
+    const face = bottleFace(state.baseProfile);
+    const head = state.baseProfile.filter((p) => p.x <= face.x + 1e-6);
+    const tail = [];
+    composed.forEach((p) => {
+      if (p.x >= Ln - 1e-6) tail.push({ x: face.x + (p.x - Ln), r: p.r });
+    });
+    if (tail.length && head.length) {
+      const merged = head.concat(tail.filter((p) => p.x > face.x + 1e-6));
+      state.baseProfile = resampleProfile(merged, 60);
+    }
+    composeProfile();
+    renderNoseButtons();
+  }
+
   function commitStroke(stroke) {
     if (stroke.length < 4) return;
     const L0 = state.profile[state.profile.length - 1].x;
-    // If the stroke covers most of the length, replace; else patch local r
     const xs = stroke.map((p) => p.x);
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     pushHistory();
+    const sorted = stroke.slice().sort((a, b) => a.x - b.x);
     if (maxX - minX > 0.45 * L0) {
-      const sorted = stroke.slice().sort((a, b) => a.x - b.x);
       const merged = [];
       const n = 50;
       const L = Math.max(maxX, L0 * 0.6);
@@ -1412,14 +1652,31 @@
         const x = L * i / n;
         merged.push({ x, r: Math.max(0.004, interp(sorted, x)) });
       }
-      state.profile = smoothProfile(merged);
+      state.nose = "none";
+      state.noseJoin = 0;
+      state.noseCustomPts = null;
+      state.baseProfile = smoothProfile(merged);
+      state.preset = null;
+      composeProfile();
+      renderNoseButtons();
+    } else if (state.nose !== "none" && maxX <= (state.noseJoin || 0) + 0.012) {
+      state.nose = "custom";
+      const Ln = Math.max(maxX, 0.02);
+      const pts = [];
+      for (let i = 0; i <= 16; i++) {
+        const x = Ln * i / 16;
+        pts.push({ x, r: Math.max(0.001, interp(sorted, x)) });
+      }
+      state.noseCustomPts = pts;
+      state.noseCustomL = Ln;
+      composeProfile();
+      renderNoseButtons();
       state.preset = null;
     } else {
-      const sorted = stroke.slice().sort((a, b) => a.x - b.x);
-      state.profile = state.profile.map((p) => {
+      adoptComposed(state.profile.map((p) => {
         if (p.x < minX - 0.005 || p.x > maxX + 0.005) return { ...p };
         return { x: p.x, r: Math.max(0.004, interp(sorted, p.x)) };
-      });
+      }));
       state.preset = null;
     }
     if (!state.massTouched) state.mass = presetDryMass();
@@ -1457,14 +1714,8 @@
       if (state.dragIdx >= 0) {
         const handles = state.dragHandles;
         handles[state.dragIdx].r = clamp(b.r, 0.003, 0.08);
-        // also allow stretching length if dragging last/first along axis? skip
-        const L = state.profile[state.profile.length - 1].x;
         const src = handles.map((h) => ({ x: h.x, r: h.r }));
-        state.profile = resampleProfile(src, 60);
-        // keep original length
-        if (Math.abs(state.profile[state.profile.length - 1].x - L) > 1e-6) {
-          state.profile.forEach((pt) => { /* length already from handles */ });
-        }
+        adoptComposed(resampleProfile(src, 60));
         state.preset = null;
         if (!state.massTouched) state.mass = presetDryMass();
         refresh();
@@ -1795,7 +2046,7 @@
     ctx.fill();
 
     if (state.showWater) {
-      const fillX = waterInterfaceX(state.profile, state.fill);
+      const fillX = fillXFlight();
       const ca = Math.cos(rad(state.alpha)), sa = Math.sin(rad(state.alpha));
       const pts = state.profile;
       const x0 = M.m.L / 2;
@@ -2063,6 +2314,138 @@
     return { cur, a0, stab, flight: curF, pts };
   }
 
+  const fly = { playing: false, t: 0, ghost: null };
+
+  function syncPlayBtn() {
+    const b = $("btnPlay");
+    if (!b) return;
+    b.textContent = fly.playing ? T[lang].pause : T[lang].play;
+  }
+
+  function interpTraj(traj, t) {
+    if (!traj || !traj.length) return { x: 0, y: H_LAUNCH, t: 0 };
+    if (t <= (traj[0].t || 0)) return traj[0];
+    for (let i = 0; i < traj.length - 1; i++) {
+      const t0 = traj[i].t || 0, t1 = traj[i + 1].t || t0;
+      if (t <= t1) {
+        const u = (t - t0) / Math.max(1e-6, t1 - t0);
+        return { x: lerp(traj[i].x, traj[i + 1].x, u), y: lerp(traj[i].y, traj[i + 1].y, u), t };
+      }
+    }
+    return traj[traj.length - 1];
+  }
+
+  function renderTrajectory(pack) {
+    if (!pack || !pack.flight) return;
+    const c = $("graphTraj"), ctx = c.getContext("2d");
+    if (!c) return;
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#0d1524";
+    ctx.fillRect(0, 0, W, H);
+    const fl = pack.flight;
+    const ghost = fly.ghost;
+    const xmax = Math.max(fl.range, ghost ? ghost.range : 0, 15) * 1.15;
+    const ymax = Math.max(fl.apogee, ghost ? ghost.apogee : 0, H_LAUNCH + 2, 8) * 1.22;
+    const pad = { l: 54, r: 24, t: 28, b: 44 };
+    const xOf = (x) => pad.l + x / xmax * (W - pad.l - pad.r);
+    const yOf = (y) => pad.t + (ymax - y) / ymax * (H - pad.t - pad.b);
+    ctx.strokeStyle = "rgba(255,255,255,.08)";
+    ctx.fillStyle = "#9aa8c2";
+    ctx.font = "16px ui-monospace, monospace";
+    ctx.lineWidth = 1;
+    const xStep = xmax > 80 ? 20 : xmax > 40 ? 10 : 5;
+    for (let x = 0; x <= xmax + 1e-9; x += xStep) {
+      ctx.beginPath(); ctx.moveTo(xOf(x), pad.t); ctx.lineTo(xOf(x), H - pad.b); ctx.stroke();
+      ctx.fillText(String(Math.round(x)), xOf(x) - 8, H - pad.b + 18);
+    }
+    const yStep = ymax > 40 ? 10 : ymax > 20 ? 5 : 2;
+    for (let y = 0; y <= ymax + 1e-9; y += yStep) {
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(y)); ctx.lineTo(W - pad.r, yOf(y)); ctx.stroke();
+      ctx.fillText(String(Math.round(y)), 8, yOf(y) + 4);
+    }
+    ctx.strokeStyle = "rgba(255,193,74,.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(W - pad.r, yOf(0)); ctx.stroke();
+    ctx.fillStyle = "#9aa8c2";
+    ctx.fillText((lang === "zh" ? "水平距離 / m" : "range / m"), W / 2 - 40, H - 8);
+    ctx.save();
+    ctx.translate(16, (H - pad.b + pad.t) / 2 + 30);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText((lang === "zh" ? "高度 / m" : "height / m"), 0, 0);
+    ctx.restore();
+
+    function strokePath(traj, color, width, dash) {
+      if (!traj || traj.length < 2) return;
+      ctx.beginPath();
+      traj.forEach((pt, i) => {
+        const X = xOf(pt.x), Y = yOf(Math.max(0, pt.y));
+        if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash || []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (ghost && ghost.traj) {
+      strokePath(ghost.traj, "rgba(255,193,74,.55)", 2.2, [6, 5]);
+      ctx.fillStyle = "rgba(255,193,74,.85)";
+      ctx.beginPath(); ctx.arc(xOf(ghost.range), yOf(0), 4, 0, 6.3); ctx.fill();
+    }
+    strokePath(fl.traj, "#2ec9c0", 2.8, []);
+    const apo = (fl.traj && fl.traj.length) ? fl.traj.reduce((a, pt) => pt.y > a.y ? pt : a, fl.traj[0]) : { x: 0, y: fl.apogee };
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(185,164,255,.8)";
+    ctx.beginPath(); ctx.moveTo(xOf(apo.x), yOf(0)); ctx.lineTo(xOf(apo.x), yOf(fl.apogee)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#b9a4ff";
+    ctx.beginPath(); ctx.arc(xOf(apo.x), yOf(fl.apogee), 5, 0, 6.3); ctx.fill();
+    ctx.font = "700 16px Noto Sans TC, sans-serif";
+    const apoLabel = (lang === "zh" ? "最高點 " : "apogee ") + fmtG(fl.apogee) + " m";
+    ctx.fillText(apoLabel, Math.min(W - 160, xOf(apo.x) + 8), Math.max(pad.t + 14, yOf(fl.apogee) - 8));
+    ctx.fillStyle = "#ffc14a";
+    ctx.beginPath(); ctx.arc(xOf(fl.range), yOf(0), 6, 0, 6.3); ctx.fill();
+    const rngLabel = (lang === "zh" ? "射程 " : "range ") + fmtG(fl.range) + " m";
+    ctx.fillText(rngLabel, Math.max(pad.l + 4, Math.min(W - 150, xOf(fl.range) - 30)), yOf(0) - 12);
+    ctx.fillStyle = "#5ad0ff";
+    ctx.beginPath(); ctx.arc(xOf(0), yOf(H_LAUNCH), 5, 0, 6.3); ctx.fill();
+
+    const tShow = (fly.playing || fly.t > 0) ? fly.t : 0;
+    const pos = interpTraj(fl.traj, Math.min(tShow, fl.t || 0));
+    const pos2 = interpTraj(fl.traj, Math.min(tShow + 0.05, fl.t || 0));
+    const ang = Math.atan2(pos2.y - pos.y, pos2.x - pos.x);
+    const X = xOf(pos.x), Y = yOf(Math.max(0, pos.y));
+    ctx.save();
+    ctx.translate(X, Y);
+    ctx.rotate(-ang);
+    ctx.fillStyle = "#e8f6ff";
+    ctx.strokeStyle = "#5ad0ff";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(18, 0);
+    ctx.lineTo(-13, 7);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-13, -7);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    ctx.font = "15px Noto Sans TC, sans-serif";
+    ctx.fillStyle = "#2ec9c0";
+    ctx.fillText(T[lang].trajNow, pad.l + 8, pad.t + 16);
+    if (ghost) {
+      ctx.fillStyle = "rgba(255,193,74,.95)";
+      ctx.fillText(T[lang].trajGhost, pad.l + 8, pad.t + 34);
+    }
+    const ro = $("trajReadout");
+    if (ro) {
+      const tt = (fly.playing || fly.t > 0) ? fly.t : (fl.t || 0);
+      ro.textContent = "t = " + fmt(Math.min(tt, fl.t || 0), 2) + " s  ·  " +
+        fmtG(fl.range) + " m  ·  " + fmtG(fl.apogee) + " m";
+    }
+  }
+
   /* ---------- UI readouts ---------- */
   function updateStaticLabels() {
     $("alphaV").textContent = fmt(state.alpha, 1) + "°";
@@ -2078,6 +2461,11 @@
     $("finTipV").textContent = fmt(state.finTip * 100, 1) + " cm";
     $("finSweepV").textContent = Math.round(state.finSweep) + "°";
     $("mass").value = Math.round(state.mass * 1000);
+    if ($("noseL")) $("noseL").value = Math.round(state.noseCustomL * 1000);
+    if ($("noseLV")) $("noseLV").textContent = fmt(state.noseCustomL * 100, 1) + " cm";
+    if ($("noseS")) $("noseS").value = Math.round(state.noseSharp * 100);
+    if ($("noseSV")) $("noseSV").textContent = state.noseSharp < 0.4 ? T[lang].sharpSoft : (state.noseSharp > 0.7 ? T[lang].sharpHard : "—");
+    $("customNoseSliders").hidden = state.nose !== "custom";
     const hideChord = state.plan === "rect";
     $("finTip").closest(".row").style.display = hideChord ? "none" : "";
     $("finSweep").closest(".row").style.display = hideChord ? "none" : "";
@@ -2095,10 +2483,12 @@
       b.addEventListener("click", () => {
         state.preset = p.id;
         pushHistory();
-        state.profile = p.profile.map((q) => ({ x: q.x, r: q.r }));
+        state.baseProfile = p.profile.map((q) => ({ x: q.x, r: q.r }));
+        composeProfile();
         suggestFinsForBody();
         state.massTouched = false;
         state.mass = presetDryMass();
+        renderNoseButtons();
         refresh(true);
         renderPresets();
       });
@@ -2130,13 +2520,19 @@
     const p = currentPreset();
     const Vml = metrics.V * 1e6;
     const label = p && state.preset ? (lang === "zh" ? p.zh : p.en) : t.custom;
+    const noseSpec = NOSES.find((n) => n.id === state.nose);
+    const noseBit = state.nose === "none" ? "" :
+      "<br><span>" + (lang === "zh" ? "連鼻罩 " : "with nose ") + fmt(metrics.L * 100, 1) + " cm</span>";
+    const bodyL = state.baseProfile[state.baseProfile.length - 1].x;
     $("dims").innerHTML =
-      "<div><div>" + t.dimH + "</div><b>" + fmt(metrics.L * 100, 1) + " cm</b></div>" +
+      "<div><div>" + t.dimH + "</div><b>" + fmt((state.nose === "none" ? metrics.L : bodyL) * 100, 1) + " cm</b>" + noseBit + "</div>" +
       "<div><div>" + t.dimD + "</div><b>" + fmt(2 * metrics.rMax * 100, 1) + " cm</b></div>" +
       "<div><div>" + t.dimV + "</div><b>" + fmt(Vml, 0) + " mL</b>" +
       (p && p.V ? "<br><span>" + (lang === "zh" ? "標示 " : "labelled ") + fmt(p.V * 1e6, 0) + " mL</span>" : "") +
       "</div>" +
-      "<div><div>" + t.dimM + "</div><b>" + (p ? Math.round(p.mass * 1000) + " g" : "—") + "</b></div>";
+      "<div><div>" + t.dimM + "</div><b>" + (p ? Math.round(p.mass * 1000) + " g" : "—") + "</b>" +
+      (state.nose !== "none" ? "<br><span>" + (noseSpec ? (lang === "zh" ? noseSpec.zh : noseSpec.en) : "") + " +" + Math.round(noseMassOf() * 1000) + " g</span>" : "") +
+      "</div>";
   }
 
   function renderMetrics(pack) {
@@ -2157,7 +2553,14 @@
   function renderThink(pack) {
     const { cur, a0, flight, metrics, stab } = pack;
     const zh = lang === "zh";
-    const bluntW = metrics.blunt > 0.62 ? (zh ? "鼻部頗鈍（膠樽底部朝前好常見），頭部壓力阻力較大。畫一個較尖嘅鼻罩通常會明顯降低 Cd。" : "The nose is quite blunt (typical when the bottle base flies first), so pressure drag at the head is large. A more pointed nose cone usually cuts Cd clearly.")
+    const noseSpec = NOSES.find((n) => n.id === state.nose);
+    const noseName = noseSpec ? (zh ? noseSpec.zh : noseSpec.en) : "";
+    const noseNote = state.nose === "none"
+      ? (zh ? "而家冇加鼻罩，用原嚟嘅樽底做鼻。" : "There is no nose add-on; the bottle base is the nose.")
+      : (zh
+        ? ("頭部加料：" + noseName + "（連膠紙約 +" + Math.round(noseMassOf() * 1000) + " g，課堂約值）。呢個鼻罩視為實心，唔佔盛水容積。")
+        : ("Nose add-on: " + noseName + " (about +" + Math.round(noseMassOf() * 1000) + " g including tape, a classroom typical value). It is treated as solid and does not hold water."));
+    const bluntW = metrics.blunt > 0.62 ? (zh ? "鼻部頗鈍（膠樽底部朝前好常見），頭部壓力阻力較大。加上樽蓋或錐形鼻罩通常會明顯降低 Cd。" : "The nose is quite blunt (typical when the bottle base flies first), so pressure drag at the head is large. A cap or cone add-on usually cuts Cd clearly.")
       : metrics.blunt > 0.45 ? (zh ? "鼻部中等鈍度。" : "The nose has moderate bluntness.")
       : (zh ? "鼻部較尖，頭部壓力阻力較細。" : "The nose is relatively pointed, so nose pressure drag is smaller.");
     const fine = zh
@@ -2184,7 +2587,7 @@
       ? ("發射條件：θ = " + state.theta + "°，錶壓 " + fmt(state.pressBar, 1) + " bar，水量 " + Math.round(state.fill * 100) + "%（約 " + fmt(stab.mw, 2) + " kg），空箭 " + Math.round(state.mass * 1000) + " g，噴嘴 " + fmt(state.nozMm, 1) + " mm，g = " + state.g + " m s⁻²。估算燃盡速率 " + fmtG(flight.burnoutV) + " m s⁻¹，最高點 " + fmtG(flight.apogee) + " m，射程 " + fmtG(flight.range) + " m（課堂估算）。")
       : ("Launch: θ = " + state.theta + "°, gauge " + fmt(state.pressBar, 1) + " bar, fill " + Math.round(state.fill * 100) + "% (about " + fmt(stab.mw, 2) + " kg), empty mass " + Math.round(state.mass * 1000) + " g, nozzle " + fmt(state.nozMm, 1) + " mm, g = " + state.g + " m s⁻². Estimated burnout speed " + fmtG(flight.burnoutV) + " m s⁻¹, apogee " + fmtG(flight.apogee) + " m, range " + fmtG(flight.range) + " m (classroom estimate).");
     $("think").innerHTML = "<b>" + (zh ? "點樣由外形推斷：" : "How the shape is read: ") + "</b>" +
-      bluntW + " " + fine + " " + base + " " + fin + "<br><br>" + parts + " " + stxt + "<br><br>" + fly;
+      noseNote + " " + bluntW + " " + fine + " " + base + " " + fin + "<br><br>" + parts + " " + stxt + "<br><br>" + fly;
 
     const warn = $("warn");
     if (!stab.stable) {
@@ -2215,11 +2618,14 @@
       lastPack = { ...aeroPack, metrics };
       renderMetrics(lastPack);
       renderThink(lastPack);
+      renderTrajectory(lastPack);
       needsHeavy = false;
     } else if (lastPack) {
       const cur = aeroAt(state.alpha, metrics);
       lastPack.cur = cur;
+      lastPack.metrics = metrics;
       renderMetrics({ ...lastPack, cur, metrics });
+      renderTrajectory(lastPack);
     }
   }
 
@@ -2231,6 +2637,15 @@
     dashT += dt / 1000;
     acc += dt;
     if (needsHeavy && acc > 80) { refresh(true); acc = 0; }
+    if (fly.playing && lastPack && lastPack.flight) {
+      fly.t += dt / 1000;
+      if (fly.t >= lastPack.flight.t) {
+        fly.t = lastPack.flight.t;
+        fly.playing = false;
+        syncPlayBtn();
+      }
+      renderTrajectory(lastPack);
+    }
     renderTunnel(dt);
     requestAnimationFrame(loop);
   }
@@ -2240,16 +2655,32 @@
     $("langBtn").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
     $("btnUndo").addEventListener("click", () => {
       if (!state.history.length) return;
-      state.profile = state.history.pop();
-      state.preset = null;
+      const h = state.history.pop();
+      if (Array.isArray(h)) {
+        state.profile = h;
+        state.baseProfile = h.map((q) => ({ x: q.x, r: q.r }));
+        state.nose = "none";
+        state.noseJoin = 0;
+      } else {
+        state.profile = h.profile;
+        state.baseProfile = h.baseProfile;
+        state.nose = h.nose;
+        state.noseJoin = h.noseJoin || 0;
+        state.noseCustomPts = h.noseCustomPts;
+        state.noseCustomL = h.noseCustomL;
+        state.noseSharp = h.noseSharp;
+      }
+      state.preset = state.nose === "none" ? state.preset : state.preset;
       if (!state.massTouched) state.mass = presetDryMass();
+      renderNoseButtons();
       refresh(true);
       renderPresets();
     });
     $("btnSmooth").addEventListener("click", () => {
       pushHistory();
-      state.profile = smoothProfile(state.profile);
-      state.preset = null;
+      state.baseProfile = smoothProfile(state.baseProfile);
+      composeProfile();
+      if (!state.massTouched) state.mass = presetDryMass();
       refresh(true);
       renderPresets();
     });
@@ -2257,10 +2688,12 @@
       const p = currentPreset() || PRESETS.find((x) => x.id === "c1500");
       pushHistory();
       state.preset = p.id;
-      state.profile = p.profile.map((q) => ({ x: q.x, r: q.r }));
+      state.baseProfile = p.profile.map((q) => ({ x: q.x, r: q.r }));
+      composeProfile();
       suggestFinsForBody();
       state.massTouched = false;
       state.mass = presetDryMass();
+      renderNoseButtons();
       refresh(true);
       renderPresets();
     });
@@ -2283,16 +2716,18 @@
       refresh(true);
     });
     const sliders = [
-      ["finSpan", (v) => { state.finSpan = v / 1000; }],
-      ["finRoot", (v) => { state.finRoot = v / 1000; }],
-      ["finTip", (v) => { state.finTip = v / 1000; }],
-      ["finSweep", (v) => { state.finSweep = +v; }],
+      ["finSpan", (v) => { state.finSpan = v / 1000; state.finTouched = true; }],
+      ["finRoot", (v) => { state.finRoot = v / 1000; state.finTouched = true; }],
+      ["finTip", (v) => { state.finTip = v / 1000; state.finTouched = true; }],
+      ["finSweep", (v) => { state.finSweep = +v; state.finTouched = true; }],
       ["alpha", (v) => { state.alpha = +v; }],
       ["theta", (v) => { state.theta = +v; }],
       ["press", (v) => { state.pressBar = +v; }],
       ["fill", (v) => { state.fill = v / 100; }],
       ["mass", (v) => { state.mass = v / 1000; state.massTouched = true; }],
-      ["noz", (v) => { state.nozMm = +v; }]
+      ["noz", (v) => { state.nozMm = +v; }],
+      ["noseL", (v) => { state.noseCustomL = v / 1000; state.noseCustomPts = null; composeProfile(); if (!state.massTouched) state.mass = presetDryMass(); }],
+      ["noseS", (v) => { state.noseSharp = v / 100; state.noseCustomPts = null; composeProfile(); if (!state.massTouched) state.mass = presetDryMass(); }]
     ];
     sliders.forEach(([id, fn]) => {
       const el = $(id);
@@ -2326,10 +2761,33 @@
         renderDraw();
       });
     });
+    $("btnPlay").addEventListener("click", () => {
+      if (!lastPack || !lastPack.flight) return;
+      if (fly.t >= lastPack.flight.t - 1e-4) fly.t = 0;
+      fly.playing = !fly.playing;
+      syncPlayBtn();
+    });
+    $("btnReplay").addEventListener("click", () => {
+      fly.t = 0;
+      fly.playing = true;
+      syncPlayBtn();
+      if (lastPack) renderTrajectory(lastPack);
+    });
+    $("btnGhost").addEventListener("click", () => {
+      if (!lastPack || !lastPack.flight) return;
+      const fl = lastPack.flight;
+      fly.ghost = { traj: fl.traj.map((pt) => ({ ...pt })), range: fl.range, apogee: fl.apogee };
+      renderTrajectory(lastPack);
+    });
+    $("btnGhostClear").addEventListener("click", () => {
+      fly.ghost = null;
+      if (lastPack) renderTrajectory(lastPack);
+    });
     bindDraw();
     bindFinDraw();
   }
 
+  composeProfile();
   suggestFinsForBody();
   state.mass = presetDryMass();
   bind();
