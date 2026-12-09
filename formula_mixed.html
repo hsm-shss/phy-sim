@@ -6,1232 +6,1142 @@
 <title>綜合亂鬥 Mixed Raid · HKDSE Physics</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap');
-body { font-family: 'Noto Sans TC', sans-serif; background:#f8fafc; }
-.paper-font { font-family: 'Times New Roman', Times, serif; }
-.hide-scrollbar::-webkit-scrollbar { display:none; }
-.hide-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap');
+body { font-family:'Noto Sans TC',sans-serif; background:#f8fafc; }
+.paper-font { font-family:'Times New Roman',Times,serif; }
 .calc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem; }
-.calc-btn { height:3rem; font-size:1.1rem; font-weight:700; border-radius:0.5rem; display:flex; align-items:center; justify-content:center; user-select:none; font-family:'Roboto Mono',monospace; }
-@media(min-width:768px){ .calc-btn{ height:3.5rem; font-size:1.25rem; } }
+.calc-btn { height:3rem; font-size:1.05rem; font-weight:700; border-radius:0.5rem; display:flex; align-items:center; justify-content:center; user-select:none; font-family:'Roboto Mono',monospace; transition:transform .08s; }
+.calc-btn:active { transform:scale(0.95); }
+@media(min-width:768px){ .calc-btn{ height:3.3rem; font-size:1.15rem; } }
 .btn-num { background:#fff; color:#1e293b; border:1px solid #cbd5e1; }
 .btn-action { background:#e2e8f0; color:#1e293b; border:1px solid #cbd5e1; }
-.btn-enter { background:#2563eb; color:#fff; border:1px solid #1d4ed8; }
-.type-chip { border:2px solid #e2e8f0; background:#fff; }
-.type-chip.on { border-color:#4f46e5; background:#eef2ff; color:#3730a3; }
-.mc-btn { min-height:3.25rem; text-align:left; }
-.modal-backdrop { background:rgba(0,0,0,.45); backdrop-filter:blur(2px); }
+.btn-enter { background:#c026d3; color:#fff; border:1px solid #a21caf; }
+.topic-chip { border:2px solid #e2e8f0; background:#fff; color:#64748b; transition:all .15s; }
+.topic-chip.on { border-color:#c026d3; background:#fdf4ff; color:#86198f; }
+.mc-btn { min-height:3.1rem; text-align:left; transition:all .12s; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-800">
 
 <header class="bg-slate-900 text-white p-3 shadow-md sticky top-0 z-50">
-  <div class="max-w-5xl mx-auto flex justify-between items-center gap-3">
-    <div class="flex items-center gap-3 min-w-0">
+  <div class="max-w-5xl mx-auto flex justify-between items-center gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
       <a href="index.html" class="text-slate-300 hover:text-white text-sm whitespace-nowrap">← 主頁</a>
-      <h1 class="text-base md:text-lg font-bold truncate">綜合亂鬥 <span class="text-slate-400 font-normal text-sm hidden sm:inline">Mixed Raid</span></h1>
+      <h1 class="text-base md:text-lg font-bold truncate">綜合亂鬥 <span class="text-fuchsia-400 font-normal text-xs hidden sm:inline">Mixed Raid · HKDSE</span></h1>
     </div>
-    <div id="hud" class="hidden flex flex-wrap items-center gap-2 text-xs md:text-sm font-mono">
+    <div id="hud" class="hidden flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-mono">
       <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">⏱ <span id="timeLeft">--</span></span>
-      <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">分數 <span id="scoreVal" class="text-yellow-400 font-bold">0</span></span>
-      <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">連擊 <span id="comboVal" class="text-orange-400 font-bold">0</span></span>
+      <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">分 <span id="scoreVal" class="text-yellow-400 font-bold">0</span></span>
+      <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">🔥 <span id="comboVal" class="text-orange-400 font-bold">0</span></span>
+      <button onclick="confirmQuit()" class="bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 px-2 py-1 rounded border border-slate-700 font-sans text-xs">結束</button>
     </div>
   </div>
 </header>
 
 <main class="flex-grow p-3 md:p-6 max-w-5xl mx-auto w-full">
-  <section id="startScreen" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
-    <h2 class="text-2xl font-bold mb-2">跨課題 × 多題型亂鬥</h2>
-    <p class="text-slate-500 mb-6 text-sm leading-relaxed">隨機混合：選公式、解未知數、單位、概念、計算。計算題約佔三至四成，唔會成日净係計數。</p>
-    <div class="text-xs font-bold text-slate-400 uppercase mb-2">模式</div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-      <button onclick="startRaid({minutes:3})" class="p-4 rounded-xl border-2 border-slate-200 hover:border-fuchsia-400 hover:bg-fuchsia-50 font-bold">3 分鐘</button>
-      <button onclick="startRaid({minutes:5})" class="p-4 rounded-xl border-2 border-slate-200 hover:border-fuchsia-400 hover:bg-fuchsia-50 font-bold">5 分鐘</button>
-      <button onclick="startRaid({minutes:10})" class="p-4 rounded-xl border-2 border-slate-200 hover:border-fuchsia-400 hover:bg-fuchsia-50 font-bold">10 分鐘</button>
-      <button onclick="startRaid({sprint:15})" class="p-4 rounded-xl border-2 border-indigo-200 bg-indigo-50 hover:border-indigo-400 font-bold text-indigo-800">15 題衝刺</button>
-    </div>
-    <div class="flex flex-wrap gap-2 text-xs text-slate-500">
-      5
-    </div>
-    <ul class="text-sm text-slate-600 space-y-1 list-disc pl-5">
-      <li>選公式 Pick formula</li>
-      <li>解未知數 Solve variable</li>
-      <li>單位 Unit check</li>
-      <li>概念 Concept</li>
-      <li>計算 Calc（約 30–40%）</li>
-    </ul>
-  </section>
 
-  <section id="playScreen" class="hidden flex flex-col gap-4">
-    <div id="accByType" class="flex flex-wrap gap-2 text-xs"></div>
-    <div class="bg-white rounded-xl border border-slate-200 p-4 md:p-5 shadow-sm flex flex-col gap-4">
-      <div class="flex flex-wrap gap-2 items-center justify-between">
-        <div class="flex gap-2">
-          <span id="typeBadge" class="text-xs font-bold px-2 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800">—</span>
-          <span id="topicBadge" class="text-xs font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-600">—</span>
-          <span id="qProgress" class="text-xs font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-500"></span>
+  <!-- START SCREEN -->
+  <section id="startScreen" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-8 flex flex-col gap-6">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900 mb-1.5">跨課題 × 6 大題型實戰亂鬥</h2>
+      <p class="text-slate-500 text-sm leading-relaxed">涵蓋 31 條 HKDSE 物理核心公式，隨機混合「選公式、主項變換、單位換算、比例變化、概念條件、數值計算」（計算約佔 33%），訓練考場快速切換思維。</p>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">1. 選擇考核課題範圍</span>
+        <div class="flex gap-2 text-xs">
+          <button onclick="selectTopicPreset('core')" class="text-fuchsia-700 hover:underline font-bold">只選必修</button>
+          <span class="text-slate-300">|</span>
+          <button onclick="selectTopicPreset('all')" class="text-slate-500 hover:underline">全選</button>
         </div>
-        <button onclick="skipQuestion()" class="text-sm text-slate-500 hover:text-slate-800 px-2 py-1">跳過</button>
       </div>
-      <div id="promptLine" class="text-sm text-slate-500"></div>
-      <div id="qArea" class="paper-font text-lg md:text-xl leading-relaxed min-h-[5rem]"></div>
-      <div id="answerArea"></div>
-      <div id="feedback" class="rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm min-h-[3rem] text-slate-500"></div>
-      <button id="nextBtn" onclick="afterFeedbackNext()" class="hidden self-start bg-slate-900 text-white font-bold px-4 py-2 rounded-lg">下一題</button>
+      <div id="topicPicker" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 flex flex-wrap gap-x-6 gap-y-2.5 text-sm">
+      <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+        <input id="optHideFormula" type="checkbox" checked class="w-4 h-4 accent-fuchsia-600">
+        <span class="font-medium text-slate-700">計算題先隱藏公式 <span class="text-xs text-fuchsia-700 font-bold">（實戰推薦）</span></span>
+      </label>
+      <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+        <input id="optUnitTrap" type="checkbox" class="w-4 h-4 accent-amber-600">
+        <span class="font-medium text-slate-700">⚠ 加入單位換算陷阱 <span class="text-xs text-amber-700 font-bold">(答對額外 +3 分)</span></span>
+      </label>
+    </div>
+
+    <div>
+      <div class="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2.5">2. 選擇模式開始</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <button onclick="startRaid({key:'m3',minutes:3,label:'3 分鐘快打'})" class="p-4 rounded-xl border-2 border-slate-200 hover:border-fuchsia-500 hover:bg-fuchsia-50 text-left transition">
+          <div class="font-bold text-lg text-slate-900">3 分鐘</div>
+          <div class="text-xs text-slate-500 mt-0.5">課間熱身</div>
+          <div id="best_m3" class="text-xs font-mono text-fuchsia-600 font-bold mt-2">最高：—</div>
+        </button>
+        <button onclick="startRaid({key:'m5',minutes:5,label:'5 分鐘標準'})" class="p-4 rounded-xl border-2 border-slate-200 hover:border-fuchsia-500 hover:bg-fuchsia-50 text-left transition">
+          <div class="font-bold text-lg text-slate-900">5 分鐘</div>
+          <div class="text-xs text-slate-500 mt-0.5">標準實戰</div>
+          <div id="best_m5" class="text-xs font-mono text-fuchsia-600 font-bold mt-2">最高：—</div>
+        </button>
+        <button onclick="startRaid({key:'m10',minutes:10,label:'10 分鐘耐力'})" class="p-4 rounded-xl border-2 border-slate-200 hover:border-fuchsia-500 hover:bg-fuchsia-50 text-left transition">
+          <div class="font-bold text-lg text-slate-900">10 分鐘</div>
+          <div class="text-xs text-slate-500 mt-0.5">考前模擬</div>
+          <div id="best_m10" class="text-xs font-mono text-fuchsia-600 font-bold mt-2">最高：—</div>
+        </button>
+        <button onclick="startRaid({key:'s15',sprint:15,label:'15 題衝刺'})" class="p-4 rounded-xl border-2 border-indigo-200 bg-indigo-50/50 hover:border-indigo-500 hover:bg-indigo-50 text-left transition">
+          <div class="font-bold text-lg text-indigo-900">15 題衝刺</div>
+          <div class="text-xs text-indigo-600 mt-0.5">不限時拼準度</div>
+          <div id="best_s15" class="text-xs font-mono text-indigo-700 font-bold mt-2">最高：—</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2 text-xs text-slate-500">
+      <span class="bg-slate-100 px-2.5 py-1 rounded-full">選公式</span>
+      <span class="bg-slate-100 px-2.5 py-1 rounded-full">主項變換</span>
+      <span class="bg-slate-100 px-2.5 py-1 rounded-full">單位換算</span>
+      <span class="bg-slate-100 px-2.5 py-1 rounded-full">比例變化</span>
+      <span class="bg-slate-100 px-2.5 py-1 rounded-full">概念條件</span>
+      <span class="bg-slate-100 px-2.5 py-1 rounded-full">數值計算 (~33%)</span>
     </div>
   </section>
 
-  <section id="endScreen" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
-    <h2 class="text-2xl font-bold mb-2">本局結束</h2>
-    <p class="text-4xl font-mono font-bold text-fuchsia-600 mb-4"><span id="finalScore">0</span> <span class="text-lg text-slate-400">分</span></p>
-    <p id="weakType" class="text-slate-600 mb-4"></p>
-    <div id="endBreakdown" class="flex flex-wrap gap-2 mb-6 text-sm"></div>
-    <div class="flex flex-wrap gap-3">
-      <button onclick="retrySame()" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold px-5 py-3 rounded-xl">再來一局</button>
-      <button onclick="backToStart()" class="bg-slate-100 hover:bg-slate-200 font-bold px-5 py-3 rounded-xl">返回選單</button>
+  <!-- PLAY SCREEN -->
+  <section id="playScreen" class="hidden flex flex-col gap-3.5">
+    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+      <div id="progressBar" class="h-full bg-fuchsia-600 transition-all duration-200" style="width:100%"></div>
+    </div>
+
+    <div id="accByType" class="flex flex-wrap gap-1.5 text-xs"></div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-4 md:p-6 shadow-sm flex flex-col gap-4">
+      <div class="flex flex-wrap gap-2 items-center justify-between">
+        <div class="flex flex-wrap gap-1.5 items-center">
+          <span id="typeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800">—</span>
+          <span id="topicBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">—</span>
+          <span id="qProgress" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500"></span>
+          <span id="trapBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">⚠ 單位陷阱 (+3分)</span>
+        </div>
+        <button onclick="skipQuestion()" class="text-xs md:text-sm text-slate-500 hover:text-slate-900 px-2.5 py-1 rounded hover:bg-slate-100">跳過 →</button>
+      </div>
+
+      <div id="promptLine" class="text-sm text-slate-500 font-medium"></div>
+
+      <div id="hintBar" class="hidden flex flex-wrap items-center gap-2">
+        <button id="btnHint" onclick="useRaidHint()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">💡 偷看公式（本題不計連擊加分）</button>
+        <div id="hintBox" class="hidden text-sm bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 text-slate-800"></div>
+      </div>
+
+      <div id="qArea" class="paper-font text-lg md:text-xl leading-relaxed text-slate-900 min-h-[3.5rem]"></div>
+      <div id="answerArea"></div>
+      <div id="feedback" class="hidden rounded-xl border p-3.5 text-sm leading-relaxed"></div>
+      <div id="nextBtnWrap" class="hidden flex justify-end">
+        <button onclick="afterFeedbackNext()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">下一題 (Enter) →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- END SCREEN -->
+  <section id="endScreen" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-8 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <span id="endModeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800"></span>
+        <h2 class="text-2xl font-bold mt-2">本局結算</h2>
+      </div>
+      <div id="newRecordBadge" class="hidden bg-yellow-100 text-yellow-800 border border-yellow-300 px-3 py-1.5 rounded-full text-sm font-bold">🏆 新紀錄！</div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="bg-fuchsia-50 border border-fuchsia-100 rounded-xl p-3.5">
+        <div class="text-xs text-fuchsia-700 font-bold">總分</div>
+        <div id="finalScore" class="text-3xl font-mono font-bold text-fuchsia-700 mt-1">0</div>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+        <div class="text-xs text-slate-500 font-bold">總正確率</div>
+        <div id="finalAcc" class="text-2xl font-mono font-bold text-slate-800 mt-1">0%</div>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+        <div class="text-xs text-slate-500 font-bold">最高連擊</div>
+        <div id="finalMaxCombo" class="text-2xl font-mono font-bold text-orange-600 mt-1">0</div>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+        <div class="text-xs text-slate-500 font-bold">平均每題用時</div>
+        <div id="finalAvgTime" class="text-2xl font-mono font-bold text-slate-800 mt-1">—</div>
+      </div>
+    </div>
+
+    <div id="diagnosisBox" class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 leading-relaxed"></div>
+
+    <div>
+      <div class="text-xs font-bold text-slate-400 uppercase mb-2">各題型表現</div>
+      <div id="endBreakdown" class="flex flex-wrap gap-2 text-xs md:text-sm"></div>
+    </div>
+
+    <div id="mistakeSection" class="hidden">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-rose-600 uppercase">本局錯題回顧（<span id="mistakeCount">0</span> 題）</span>
+      </div>
+      <div id="mistakeList" class="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1"></div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 pt-2 border-t border-slate-100">
+      <button onclick="retrySame()" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">再來一局</button>
+      <button id="btnRetryMistakes" onclick="startMistakeReview()" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">🎯 專練本局錯題</button>
+      <button onclick="backToStart()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl text-sm">返回選單</button>
     </div>
   </section>
 </main>
 
 <script>
-
-/* ===== Shared multi-type drill engine (HKDSE Physics) ===== */
-const C = {
-  g: 9.81, c: 3e8, G: 6.67e-11, R: 8.31, NA: 6.02e23,
-  epsilon0: 8.85e-12, mu0: 4e-7 * Math.PI,
-  ice_lf: 3.34e5, water_lv: 2.26e6, I0: 1e-12
-};
+const C = { g:9.81, c:3e8, G:6.67e-11, R:8.31, NA:6.02e23, qe:1.6e-19, lf:3.34e5, lv:2.26e6, I0:1e-12 };
 
 const TOPIC_META = {
-  heat:     { zh: '熱學', en: 'Heat' },
-  mechanics:{ zh: '力學', en: 'Mech' },
-  waves:    { zh: '波動', en: 'Waves' },
-  em:       { zh: '電磁', en: 'E&M' },
-  atomic:   { zh: '原子', en: 'Atomic' },
-  medical:  { zh: '醫學', en: 'Med' },
-  energy:   { zh: '能源', en: 'Energy' }
+  heat:      { zh:'熱與氣體', core:true },
+  mechanics: { zh:'力與運動', core:true },
+  waves:     { zh:'波動', core:true },
+  em:        { zh:'電與磁', core:true },
+  atomic:    { zh:'放射與核能', core:true },
+  energy:    { zh:'選修：能源', core:false },
+  medical:   { zh:'選修：醫學', core:false }
 };
 
 const TYPE_META = {
-  pick_formula: { zh: '選公式', en: 'Pick formula', color: 'violet' },
-  solve_variable: { zh: '解未知數', en: 'Solve unknown', color: 'sky' },
-  unit_check: { zh: '單位', en: 'Units', color: 'amber' },
-  concept: { zh: '概念', en: 'Concept', color: 'emerald' },
-  calc: { zh: '計算', en: 'Calc', color: 'blue' }
+  pick_formula: { zh:'選公式', w:1.1 },
+  rearrange:    { zh:'主項變換', w:1.1 },
+  unit_check:   { zh:'單位換算', w:1.0 },
+  ratio:        { zh:'比例變化', w:1.1 },
+  concept:      { zh:'概念條件', w:1.0 },
+  calc:         { zh:'數值計算', w:2.6 } // ~33%
 };
 
-function rand(min, max, dec) {
-  return parseFloat((Math.random() * (max - min) + min).toFixed(dec));
-}
-function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
+const rand = (a,b,d) => parseFloat((Math.random()*(b-a)+a).toFixed(d));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
-function fmt(n) {
-  if (n === 0) return '0';
-  const abs = Math.abs(n);
-  if (abs >= 1e4 || abs < 1e-2) {
-    const exp = Math.floor(Math.log10(abs));
-    const mant = n / Math.pow(10, exp);
-    return mant.toPrecision(3).replace(/\.?0+$/, '') + '×10<sup>' + exp + '</sup>';
+function fmt(n){
+  if(n===0) return '0';
+  const abs=Math.abs(n);
+  if(abs>=1e4 || abs<1e-2){
+    let e=Math.floor(Math.log10(abs));
+    let mant=parseFloat((n/Math.pow(10,e)).toPrecision(3));
+    if(Math.abs(mant)>=10){ mant=parseFloat((mant/10).toPrecision(3)); e++; }
+    return mant+'×10<sup>'+e+'</sup>';
   }
-  if (Number.isInteger(n)) return String(n);
-  return parseFloat(n.toPrecision(4)).toString();
+  return Number.isInteger(n) ? String(n) : String(parseFloat(n.toPrecision(3)));
 }
-function nearlyEqual(a, b, tol) {
-  tol = tol == null ? 0.015 : tol;
-  if (!isFinite(a) || !isFinite(b)) return false;
-  if (Math.abs(b) < 1e-12) return Math.abs(a) < 1e-9;
-  if (Number.isInteger(b) && Math.abs(b) < 1e6) return Math.abs(a - b) < 0.5;
-  return Math.abs(a - b) / Math.abs(b) <= tol;
+function nearlyEqual(a,b,tol=0.02){
+  if(!isFinite(a)||!isFinite(b)) return false;
+  if(Math.abs(b)<1e-35) return Math.abs(a)<1e-12;
+  return Math.abs(a-b)/Math.abs(b) <= tol;
 }
-function parseCalcInput(s) {
-  if (!s || !String(s).trim()) return NaN;
-  let t = String(s).trim().replace(/×/g, '*').replace(/\s+/g, '');
-  // scientific: 3.2EXP-5 or 3.2e-5
-  t = t.replace(/EXP/gi, 'e');
-  if (!/^-?\d*\.?\d+(e[+-]?\d+)?$/i.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) {
-    // allow simple 1.5e-3 style only
-    if (!/^-?\d*\.?\d+e[+-]?\d+$/i.test(t)) return NaN;
-  }
-  return parseFloat(t);
+function parseCalcInput(s){
+  if(!s||!String(s).trim()) return NaN;
+  let t=String(s).trim().replace(/×/g,'*').replace(/\s+/g,'').replace(/\*10\^/gi,'e').replace(/EXP/gi,'e');
+  return /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t) ? parseFloat(t) : NaN;
+}
+function buildMC(correct, wrongs){
+  const seen=new Set([correct]), items=[{h:correct,ok:true}];
+  for(const w of shuffle(wrongs)){ if(!seen.has(w)&&items.length<4){ seen.add(w); items.push({h:w,ok:false}); } }
+  const m=shuffle(items);
+  return { options:m.map(x=>x.h), answerIndex:m.findIndex(x=>x.ok) };
 }
 
-/** Formula catalog: declarative + generators for solve/calc */
+const UNIT_CONV = [
+  { t:['heat','mechanics','energy'], q:'將質量 <b>450 g</b> 換算為 SI 單位（kg）：', c:'0.45 kg', w:['4.5 kg','45 kg','0.045 kg'], e:'1 kg = 1000 g → 450 ÷ 1000 = 0.45 kg。' },
+  { t:['heat','energy'], q:'將熱量 <b>3.6 kJ</b> 換算為焦耳（J）：', c:'3600 J', w:['360 J','36000 J','0.0036 J'], e:'1 kJ = 1000 J → 3600 J。' },
+  { t:['heat'], q:'理想氣體方程 pV = nRT 中，<b>27 °C</b> 應代入甚麼絕對溫度？', c:'300 K', w:['27 K','246 K','273 K'], e:'T(K) = θ(°C) + 273 = 300 K。' },
+  { t:['mechanics'], q:'將速率 <b>72 km h⁻¹</b> 換算為 SI 單位（m s⁻¹）：', c:'20 m s⁻¹', w:['259.2 m s⁻¹','7.2 m s⁻¹','12 m s⁻¹'], e:'72 ÷ 3.6 = 20 m s⁻¹。' },
+  { t:['mechanics','waves','em','medical','energy'], q:'將長度 <b>25 cm</b> 換算為米（m）：', c:'0.25 m', w:['2.5 m','0.025 m','2500 m'], e:'25 ÷ 100 = 0.25 m。' },
+  { t:['waves','em','medical'], q:'將間距 <b>0.5 mm</b> 換算為米（m）：', c:'5×10⁻⁴ m', w:['5×10⁻³ m','5×10⁻² m','5×10⁻⁵ m'], e:'0.5 × 10⁻³ = 5×10⁻⁴ m。' },
+  { t:['waves','medical'], q:'將波長 <b>600 nm</b> 換算為米（m）：', c:'6×10⁻⁷ m', w:['6×10⁻⁹ m','6×10⁻⁶ m','6×10⁻⁸ m'], e:'600 × 10⁻⁹ = 6×10⁻⁷ m。' },
+  { t:['em'], q:'將電流 <b>250 mA</b> 換算為安培（A）：', c:'0.25 A', w:['2.5 A','0.025 A','250000 A'], e:'250 ÷ 1000 = 0.25 A。' },
+  { t:['em','energy'], q:'將功率 <b>2.4 kW</b> 換算為瓦特（W）：', c:'2400 W', w:['240 W','0.0024 W','24000 W'], e:'1 kW = 1000 W → 2400 W。' },
+  { t:['heat','mechanics','em','atomic'], q:'將時間 <b>2.5 min</b> 換算為秒（s）：', c:'150 s', w:['250 s','125 s','90 s'], e:'2.5 × 60 = 150 s。' },
+  { t:['atomic'], q:'將能量 <b>1 eV</b> 換算為焦耳（J）：', c:'1.6×10⁻¹⁹ J', w:['1.6×10⁻¹³ J','6.63×10⁻³⁴ J','3.0×10⁸ J'], e:'1 eV = e × 1 V = 1.6×10⁻¹⁹ J。' },
+  { t:['waves','mechanics'], q:'將時間 <b>20 ms</b> 換算為秒（s）：', c:'0.02 s', w:['0.2 s','0.002 s','20000 s'], e:'1 ms = 10⁻³ s → 20 × 10⁻³ = 0.02 s。' }
+];
+
+function applyUnitTraps(f, g, givenKeys){
+  const dv={}, du={}, notes=[]; let cnt=0;
+  for(const k of shuffle(givenKeys)){
+    const v=g.v[k], u=g.u[k]||'', sym=(g.sh&&g.sh[k])||k;
+    if(cnt<2){
+      if(u==='K'&&v>273){ const c=Math.round(v-273); dv[k]=c; du[k]='°C'; notes.push(`${sym}: ${c}°C → ${fmt(v)} K`); cnt++; continue; }
+      if(u==='kg'&&v>=0.05&&v<5){ const gv=parseFloat((v*1000).toPrecision(4)); dv[k]=gv; du[k]='g'; notes.push(`${sym}: ${gv} g → ${fmt(v)} kg`); cnt++; continue; }
+      if(u==='m'&&v>=0.02&&v<2){ const cm=parseFloat((v*100).toPrecision(4)); dv[k]=cm; du[k]='cm'; notes.push(`${sym}: ${cm} cm → ${fmt(v)} m`); cnt++; continue; }
+      if(u==='m'&&v>=1e-4&&v<0.02){ const mm=parseFloat((v*1000).toPrecision(4)); dv[k]=mm; du[k]='mm'; notes.push(`${sym}: ${mm} mm → ${fmt(v)} m`); cnt++; continue; }
+      if(u==='m'&&v>=1e-7&&v<1e-5){ const nm=parseFloat((v*1e9).toPrecision(4)); dv[k]=nm; du[k]='nm'; notes.push(`${sym}: ${nm} nm → ${fmt(v)} m`); cnt++; continue; }
+      if(u==='J'&&v>=1000&&v<1e6){ const kj=parseFloat((v/1000).toPrecision(4)); dv[k]=kj; du[k]='kJ'; notes.push(`${sym}: ${kj} kJ → ${fmt(v)} J`); cnt++; continue; }
+      if(u==='W'&&v>=1000&&v<1e6){ const kw=parseFloat((v/1000).toPrecision(4)); dv[k]=kw; du[k]='kW'; notes.push(`${sym}: ${kw} kW → ${fmt(v)} W`); cnt++; continue; }
+      if(u==='A'&&v>0&&v<1){ const ma=parseFloat((v*1000).toPrecision(4)); dv[k]=ma; du[k]='mA'; notes.push(`${sym}: ${ma} mA → ${fmt(v)} A`); cnt++; continue; }
+      if(u==='s'&&v>=60&&v%30===0){ const mn=v/60; dv[k]=mn; du[k]='min'; notes.push(`${sym}: ${mn} min → ${fmt(v)} s`); cnt++; continue; }
+      if(u==='s'&&v>0&&v<0.1){ const ms=parseFloat((v*1000).toPrecision(4)); dv[k]=ms; du[k]='ms'; notes.push(`${sym}: ${ms} ms → ${fmt(v)} s`); cnt++; continue; }
+      if(u==='m s⁻¹'&&f.topic==='mechanics'&&v>=5&&v<=30&&Number.isInteger(v)){ const kh=parseFloat((v*3.6).toPrecision(4)); dv[k]=kh; du[k]='km h⁻¹'; notes.push(`${sym}: ${kh} km h⁻¹ → ${fmt(v)} m s⁻¹`); cnt++; continue; }
+    }
+    dv[k]=v; du[k]=u;
+  }
+  return { dv, du, notes, hasTrap: notes.length>0 };
+}
+
+/* ===== HKDSE Physics Formula Bank (31 Core Formulas across 7 Topics) ===== */
 const FORMULAS = [
-  // ---- HEAT ----
-  {
-    id:'h1', topic:'heat', label:'比熱容量', html:'Q = mc&Delta;T',
-    symbols:{ 'Q':'熱量 (J)', 'm':'質量 (kg)', 'c':'比熱容量 (J kg⁻¹ °C⁻¹)', '&Delta;T':'溫差 (°C)' },
-    situation:'加熱質量為 m 的物體，比熱容量為 c，溫度上升 &Delta;T，求所需熱量 Q。',
-    distractors:['Q = C&Delta;T','Q = ml<sub>f</sub>','P = mc&Delta;T','Q = Pt'],
-    concepts:[
-      { q:'同一質量水，溫升加倍，所需熱量如何變？', options:['加倍','減半','不變','變四倍'], answer:0, explain:'Q = mcΔT，ΔT 加倍則 Q 加倍。' },
-      { q:'比熱容量 c 較大的物質，加熱同樣溫升時需要的能量？', options:['較多','較少','相同','與質量無關'], answer:0, explain:'c 大表示升溫需更多能量。' }
-    ],
-    unitQs:[
-      { q:'Q = mcΔT 中，Q 的 SI 單位是？', options:['J','W','N','Pa'], answer:0, explain:'熱量／能量單位是焦耳 J。' },
-      { q:'比熱容量 c 的單位是？', options:['J kg⁻¹ °C⁻¹','J °C⁻¹','W kg⁻¹','J s⁻¹'], answer:0, explain:'c = Q/(mΔT)，單位 J kg⁻¹ °C⁻¹。' }
-    ],
-    gen(){
-      const m=rand(0.5,5,1), dt=rand(10,40,0), c=4200, Q=m*c*dt;
-      return {
-        values:{ Q, m, c, 'ΔT':dt },
-        units:{ Q:'J', m:'kg', c:'J kg⁻¹ °C⁻¹', 'ΔT':'°C' },
-        names:{ Q:'熱量', m:'質量', c:'比熱容量', 'ΔT':'溫差' },
-        askable:['Q','m','ΔT'],
-        hint:'c = 4200 J kg⁻¹ °C⁻¹（水）',
-        explainAsk(k){
-          if(k==='Q') return '用 Q = mcΔT 直接代入。';
-          if(k==='m') return '由 Q = mcΔT 得 m = Q/(cΔT)。';
-          return '由 Q = mcΔT 得 ΔT = Q/(mc)。';
-        }
-      };
-    }
+  // ---- HEAT (4) ----
+  { id:'h1', topic:'heat', label:'比熱容量', html:'Q = mcΔT',
+    sit:'加熱已知質量的冷水至指定溫度（無物態改變），求所需熱能。', dist:['Q = CΔT','Q = ml<sub>f</sub>','P = Q/t','pV = nRT'],
+    rear:[['c','c = Q / (mΔT)',['c = Qm / ΔT','c = mΔT / Q','c = QΔT / m'],'兩邊同除以 mΔT。'],['ΔT','ΔT = Q / (mc)',['ΔT = Qmc','ΔT = mc / Q','ΔT = Qm / c'],'兩邊同除以 mc。']],
+    rat:[['同一質量水，若溫升 ΔT 變為 3 倍，所需熱量 Q 變為？','3 倍',['⅓ 倍','9 倍','不變'],'Q = mcΔT，Q ∝ ΔT。']],
+    con:[['Q = mcΔT 適用於以下哪種過程？','沒有物態改變的升溫或降溫',['0°C 冰熔成 0°C 水','100°C 水沸騰汽化','只適用於液體'],'物態改變時溫度不變，須用 Q = ml。']],
+    unit:[['比熱容量 c 的 SI 單位是？','J kg⁻¹ °C⁻¹',['J °C⁻¹','J kg⁻¹','W kg⁻¹'],'c = Q/(mΔT) → J kg⁻¹ °C⁻¹。']],
+    gen(){ const m=rand(0.5,4,1), dt=rand(10,50,0), c=4200, Q=m*c*dt; return { v:{Q,m,c,'ΔT':dt}, u:{Q:'J',m:'kg',c:'J kg⁻¹ °C⁻¹','ΔT':'°C'}, n:{Q:'熱量',m:'質量',c:'比熱容量','ΔT':'溫差'}, ask:['Q','m','ΔT'], hint:'水 c = 4200 J kg⁻¹ °C⁻¹', rh:{Q:'Q = mcΔT',m:'m = Q/(cΔT)','ΔT':'ΔT = Q/(mc)'} }; }
   },
-  {
-    id:'h2', topic:'heat', label:'熱容量', html:'Q = C&Delta;T',
-    symbols:{ 'Q':'熱量 (J)', 'C':'熱容量 (J °C⁻¹)', '&Delta;T':'溫差 (°C)' },
-    situation:'某物體熱容量為 C，溫度改變 &Delta;T，求吸熱／放熱量 Q。',
-    distractors:['Q = mc&Delta;T','Q = ml<sub>v</sub>','C = Q/m','P = IV'],
-    concepts:[
-      { q:'熱容量 C 與比熱容量 c 的關係是？', options:['C = mc','C = c/m','C = Q/m','無關'], answer:0, explain:'熱容量 C = mc。' }
-    ],
-    unitQs:[
-      { q:'熱容量 C 的單位是？', options:['J °C⁻¹','J kg⁻¹ °C⁻¹','W','J'], answer:0, explain:'C = Q/ΔT，單位 J °C⁻¹。' }
-    ],
-    gen(){
-      const Cap=rand(200,800,0), dt=rand(5,20,0), Q=Cap*dt;
-      return {
-        values:{ Q, C:Cap, 'ΔT':dt },
-        units:{ Q:'J', C:'J °C⁻¹', 'ΔT':'°C' },
-        names:{ Q:'熱量', C:'熱容量', 'ΔT':'溫差' },
-        askable:['Q','C','ΔT'],
-        explainAsk(k){ return k==='Q'?'Q = CΔT。':(k==='C'?'C = Q/ΔT。':'ΔT = Q/C。'); }
-      };
-    }
+  { id:'h2', topic:'heat', label:'熱容量', html:'Q = CΔT',
+    sit:'已知整個金屬鍋的熱容量與溫升，求吸收的熱量。', dist:['Q = mcΔT','Q = ml<sub>v</sub>','P = Q/t','E<sub>p</sub> = mgh'],
+    rear:[['C','C = Q / ΔT',['C = QΔT','C = ΔT / Q','C = Q / (mΔT)'],'兩邊除以 ΔT。']],
+    rat:[['同種金屬大件質量是小件的 3 倍，大件熱容量 C 是小件的？','3 倍',['相同','⅓ 倍','9 倍'],'C = mc，同種物料 C ∝ m。']],
+    con:[['熱容量 C 與比熱容量 c 的關係是？','C = mc',['C = c / m','c = mC','兩者必相等'],'熱容量針對整件物體，C = mc。']],
+    unit:[['熱容量 C 的單位是？','J °C⁻¹',['J kg⁻¹ °C⁻¹','J kg⁻¹','W °C⁻¹'],'C = Q/ΔT，不含質量。']],
+    gen(){ const Cap=rand(200,900,0), dt=rand(5,30,0), Q=Cap*dt; return { v:{Q,C:Cap,'ΔT':dt}, u:{Q:'J',C:'J °C⁻¹','ΔT':'°C'}, n:{Q:'熱量',C:'熱容量','ΔT':'溫差'}, ask:['Q','C','ΔT'], rh:{Q:'Q = CΔT',C:'C = Q/ΔT','ΔT':'ΔT = Q/C'} }; }
   },
-  {
-    id:'h3', topic:'heat', label:'熔解潛熱', html:'Q = ml<sub>f</sub>',
-    symbols:{ 'Q':'熱量 (J)', 'm':'質量 (kg)', 'l<sub>f</sub>':'熔解比潛熱 (J kg⁻¹)' },
-    situation:'質量 m 的冰在 0°C 完全熔成水，求所需潛熱。',
-    distractors:['Q = mc&Delta;T','Q = ml<sub>v</sub>','Q = C&Delta;T','P = Fv'],
-    concepts:[
-      { q:'冰熔解時溫度如何變化？', options:['保持 0°C','上升','下降','先升後降'], answer:0, explain:'相變時溫度不變，能量用於破壞鍵。' }
-    ],
-    unitQs:[
-      { q:'比潛熱 l<sub>f</sub> 的單位是？', options:['J kg⁻¹','J','J °C⁻¹','W kg⁻¹'], answer:0, explain:'l = Q/m，單位 J kg⁻¹。' }
-    ],
-    gen(){
-      const m=rand(0.1,1,2), lf=C.ice_lf, Q=m*lf;
-      return {
-        values:{ Q, m, 'l_f':lf },
-        units:{ Q:'J', m:'kg', 'l_f':'J kg⁻¹' },
-        names:{ Q:'熱量', m:'質量', 'l_f':'熔解比潛熱' },
-        askable:['Q','m'],
-        hint:'l<sub>f</sub>（冰）= 3.34×10<sup>5</sup> J kg⁻¹',
-        explainAsk(k){ return k==='Q'?'Q = ml<sub>f</sub>。':'m = Q/l<sub>f</sub>。'; }
-      };
-    }
+  { id:'h3', topic:'heat', label:'熔解比潛熱', html:'Q = ml<sub>f</sub>',
+    sit:'0°C 的碎冰完全熔解成為 0°C 的水，求相變所需的潛熱。', dist:['Q = mcΔT','Q = ml<sub>v</sub>','Q = CΔT','pV = nRT'],
+    rear:[['m','m = Q / l<sub>f</sub>',['m = Ql<sub>f</sub>','m = l<sub>f</sub> / Q','m = Q / (l<sub>f</sub>ΔT)'],'兩邊除以 l<sub>f</sub>。']],
+    rat:[['熔解 0°C 冰的質量變 4 倍，所需潛熱變為？','4 倍',['2 倍','¼ 倍','不變'],'Q = ml<sub>f</sub>，與 m 成正比。']],
+    con:[['0°C 冰熔成 0°C 水時，分子的能量如何變？','分子勢能增加，平均分子動能不變',['平均動能增加，勢能不變','兩者皆不變','兩者皆減少'],'溫度不變→動能不變；破鍵→勢能增加。']],
+    unit:[['比潛熱 l<sub>f</sub> 的單位是？','J kg⁻¹',['J kg⁻¹ °C⁻¹','J °C⁻¹','J'],'l = Q/m，不含溫差。']],
+    gen(){ const m=rand(0.2,2,1), lf=C.lf, Q=m*lf; return { v:{Q,m,l_f:lf}, u:{Q:'J',m:'kg',l_f:'J kg⁻¹'}, n:{Q:'熱量',m:'質量',l_f:'熔解比潛熱'}, sh:{l_f:'<i>l</i><sub>f</sub>'}, ask:['Q','m'], hint:'冰 l<sub>f</sub> = 3.34×10⁵ J kg⁻¹', rh:{Q:'Q = ml<sub>f</sub>',m:'m = Q/l<sub>f</sub>'} }; }
   },
-  {
-    id:'h5', topic:'heat', label:'理想氣體定律', html:'pV = nRT',
-    symbols:{ 'p':'壓強 (Pa)', 'V':'體積 (m³)', 'n':'摩爾數 (mol)', 'T':'溫度 (K)', 'R':'氣體常數' },
-    situation:'一定量理想氣體，已知壓強、體積、摩爾數，求絕對溫度。',
-    distractors:['pV = ⅓Nmc̄²','PV<sup>γ</sup> = const','Q = nCΔT','F = pa'],
-    concepts:[
-      { q:'理想氣體絕對溫度加倍、體積不變，壓強如何？', options:['加倍','減半','不變','變四倍'], answer:0, explain:'p ∝ T（V、n 固定）。' }
-    ],
-    unitQs:[
-      { q:'pV = nRT 中，p 的 SI 單位是？', options:['Pa','atm','N','J'], answer:0, explain:'壓強 SI 單位是帕斯卡 Pa = N m⁻²。' }
-    ],
-    gen(){
-      const n=rand(1,3,1), T=rand(300,400,0), V=rand(0.02,0.05,3), p=(n*C.R*T)/V;
-      return {
-        values:{ p, V, n, T },
-        units:{ p:'Pa', V:'m³', n:'mol', T:'K' },
-        names:{ p:'壓強', V:'體積', n:'摩爾數', T:'溫度' },
-        askable:['p','V','n','T'],
-        explainAsk(){ return '用 pV = nRT 解出目標未知數。'; }
-      };
-    }
+  { id:'h5', topic:'heat', label:'理想氣體方程', html:'pV = nRT',
+    sit:'密封氣瓶裝有固定摩爾數理想氣體，已知容積與溫度，求壓強。', dist:['Q = mcΔT','E<sub>K</sub> = 3RT/(2N<sub>A</sub>)','F = ma','P = Q/t'],
+    rear:[['T','T = pV / (nR)',['T = nR / (pV)','T = pVn / R','T = pR / (nV)'],'兩邊除以 nR。']],
+    rat:[['定量理想氣體，絕對溫度 T 加倍且體積 V 減半，壓強 p 變為？','4 倍',['2 倍','不變','½ 倍'],'p = nRT/V → 2 / 0.5 = 4 倍。']],
+    con:[['使用 pV = nRT 時，溫度 T 必須用哪種單位？','開爾文 (K)',['攝氏度 (°C)','°C 或 K 皆可','華氏度 (°F)'],'必用絕對溫度 K（T = θ + 273）。']],
+    unit:[['壓強單位帕斯卡 (Pa) 等同於？','N m⁻²',['N m','J m⁻²','kg m⁻²'],'p = F/A → N m⁻²。']],
+    gen(){ const n=rand(0.5,4,1), T=pick([280,300,320,350,400]), V=rand(0.02,0.06,2), p=(n*C.R*T)/V; return { v:{p,V,n,T}, u:{p:'Pa',V:'m³',n:'mol',T:'K'}, n:{p:'壓強',V:'體積',n:'摩爾數',T:'絕對溫度'}, ask:['p','V','n','T'], hint:'R = 8.31 J mol⁻¹ K⁻¹', rh:{p:'p = nRT/V',V:'V = nRT/p',n:'n = pV/(RT)',T:'T = pV/(nR)'} }; }
   },
-  // ---- MECHANICS ----
-  {
-    id:'m1', topic:'mechanics', label:'勻加速 v=u+at', html:'v = u + at',
-    symbols:{ 'v':'末速 (m s⁻¹)', 'u':'初速 (m s⁻¹)', 'a':'加速度 (m s⁻²)', 't':'時間 (s)' },
-    situation:'物體以初速 u、恆定加速度 a 運動時間 t，求末速 v。',
-    distractors:['v² = u² + 2as','s = ut + ½at²','F = ma','p = mv'],
-    concepts:[
-      { q:'加速度方向與速度相反時，速率通常會？', options:['減小','增大','不變','無法判斷'], answer:0, explain:'減速運動：a 與 v 反向。' }
-    ],
-    unitQs:[
-      { q:'加速度 a 的 SI 單位是？', options:['m s⁻²','m s⁻¹','N','J'], answer:0, explain:'a = Δv/Δt → m s⁻²。' }
-    ],
-    gen(){
-      const u=rand(0,10,0), a=rand(2,5,0), t=rand(2,6,0), v=u+a*t;
-      return {
-        values:{ v, u, a, t },
-        units:{ v:'m s⁻¹', u:'m s⁻¹', a:'m s⁻²', t:'s' },
-        names:{ v:'末速', u:'初速', a:'加速度', t:'時間' },
-        askable:['v','u','a','t'],
-        explainAsk(k){
-          const map={v:'v = u + at',u:'u = v − at',a:'a = (v−u)/t',t:'t = (v−u)/a'};
-          return map[k];
-        }
-      };
-    }
+  // ---- MECHANICS (8) ----
+  { id:'m1', topic:'mechanics', label:'勻加速 (v-t)', html:'v = u + at',
+    sit:'汽車沿直路勻加速行駛，已知初速、加速度和時間，求末速度。', dist:['v² = u² + 2as','s = ut + ½at²','F = ma','p = mv'],
+    rear:[['a','a = (v − u) / t',['a = (v + u) / t','a = v/t − u','a = t / (v − u)'],'先減 u，再除 t。']],
+    rat:[['物體由靜止 (u=0) 勻加速，時間 t 加倍，末速 v 會？','加倍',['變四倍','不變','減半'],'v = at → v ∝ t。']],
+    con:[['使用 v = u + at 的必要條件是？','加速度保持恆定',['必由靜止開始','無摩擦力','速度恆定'],'只適用於勻加速運動。']],
+    unit:[['加速度 a 的 SI 單位是？','m s⁻²',['m s⁻¹','m s','N s⁻¹'],'a = Δv/t → m s⁻²。']],
+    gen(){ const u=pick([0,2,4,5,8,10]), a=rand(1,5,1), t=rand(2,8,0), v=u+a*t; return { v:{v,u,a,t}, u:{v:'m s⁻¹',u:'m s⁻¹',a:'m s⁻²',t:'s'}, n:{v:'末速',u:'初速',a:'加速度',t:'時間'}, ask:['v','u','a','t'], rh:{v:'v = u+at',u:'u = v−at',a:'a = (v−u)/t',t:'t = (v−u)/a'} }; }
   },
-  {
-    id:'m5', topic:'mechanics', label:'牛頓第二定律', html:'F = ma',
-    symbols:{ 'F':'淨力 (N)', 'm':'質量 (kg)', 'a':'加速度 (m s⁻²)' },
-    situation:'質量 m 的物體受淨力 F，求加速度。',
-    distractors:['F = mv','F = Δp/Δt','W = Fs','P = Fv'],
-    concepts:[
-      { q:'同一淨力作用下，質量加倍，加速度？', options:['減半','加倍','不變','變四倍'], answer:0, explain:'a = F/m，m 加倍則 a 減半。' },
-      { q:'牛頓第二定律中的 F 是指？', options:['淨力／合力','任何單一力','摩擦力','重力'], answer:0, explain:'F 代表作用於物體的淨力。' }
-    ],
-    unitQs:[
-      { q:'力的 SI 單位牛頓 (N) 等於？', options:['kg m s⁻²','kg m s⁻¹','J s','W'], answer:0, explain:'1 N = 1 kg m s⁻²。' }
-    ],
-    gen(){
-      const m=rand(2,20,0), a=rand(1,5,1), F=m*a;
-      return {
-        values:{ F, m, a },
-        units:{ F:'N', m:'kg', a:'m s⁻²' },
-        names:{ F:'淨力', m:'質量', a:'加速度' },
-        askable:['F','m','a'],
-        explainAsk(k){ return k==='F'?'F = ma':(k==='m'?'m = F/a':'a = F/m'); }
-      };
-    }
+  { id:'m3', topic:'mechanics', label:'勻加速 (無時間)', html:'v² = u² + 2as',
+    sit:'汽車以已知初速恆定減速煞停，題目沒有時間 t，求煞車距離。', dist:['v = u + at','s = ut + ½at²','E<sub>k</sub> = ½mv²','F = mv²/r'],
+    rear:[['s','s = (v² − u²) / (2a)',['s = (v − u)² / (2a)','s = (v² + u²) / (2a)','s = 2a / (v² − u²)'],'先移 u²，再除 2a。']],
+    rat:[['汽車以相同減速度煞停 (v=0)，若車速 u 加倍，煞車距離變為？','4 倍',['2 倍','½ 倍','不變'],'s ∝ u²！']],
+    con:[['已知初速、末速與加速度（無時間 t），最適合用哪式求位移？','v² = u² + 2as',['v = u + at','s = ut + ½at²','F = ma'],'此式不含時間 t。']],
+    unit:[['v² = u² + 2as 中，項目「2as」的單位等同於？','m² s⁻²',['m s⁻²','m s⁻¹','J'],'m s⁻² × m = m² s⁻²。']],
+    gen(){ const u=pick([0,2,4,6,8]), a=rand(1,4,0), t=rand(2,5,0), v=u+a*t, s=u*t+0.5*a*t*t; return { v:{v,u,a,s}, u:{v:'m s⁻¹',u:'m s⁻¹',a:'m s⁻²',s:'m'}, n:{v:'末速',u:'初速',a:'加速度',s:'位移'}, ask:['v','a','s'], rh:{v:'v = √(u²+2as)',a:'a = (v²−u²)/(2s)',s:'s = (v²−u²)/(2a)'} }; }
   },
-  {
-    id:'m6', topic:'mechanics', label:'動量', html:'p = mv',
-    symbols:{ 'p':'動量 (kg m s⁻¹)', 'm':'質量 (kg)', 'v':'速度 (m s⁻¹)' },
-    situation:'質量 m、速率 v 的物體，求動量大小。',
-    distractors:['p = ½mv²','F = ma','I = FΔt','E<sub>k</sub> = p²/2m'],
-    concepts:[
-      { q:'動量是矢量還是標量？', options:['矢量','標量','兩者皆可','無意義'], answer:0, explain:'動量 p = mv，方向與速度相同。' }
-    ],
-    unitQs:[
-      { q:'動量單位 kg m s⁻¹ 亦等同？', options:['N s','N','J','W'], answer:0, explain:'衝量 = 動量變，單位 N s = kg m s⁻¹。' }
-    ],
-    gen(){
-      const m=rand(1,10,0), v=rand(2,20,0), p=m*v;
-      return {
-        values:{ p, m, v },
-        units:{ p:'kg m s⁻¹', m:'kg', v:'m s⁻¹' },
-        names:{ p:'動量', m:'質量', v:'速度' },
-        askable:['p','m','v'],
-        explainAsk(k){ return k==='p'?'p = mv':(k==='m'?'m = p/v':'v = p/m'); }
-      };
-    }
+  { id:'m5', topic:'mechanics', label:'牛頓第二定律', html:'F = ma',
+    sit:'木箱在平滑水平面上受已知水平推力，已知質量，求加速度。', dist:['p = mv','W = Fs','P = Fv','τ = Fd'],
+    rear:[['a','a = F / m',['a = Fm','a = m / F','a = F − m'],'兩邊除以 m。']],
+    rat:[['淨力加倍同時質量減半，加速度會變為？','4 倍',['2 倍','不變','½ 倍'],'a = F/m → 2 / 0.5 = 4 倍。']],
+    con:[['在 F = ma 中，F 必須代表？','作用在物體上的淨力（合力）',['任何單一推力','只代表重力','摩擦力'],'須先求所有外力的合力。']],
+    unit:[['1 牛頓 (1 N) 以基本單位表示等於？','1 kg m s⁻²',['1 kg m s⁻¹','1 kg m² s⁻²','1 J s⁻¹'],'F = ma → kg m s⁻²。']],
+    gen(){ const m=rand(2,20,0), a=rand(1,6,1), F=m*a; return { v:{F,m,a}, u:{F:'N',m:'kg',a:'m s⁻²'}, n:{F:'淨力',m:'質量',a:'加速度'}, ask:['F','m','a'], rh:{F:'F = ma',m:'m = F/a',a:'a = F/m'} }; }
   },
-  {
-    id:'m10', topic:'mechanics', label:'動能', html:'E<sub>k</sub> = ½mv<sup>2</sup>',
-    symbols:{ 'E<sub>k</sub>':'動能 (J)', 'm':'質量 (kg)', 'v':'速率 (m s⁻¹)' },
-    situation:'質量 m 以速率 v 運動，求動能。',
-    distractors:['E<sub>p</sub> = mgh','p = mv','W = Fs','P = Fv'],
-    concepts:[
-      { q:'速率加倍，動能變成？', options:['4 倍','2 倍','½','不變'], answer:0, explain:'E<sub>k</sub> ∝ v²。' }
-    ],
-    unitQs:[
-      { q:'動能的 SI 單位是？', options:['J','N','W','kg m s⁻¹'], answer:0, explain:'能量單位是焦耳 J。' }
-    ],
-    gen(){
-      const m=rand(1,5,0), v=rand(4,20,0), Ek=0.5*m*v*v;
-      return {
-        values:{ 'E_k':Ek, m, v },
-        units:{ 'E_k':'J', m:'kg', v:'m s⁻¹' },
-        names:{ 'E_k':'動能', m:'質量', v:'速率' },
-        askable:['E_k','m','v'],
-        explainAsk(k){
-          if(k==='E_k') return 'E<sub>k</sub> = ½mv²';
-          if(k==='m') return 'm = 2E<sub>k</sub>/v²';
-          return 'v = √(2E<sub>k</sub>/m)';
-        }
-      };
-    }
+  { id:'m6', topic:'mechanics', label:'線動量', html:'p = mv',
+    sit:'已知飛馳中貨車的質量與行駛速度，求它的動量大小。', dist:['E<sub>k</sub> = ½mv²','F = ma','W = Fs','P = Fv'],
+    rear:[['v','v = p / m',['v = pm','v = m / p','v = p − m'],'兩邊除以 m。']],
+    rat:[['若物體質量加倍且速率減半，動量大小會？','不變',['加倍','減半','變四倍'],'2 × 0.5 = 1，動量大小不變。']],
+    con:[['動量是矢量還是標量？','矢量（方向與速度方向相同）',['標量（沒有方向）','只取正值','與加速度必同向'],'p = mv，速度有方向，故動量是矢量。']],
+    unit:[['動量單位 kg m s⁻¹ 亦等同於？','N s',['N m','J','W'],'衝量 Ft = 動量變化 Δp，故 1 N s = 1 kg m s⁻¹。']],
+    gen(){ const m=rand(1,12,0), v=pick([2,4,5,8,10,12,15,20]), p=m*v; return { v:{p,m,v}, u:{p:'kg m s⁻¹',m:'kg',v:'m s⁻¹'}, n:{p:'動量',m:'質量',v:'速度'}, ask:['p','m','v'], rh:{p:'p = mv',m:'m = p/v',v:'v = p/m'} }; }
   },
-  {
-    id:'m11', topic:'mechanics', label:'重力勢能', html:'E<sub>p</sub> = mgh',
-    symbols:{ 'E<sub>p</sub>':'勢能 (J)', 'm':'質量 (kg)', 'g':'重力加速度', 'h':'高度 (m)' },
-    situation:'質量 m 升至高度 h，求相對地面的重力勢能。',
-    distractors:['E<sub>k</sub> = ½mv²','U = −GMm/r','W = Fs','P = mgh/t'],
-    concepts:[
-      { q:'高度加倍（近地面），重力勢能？', options:['加倍','減半','變四倍','不變'], answer:0, explain:'E<sub>p</sub> = mgh，h 加倍則 E<sub>p</sub> 加倍。' }
-    ],
-    unitQs:[
-      { q:'g 常取 9.81，單位是？', options:['m s⁻²','N','J kg⁻¹','兩者 m s⁻² 或 N kg⁻¹'], answer:3, explain:'g 可寫作 m s⁻² 或 N kg⁻¹。' }
-    ],
-    gen(){
-      const m=rand(2,20,0), h=rand(5,50,0), Ep=m*C.g*h;
-      return {
-        values:{ 'E_p':Ep, m, h },
-        units:{ 'E_p':'J', m:'kg', h:'m' },
-        names:{ 'E_p':'重力勢能', m:'質量', h:'高度' },
-        askable:['E_p','m','h'],
-        hint:'g = 9.81 m s⁻²',
-        explainAsk(k){ return k==='E_p'?'E<sub>p</sub> = mgh':(k==='m'?'m = E<sub>p</sub>/(gh)':'h = E<sub>p</sub>/(mg)'); }
-      };
-    }
+  { id:'m7', topic:'mechanics', label:'衝擊力與動量變化', html:'F = Δp / t',
+    sit:'足球員射門，已知球在短暫接觸時間內獲得的動量變化，求平均衝擊力。', dist:['p = mv','W = Fs','P = Fv','F = mv²/r'],
+    rear:[['Δp','Δp = Ft',['Δp = F / t','Δp = t / F','Δp = ½Ft'],'兩邊乘以 t（衝量 = Ft）。']],
+    rat:[['安全氣囊把撞擊時間 t 延長至 5 倍（Δp 相同），平均衝擊力變為？','⅕ 倍',['5 倍','不變','1/25 倍'],'F = Δp/t，延長時間減小衝擊力。']],
+    con:[['安全氣囊能否減小乘客撞車時的「動量變化 Δp」？','不能！Δp 相同，只是延長時間 t 減小平均力 F',['可以，吸收了動量','可以，車速歸零','視乎車重'],'DSE 必考：Δp 不變，t↑ 令 F↓。']],
+    unit:[['衝量 (Ft) 的單位是？','N s',['N m','N s⁻¹','J'],'力 × 時間 → N s。']],
+    gen(){ const dp=rand(10,120,0), t=pick([0.05,0.1,0.2,0.4,0.5,1]), F=dp/t; return { v:{F,'Δp':dp,t}, u:{F:'N','Δp':'kg m s⁻¹',t:'s'}, n:{F:'平均衝擊力','Δp':'動量變化',t:'時間'}, ask:['F','Δp','t'], rh:{F:'F = Δp/t','Δp':'Δp = Ft',t:'t = Δp/F'} }; }
   },
-  {
-    id:'m14', topic:'mechanics', label:'向心力', html:'F = mv<sup>2</sup>/r',
-    symbols:{ 'F':'向心力 (N)', 'm':'質量 (kg)', 'v':'速率 (m s⁻¹)', 'r':'半徑 (m)' },
-    situation:'質量 m 以速率 v 作半徑 r 的勻速圓周運動，求向心力。',
-    distractors:['F = ma','F = GMm/r²','a = v/t','F = BIl'],
-    concepts:[
-      { q:'勻速圓周運動中，速率不變，加速度是否為零？', options:['否，有向心加速度','是，a = 0','只有切向加速度','無法判斷'], answer:0, explain:'方向不斷改變 → 有向心加速度 a = v²/r。' }
-    ],
-    unitQs:[
-      { q:'向心力單位是？', options:['N','m s⁻²','J','rad s⁻¹'], answer:0, explain:'力的單位是牛頓 N。' }
-    ],
-    gen(){
-      const m=rand(1,5,0), v=rand(2,10,0), r=rand(1,5,1), F=m*v*v/r;
-      return {
-        values:{ F, m, v, r },
-        units:{ F:'N', m:'kg', v:'m s⁻¹', r:'m' },
-        names:{ F:'向心力', m:'質量', v:'速率', r:'半徑' },
-        askable:['F','m','v','r'],
-        explainAsk(){ return '用 F = mv²/r 解未知數。'; }
-      };
-    }
+  { id:'m10', topic:'mechanics', label:'動能', html:'E<sub>k</sub> = ½mv²',
+    sit:'已知行駛中私家車的質量與速率，求它所擁有的動能。', dist:['p = mv','E<sub>p</sub> = mgh','F = mv²/r','W = Fs'],
+    rear:[['v','v = √(2E<sub>k</sub> / m)',['v = 2E<sub>k</sub> / m','v = √(E<sub>k</sub> / (2m))','v = √(m / (2E<sub>k</sub>))'],'乘 2、除 m，最後記得開方！']],
+    rat:[['質量減半但速率加倍，動能變為原來的？','2 倍',['4 倍','不變','½ 倍'],'0.5 × 2² = 2 倍。']],
+    con:[['動能是標量還是矢量？','標量（無方向，永不為負）',['矢量（與速度同向）','可正可負標量','只限直線運動'],'能量是標量且 v² ≥ 0。']],
+    unit:[['焦耳 (J) 以基本單位寫成？','kg m² s⁻²',['kg m s⁻¹','kg m s⁻²','N s'],'½mv² → kg m² s⁻²。']],
+    gen(){ const m=rand(1,8,0), v=pick([5,10,15,20]), Ek=0.5*m*v*v; return { v:{E_k:Ek,m,v}, u:{E_k:'J',m:'kg',v:'m s⁻¹'}, n:{E_k:'動能',m:'質量',v:'速率'}, sh:{E_k:'<i>E</i><sub>k</sub>'}, ask:['E_k','m','v'], rh:{E_k:'E<sub>k</sub> = ½mv²',m:'m = 2E<sub>k</sub>/v²',v:'v = √(2E<sub>k</sub>/m)'} }; }
   },
-  // ---- WAVES ----
-  {
-    id:'w1', topic:'waves', label:'波速', html:'v = f&lambda;',
-    symbols:{ 'v':'波速 (m s⁻¹)', 'f':'頻率 (Hz)', '&lambda;':'波長 (m)' },
-    situation:'頻率 f、波長 λ 的波，求波速。',
-    distractors:['v = f/T','f = 1/λ','c = nλ','Δy = λD/a'],
-    concepts:[
-      { q:'波由深水傳入淺水，頻率通常？', options:['不變','變大','變小','變為零'], answer:0, explain:'波源決定頻率，介質改變時 f 不變。' }
-    ],
-    unitQs:[
-      { q:'頻率 f 的 SI 單位是？', options:['Hz','m','s','dB'], answer:0, explain:'1 Hz = 1 s⁻¹。' }
-    ],
-    gen(){
-      const f=rand(50,400,0), l=rand(0.5,3,1), v=f*l;
-      return {
-        values:{ v, f, 'λ':l },
-        units:{ v:'m s⁻¹', f:'Hz', 'λ':'m' },
-        names:{ v:'波速', f:'頻率', 'λ':'波長' },
-        askable:['v','f','λ'],
-        explainAsk(k){ return k==='v'?'v = fλ':(k==='f'?'f = v/λ':'λ = v/f'); }
-      };
-    }
+  { id:'m11', topic:'mechanics', label:'重力勢能', html:'E<sub>p</sub> = mgh',
+    sit:'升降機將貨物垂直提升到高樓層，求增加的重力勢能。', dist:['E<sub>k</sub> = ½mv²','W = Fs','F = ma','P = Fv'],
+    rear:[['h','h = E<sub>p</sub> / (mg)',['h = E<sub>p</sub>mg','h = mg / E<sub>p</sub>','h = E<sub>p</sub>g / m'],'兩邊除以 mg。']],
+    rat:[['甲質量是乙的 2 倍，升高高度是乙的 3 倍，甲增加的勢能是乙的？','6 倍',['5 倍','1.5 倍','9 倍'],'2 × 3 = 6 倍。']],
+    con:[['E<sub>p</sub> = mgh 中的 h 代表？','相對零勢能面的垂直高度',['斜面長度','總路程','離地心距離'],'只看垂直高度差。']],
+    unit:[['g (9.81) 的單位可寫作？','m s⁻² 或 N kg⁻¹',['只可用 N','J kg⁻¹','kg m s⁻²'],'g = W/m → N kg⁻¹ = m s⁻²。']],
+    gen(){ const m=rand(2,20,0), h=rand(2,35,0), Ep=m*C.g*h; return { v:{E_p:Ep,m,h}, u:{E_p:'J',m:'kg',h:'m'}, n:{E_p:'重力勢能',m:'質量',h:'高度'}, sh:{E_p:'<i>E</i><sub>p</sub>'}, ask:['E_p','m','h'], hint:'g = 9.81 m s⁻²', rh:{E_p:'E<sub>p</sub> = mgh',m:'m = E<sub>p</sub>/(gh)',h:'h = E<sub>p</sub>/(mg)'} }; }
   },
-  {
-    id:'w2', topic:'waves', label:'週期與頻率', html:'f = 1/T',
-    symbols:{ 'f':'頻率 (Hz)', 'T':'週期 (s)' },
-    situation:'週期為 T 的振動，求頻率。',
-    distractors:['T = 2π√(l/g)','v = fλ','ω = 2πf','T = f'],
-    concepts:[
-      { q:'週期加倍，頻率？', options:['減半','加倍','不變','變四倍'], answer:0, explain:'f = 1/T。' }
-    ],
-    unitQs:[
-      { q:'週期 T 的單位是？', options:['s','Hz','m','rad'], answer:0, explain:'週期是時間，單位秒。' }
-    ],
-    gen(){
-      const T=rand(0.01,0.5,2), f=1/T;
-      return {
-        values:{ f, T },
-        units:{ f:'Hz', T:'s' },
-        names:{ f:'頻率', T:'週期' },
-        askable:['f','T'],
-        explainAsk(k){ return k==='f'?'f = 1/T':'T = 1/f'; }
-      };
-    }
+  { id:'m14', topic:'mechanics', label:'向心力', html:'F = mv² / r',
+    sit:'用繩拉著石頭作水平勻速圓周運動，求繩子拉力（向心力）。', dist:['F = ma','F = Gm₁m₂/r²','E<sub>k</sub> = ½mv²','p = mv'],
+    rear:[['v','v = √(Fr / m)',['v = Fr / m','v = √(Fm / r)','v = √(m / (Fr))'],'乘 r、除 m，再開方。']],
+    rat:[['汽車轉彎速率 v 加倍且半徑 r 減半，所需向心力變為？','8 倍',['4 倍','2 倍','不變'],'2² / 0.5 = 8 倍。']],
+    con:[['作勻速圓周運動的物體，其加速度和淨力指向哪裡？','恆指向圓心',['沿切線向前','沿半徑向外','皆為零'],'向心加速度恆指向圓心。']],
+    unit:[['向心加速度 a = v²/r 的單位是？','m s⁻²',['rad s⁻¹','N','m² s⁻²'],'(m s⁻¹)² / m = m s⁻²。']],
+    gen(){ const m=rand(1,6,0), v=pick([2,4,5,6,8]), r=pick([0.5,1,2,4]), F=m*v*v/r; return { v:{F,m,v,r}, u:{F:'N',m:'kg',v:'m s⁻¹',r:'m'}, n:{F:'向心力',m:'質量',v:'速率',r:'半徑'}, ask:['F','m','v','r'], rh:{F:'F = mv²/r',m:'m = Fr/v²',v:'v = √(Fr/m)',r:'r = mv²/F'} }; }
   },
-  {
-    id:'w5', topic:'waves', label:'透鏡公式', html:'1/f = 1/u + 1/v',
-    symbols:{ 'f':'焦距 (m)', 'u':'物距 (m)', 'v':'像距 (m)' },
-    situation:'薄凸透鏡焦距 f，物距 u，求像距 v。',
-    distractors:['m = v/u','n = c/v','Δy = λD/a','P = 1/f'],
-    concepts:[
-      { q:'實物經凸透鏡成實像時，物距與像距通常？', options:['同側異側（異側）','同側','皆在焦點內','無法判斷'], answer:0, explain:'實像與實物分居透鏡兩側。' }
-    ],
-    unitQs:[
-      { q:'焦距 f 的單位是？', options:['m','D（屈光度）亦可','Hz','兩者 m 或換算 D'], answer:3, explain:'焦距用米；光焦度 P = 1/f 用屈光度。' }
-    ],
-    gen(){
-      const u=rand(0.15,0.4,2), f=rand(0.08,0.12,2);
-      const v = 1/(1/f - 1/u);
-      return {
-        values:{ f, u, v },
-        units:{ f:'m', u:'m', v:'m' },
-        names:{ f:'焦距', u:'物距', v:'像距' },
-        askable:['f','u','v'],
-        explainAsk(){ return '用 1/f = 1/u + 1/v（符號慣例依課本）。'; }
-      };
-    }
+  // ---- WAVES (4) ----
+  { id:'w1', topic:'waves', label:'波動方程', html:'v = fλ',
+    sit:'已知聲波的頻率及波長，求該聲波在空氣中的波速。', dist:['f = 1/T','n = c/v','Δy = λD/a','d sinθ = nλ'],
+    rear:[['λ','λ = v / f',['λ = vf','λ = f / v','λ = 1 / f'],'兩邊除以 f。']],
+    rat:[['水波由深水傳入淺水波速減半（頻率不變），波長 λ 會？','減半',['加倍','不變','變四倍'],'λ = v/f，f 不變時 λ ∝ v。']],
+    con:[['波折射進入另一種介質時，哪個物理量保持不變？','頻率 f',['波長 λ','波速 v','振幅'],'頻率只由波源決定。']],
+    unit:[['頻率單位赫茲 (Hz) 等同於？','s⁻¹',['s','m s⁻¹','m⁻¹'],'1 Hz = 1 s⁻¹。']],
+    gen(){ const f=rand(50,400,0), l=rand(0.4,3,1), v=f*l; return { v:{v,f,'λ':l}, u:{v:'m s⁻¹',f:'Hz','λ':'m'}, n:{v:'波速',f:'頻率','λ':'波長'}, ask:['v','f','λ'], rh:{v:'v = fλ',f:'f = v/λ','λ':'λ = v/f'} }; }
   },
-  {
-    id:'w3', topic:'waves', label:'折射率', html:'n = c/v',
-    symbols:{ 'n':'折射率', 'c':'真空光速', 'v':'介質光速' },
-    situation:'光在某介質速率為 v，求絕對折射率。',
-    distractors:['n₁sinθ₁ = n₂sinθ₂','v = fλ','c = fλ','n = sin i / sin r'],
-    concepts:[
-      { q:'折射率 n > 1 表示介質中光速？', options:['小於真空光速','大於真空光速','等於真空光速','為零'], answer:0, explain:'n = c/v > 1 ⇒ v < c。' }
-    ],
-    unitQs:[
-      { q:'絕對折射率 n 的單位是？', options:['無單位','m s⁻¹','Hz','rad'], answer:0, explain:'n 是比值，無單位。' }
-    ],
-    gen(){
-      const v=rand(1.5e8,2.5e8,0), n=C.c/v;
-      return {
-        values:{ n, v },
-        units:{ n:'', v:'m s⁻¹' },
-        names:{ n:'折射率', v:'介質光速' },
-        askable:['n','v'],
-        hint:'c = 3.00×10<sup>8</sup> m s⁻¹',
-        explainAsk(k){ return k==='n'?'n = c/v':'v = c/n'; }
-      };
-    }
+  { id:'w2', topic:'waves', label:'週期與頻率', html:'f = 1 / T',
+    sit:'已知彈簧振子完成一次完整振動所需的週期 T，求其振動頻率。', dist:['v = fλ','n = c/v','1/u + 1/v = 1/f','k = ln 2 / t<sub>½</sub>'],
+    rear:[['T','T = 1 / f',['T = f','T = 2f','T = 1 / f²'],'T 與 f 互為倒數。']],
+    rat:[['若振動週期 T 變為原來的 4 倍，其頻率 f 會變為？','¼ 倍',['4 倍','2 倍','不變'],'f = 1/T，兩者成反比。']],
+    con:[['波形在位移–時間 (s–t) 圖像上，兩個相鄰波峰之間的水平間距代表？','週期 T',['波長 λ','振幅 A','頻率 f'],'橫軸是時間時，相鄰波峰間距是週期 T（橫軸是距離才是 λ）。']],
+    unit:[['週期 T 的 SI 單位是？','s（秒）',['Hz','m','rad'],'週期代表時間，SI 單位為秒。']],
+    gen(){ const T=pick([0.005,0.01,0.02,0.04,0.05,0.1,0.2,0.25,0.5]), f=1/T; return { v:{f,T}, u:{f:'Hz',T:'s'}, n:{f:'頻率',T:'週期'}, ask:['f','T'], rh:{f:'f = 1/T',T:'T = 1/f'} }; }
   },
-  // ---- EM ----
-  {
-    id:'e4', topic:'em', label:'歐姆定律', html:'V = IR',
-    symbols:{ 'V':'電壓 (V)', 'I':'電流 (A)', 'R':'電阻 (Ω)' },
-    situation:'電阻 R 通過電流 I，求兩端電壓。',
-    distractors:['P = IV','R = ρl/A','E = V/d','Q = It'],
-    concepts:[
-      { q:'歐姆定律適用於？', options:['歐姆導體（I∝V）','任何元件','只適用超導體','只適用電容'], answer:0, explain:'線性歐姆導體才有 V = IR。' }
-    ],
-    unitQs:[
-      { q:'電阻的 SI 單位是？', options:['Ω','V','A','W'], answer:0, explain:'歐姆 Ω = V/A。' }
-    ],
-    gen(){
-      const I=rand(0.5,5,1), R=rand(2,50,0), V=I*R;
-      return {
-        values:{ V, I, R },
-        units:{ V:'V', I:'A', R:'Ω' },
-        names:{ V:'電壓', I:'電流', R:'電阻' },
-        askable:['V','I','R'],
-        explainAsk(k){ return k==='V'?'V = IR':(k==='I'?'I = V/R':'R = V/I'); }
-      };
-    }
+  { id:'w3', topic:'waves', label:'絕對折射率', html:'n = c / v',
+    sit:'已知光在玻璃磚內的速率，求該玻璃的絕對折射率。', dist:['v = fλ','1/u + 1/v = 1/f','d sinθ = nλ','Δy = λD/a'],
+    rear:[['v','v = c / n',['v = cn','v = n / c','v = c − n'],'v 與 n 互換。']],
+    rat:[['鑽石折射率 (2.42) 高於玻璃 (1.50)，光在哪裡走得較慢？','鑽石',['玻璃','一樣快','快於真空'],'v = c/n，n 愈大光速愈慢。']],
+    con:[['透明介質的絕對折射率 n 必定滿足？','n ≥ 1',['n < 1','可為負數','n = 3×10⁸'],'介質光速不超過真空光速 c。']],
+    unit:[['絕對折射率 n 的單位是？','無單位',['m s⁻¹','度 (°)','Hz'],'兩速率之比，無單位。']],
+    gen(){ const n=rand(1.25,2.4,2), v=C.c/n; return { v:{n,v}, u:{n:'',v:'m s⁻¹'}, n:{n:'折射率',v:'介質光速'}, ask:['n','v'], hint:'c = 3.00×10⁸ m s⁻¹', rh:{n:'n = c/v',v:'v = c/n'} }; }
   },
-  {
-    id:'e6', topic:'em', label:'電功率', html:'P = V<sup>2</sup>/R',
-    symbols:{ 'P':'功率 (W)', 'V':'電壓 (V)', 'R':'電阻 (Ω)' },
-    situation:'電阻 R 接上電壓 V，求消耗電功率。',
-    distractors:['P = IV','P = I²R','V = IR','E = Pt'],
-    concepts:[
-      { q:'相同電壓下，電阻減半，功率？', options:['加倍','減半','不變','變四倍'], answer:0, explain:'P = V²/R，R 減半則 P 加倍。' }
-    ],
-    unitQs:[
-      { q:'電功率單位瓦特 (W) 等於？', options:['J s⁻¹','N m','V A 亦可','前兩者／V·A'], answer:3, explain:'1 W = 1 J s⁻¹ = 1 V·A。' }
-    ],
-    gen(){
-      const V=rand(6,24,0), R=rand(2,20,0), P=(V*V)/R;
-      return {
-        values:{ P, V, R },
-        units:{ P:'W', V:'V', R:'Ω' },
-        names:{ P:'功率', V:'電壓', R:'電阻' },
-        askable:['P','V','R'],
-        explainAsk(){ return '可用 P = V²/R（或 P = IV、P = I²R）。'; }
-      };
-    }
+  { id:'w5', topic:'waves', label:'單塊透鏡方程', html:'1/u + 1/v = 1/f',
+    sit:'發光物置於凸透鏡焦點外，已知物距與焦距，求實像像距。', dist:['n = c/v','v = fλ','Δy = λD/a','P = 1/f'],
+    rear:[['1/v','1/v = 1/f − 1/u',['1/v = 1/u − 1/f','v = f − u','1/v = 1/(f − u)'],'切忌直接寫成 v = f − u，須先求倒數差再取倒數！']],
+    rat:[['若物體遠離凸透鏡 (u 增大，且 u > f)，實像像距 v 會？','減小（趨向 f）',['增大','不變','變成虛像'],'1/u 減小 → 1/v 增大 → v 減小。']],
+    con:[['實物經凸透鏡成虛像時，在透鏡公式中像距 v 應取？','負值',['正值','零','無窮大'],'採用「實正虛負」符號規則，虛像 v < 0。']],
+    unit:[['若焦距 f 以米 (m) 為單位，光焦度 P = 1/f 的單位是？','屈光度 (D) 或 m⁻¹',['m','Hz','無單位'],'1 D = 1 m⁻¹。']],
+    gen(){ const f=pick([0.1,0.12,0.15,0.2]), u=parseFloat((f*pick([1.5,2,2.5,3])).toFixed(2)), v=1/(1/f-1/u); return { v:{f,u,v}, u:{f:'m',u:'m',v:'m'}, n:{f:'焦距',u:'物距',v:'像距'}, ask:['v','f','u'], hint:'凸透鏡成實像（u、v、f 均取正值）', rh:{v:'1/v = 1/f − 1/u',f:'1/f = 1/u + 1/v',u:'1/u = 1/f − 1/v'} }; }
   },
-  {
-    id:'e3', topic:'em', label:'勻強電場', html:'E = V/d',
-    symbols:{ 'E':'電場 (V m⁻¹)', 'V':'電勢差 (V)', 'd':'板距 (m)' },
-    situation:'平行板間距 d、電勢差 V，求勻強電場大小。',
-    distractors:['E = Q/(4πε₀r²)','F = qE','V = IR','C = Q/V'],
-    concepts:[
-      { q:'平行板間距加大、電壓不變，電場？', options:['減小','增大','不變','反向'], answer:0, explain:'E = V/d，d 增大則 E 減小。' }
-    ],
-    unitQs:[
-      { q:'電場強度單位 V m⁻¹ 等同？', options:['N C⁻¹','T','Wb','Ω'], answer:0, explain:'1 V m⁻¹ = 1 N C⁻¹。' }
-    ],
-    gen(){
-      const V=rand(50,200,0), d=rand(0.02,0.1,2), E=V/d;
-      return {
-        values:{ E, V, d },
-        units:{ E:'V m⁻¹', V:'V', d:'m' },
-        names:{ E:'電場', V:'電勢差', d:'板距' },
-        askable:['E','V','d'],
-        explainAsk(k){ return k==='E'?'E = V/d':(k==='V'?'V = Ed':'d = V/E'); }
-      };
-    }
+  // ---- EM (5) ----
+  { id:'e4', topic:'em', label:'歐姆定律', html:'V = IR',
+    sit:'已知定值電阻的阻值及流經它的電流，求其兩端的電勢差。', dist:['P = IV','R = ρl/A','E = V/d','Q = It'],
+    rear:[['R','R = V / I',['R = VI','R = I / V','R = V − I'],'兩邊除以 I。']],
+    rat:[['定值電阻兩端電壓 V 加倍，電流 I 會變為？','2 倍',['½ 倍','4 倍','不變'],'歐姆導體 I ∝ V。']],
+    con:[['燈絲燈泡的 I–V 圖像彎曲，原因是？','溫度升高令燈絲電阻增加',['歐姆定律完全失效','電壓不穩定','電流反向'],'金屬溫度升高時電阻上升，屬非歐姆導體。']],
+    unit:[['電阻單位歐姆 (Ω) 等同於？','V A⁻¹',['V A','A V⁻¹','J C⁻¹'],'R = V/I → V A⁻¹。']],
+    gen(){ const I=rand(0.2,5,1), R=rand(2,40,0), V=I*R; return { v:{V,I,R}, u:{V:'V',I:'A',R:'Ω'}, n:{V:'電壓',I:'電流',R:'電阻'}, ask:['V','I','R'], rh:{V:'V = IR',I:'I = V/R',R:'R = V/I'} }; }
   },
-  {
-    id:'e13', topic:'em', label:'變壓器', html:'V<sub>s</sub>/V<sub>p</sub> = N<sub>s</sub>/N<sub>p</sub>',
-    symbols:{ 'V<sub>s</sub>':'副線圈電壓', 'V<sub>p</sub>':'原線圈電壓', 'N<sub>s</sub>':'副匝數', 'N<sub>p</sub>':'原匝數' },
-    situation:'理想變壓器，已知原／副匝數與原電壓，求副電壓。',
-    distractors:['P<sub>s</sub> = P<sub>p</sub>','V = IR','ε = NΔΦ/Δt','I<sub>s</sub>/I<sub>p</sub> = N<sub>s</sub>/N<sub>p</sub>'],
-    concepts:[
-      { q:'理想變壓器降壓時，副線圈電流相對原線圈？', options:['較大','較小','相同','為零'], answer:0, explain:'功率近似守恒：V↓ 則 I↑。' }
-    ],
-    unitQs:[
-      { q:'匝數 N 的單位是？', options:['無（整數匝）','H','V','Wb'], answer:0, explain:'匝數是無單位的計數。' }
-    ],
-    gen(){
-      const Vp=220, Np=rand(500,2000,0), Ns=rand(50,200,0), Vs=Vp*(Ns/Np);
-      return {
-        values:{ 'V_s':Vs, 'V_p':Vp, 'N_s':Ns, 'N_p':Np },
-        units:{ 'V_s':'V', 'V_p':'V', 'N_s':'', 'N_p':'' },
-        names:{ 'V_s':'副電壓', 'V_p':'原電壓', 'N_s':'副匝數', 'N_p':'原匝數' },
-        askable:['V_s','N_s','N_p'],
-        explainAsk(){ return 'V<sub>s</sub>/V<sub>p</sub> = N<sub>s</sub>/N<sub>p</sub>'; }
-      };
-    }
+  { id:'e6', topic:'em', label:'電功率 (V²/R)', html:'P = V² / R',
+    sit:'家用電熱水壺接上 220 V 市電，已知發熱線電阻，求耗電功率。', dist:['V = IR','E = V/d','F = BIl','Q = It'],
+    rear:[['R','R = V² / P',['R = P / V²','R = V / P','R = √(V/P)'],'R 與 P 互換。']],
+    rat:[['同一電阻接上電壓減半，耗電功率 P 變為原來的？','¼ 倍',['½ 倍','2 倍','不變'],'P = V²/R → (0.5)² = ¼ 倍！']],
+    con:[['兩枚標示「220V, 60W」與「220V, 100W」的燈泡，哪一枚電阻較小？','100 W 燈泡',['60 W 燈泡','兩者相等','無法比較'],'R = V²/P，額定電壓相同時功率愈大電阻愈小。']],
+    unit:[['電功率單位瓦特 (W) 等同於？','J s⁻¹ 或 V A',['J s','V A⁻¹','N m'],'P = E/t = IV → J s⁻¹ = V A。']],
+    gen(){ const V=pick([6,12,24,110,220]), R=pick([4,8,10,20,40]), P=V*V/R; return { v:{P,V,R}, u:{P:'W',V:'V',R:'Ω'}, n:{P:'功率',V:'電壓',R:'電阻'}, ask:['P','R','V'], rh:{P:'P = V²/R',R:'R = V²/P',V:'V = √(PR)'} }; }
   },
-  {
-    id:'e8', topic:'em', label:'電流磁力', html:'F = BIl sin&theta;',
-    symbols:{ 'F':'磁力 (N)', 'B':'磁感應強度 (T)', 'I':'電流 (A)', 'l':'長度 (m)' },
-    situation:'直導線垂直磁場，求所受磁力（θ = 90°）。',
-    distractors:['F = BQv','F = qE','ε = Bℓv','B = μ₀I/2πr'],
-    concepts:[
-      { q:'電流與磁場平行時，磁力大小？', options:['零','最大','等於 BIl','無法判斷'], answer:0, explain:'sin0° = 0，F = 0。' }
-    ],
-    unitQs:[
-      { q:'磁感應強度 B 的 SI 單位是？', options:['T (特斯拉)','Wb','V','A m⁻¹'], answer:0, explain:'1 T = 1 N A⁻¹ m⁻¹。' }
-    ],
-    gen(){
-      const B=rand(0.1,1,1), I=rand(1,5,0), l=rand(0.2,1,1), F=B*I*l;
-      return {
-        values:{ F, B, I, l },
-        units:{ F:'N', B:'T', I:'A', l:'m' },
-        names:{ F:'磁力', B:'磁場', I:'電流', l:'長度' },
-        askable:['F','B','I','l'],
-        hint:'θ = 90°（sinθ = 1）',
-        explainAsk(){ return 'F = BIl（垂直時）。'; }
-      };
-    }
+  { id:'e3', topic:'em', label:'勻強電場', html:'E = V / d',
+    sit:'兩平行金屬板相距 d 並接上直流電源 V，求板間勻強電場強度。', dist:['F = qE','V = IR','E = Q/(4πε₀r²)','P = IV'],
+    rear:[['d','d = V / E',['d = VE','d = E / V','d = V − E'],'d 與 E 互換。']],
+    rat:[['平行板電壓 V 不變，板距 d 縮短一半，板間電場強度 E 變為？','2 倍',['½ 倍','4 倍','不變'],'E = V/d，d 減半則 E 加倍。']],
+    con:[['平行板間的電場方向指向？','由高電勢板指向低電勢板（正極指向負極）',['由負極指向正極','平行於金屬板','由中央向外'],'電場方向即正試驗電荷受力方向。']],
+    unit:[['電場強度單位 V m⁻¹ 等同於？','N C⁻¹',['N m⁻¹','J C⁻¹','T'],'E = F/q = V/d → N C⁻¹ = V m⁻¹。']],
+    gen(){ const V=pick([50,100,120,200,250]), d=pick([0.02,0.04,0.05,0.1]), E=V/d; return { v:{E,V,d}, u:{E:'V m⁻¹',V:'V',d:'m'}, n:{E:'電場強度',V:'電勢差',d:'板距'}, ask:['E','V','d'], rh:{E:'E = V/d',V:'V = Ed',d:'d = V/E'} }; }
   },
-  // ---- ATOMIC ----
-  {
-    id:'a1', topic:'atomic', label:'放射活度', html:'A = kN',
-    symbols:{ 'A':'活度 (Bq)', 'k':'衰變常數 (s⁻¹)', 'N':'未衰變核數' },
-    situation:'衰變常數 k、原子核數 N，求活度。',
-    distractors:['N = N₀e<sup>-kt</sup>','k = ln2 / t<sub>½</sub>','ΔE = Δmc²','A = A₀/2'],
-    concepts:[
-      { q:'活度 A 的物理意義是？', options:['每秒衰變數','剩餘核總數','半衰期','結合能'], answer:0, explain:'A = 每單位時間衰變的核數目。' }
-    ],
-    unitQs:[
-      { q:'活度單位貝克勒爾 (Bq) 等於？', options:['s⁻¹','Ci','eV','J'], answer:0, explain:'1 Bq = 1 衰變／秒。' }
-    ],
-    gen(){
-      const k=rand(0.01,0.2,2), N=rand(1000,20000,0), A=k*N;
-      return {
-        values:{ A, k, N },
-        units:{ A:'Bq', k:'s⁻¹', N:'' },
-        names:{ A:'活度', k:'衰變常數', N:'核數' },
-        askable:['A','k','N'],
-        explainAsk(k2){ return k2==='A'?'A = kN':(k2==='k'?'k = A/N':'N = A/k'); }
-      };
-    }
+  { id:'e13', topic:'em', label:'理想變壓器', html:'V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>',
+    sit:'變壓器原線圈接上 220 V 交流電，已知原、副線圈匝數，求副線圈輸出電壓。', dist:['V = IR','P = I²R','F = BIl','ε = NΔΦ/Δt'],
+    rear:[['V<sub>s</sub>','V<sub>s</sub> = V<sub>p</sub>(N<sub>s</sub> / N<sub>p</sub>)',['V<sub>s</sub> = V<sub>p</sub>(N<sub>p</sub> / N<sub>s</sub>)','V<sub>s</sub> = N<sub>s</sub> / (V<sub>p</sub>N<sub>p</sub>)','V<sub>s</sub> = V<sub>p</sub>N<sub>p</sub>N<sub>s</sub>'],'兩邊乘以 V<sub>p</sub>。']],
+    rat:[['理想降壓變壓器把電壓降至原來的 ⅕，副線圈電流是原線圈的？','5 倍',['⅕ 倍','不變','25 倍'],'V<sub>p</sub>I<sub>p</sub> = V<sub>s</sub>I<sub>s</sub>，電壓降 5 倍則電流升 5 倍。']],
+    con:[['變壓器為何不能直接使用直流電 (d.c.) 運作？','直流電無法產生持續變化的磁通量',['直流電阻太大','線圈會立即斷路','直流電不能流過銅線'],'電磁感應需要變化的磁場。']],
+    unit:[['線圈匝數比 N<sub>s</sub> / N<sub>p</sub> 的單位是？','無單位',['V','T','Wb'],'兩個計數之比，無單位。']],
+    gen(){ const Vp=220, Np=pick([500,1000,2000]), Ns=pick([50,100,200,250]), Vs=Vp*Ns/Np; return { v:{V_s:Vs,V_p:Vp,N_s:Ns,N_p:Np}, u:{V_s:'V',V_p:'V',N_s:'',N_p:''}, n:{V_s:'副電壓',V_p:'原電壓',N_s:'副匝數',N_p:'原匝數'}, sh:{V_s:'<i>V</i><sub>s</sub>',V_p:'<i>V</i><sub>p</sub>',N_s:'<i>N</i><sub>s</sub>',N_p:'<i>N</i><sub>p</sub>'}, ask:['V_s','N_s','N_p'], rh:{V_s:'V<sub>s</sub> = V<sub>p</sub>N<sub>s</sub>/N<sub>p</sub>',N_s:'N<sub>s</sub> = N<sub>p</sub>V<sub>s</sub>/V<sub>p</sub>',N_p:'N<sub>p</sub> = N<sub>s</sub>V<sub>p</sub>/V<sub>s</sub>'} }; }
   },
-  {
-    id:'a2', topic:'atomic', label:'半衰期', html:'k = ln2 / t<sub>1/2</sub>',
-    symbols:{ 'k':'衰變常數', 't<sub>1/2</sub>':'半衰期 (s)' },
-    situation:'已知半衰期，求衰變常數。',
-    distractors:['A = kN','N = N₀e<sup>-kt</sup>','E = hf','λ = h/p'],
-    concepts:[
-      { q:'經過兩個半衰期，剩餘核約為原來的？', options:['¼','½','⅛','不變'], answer:0, explain:'每次半衰期剩一半：½ × ½ = ¼。' }
-    ],
-    unitQs:[
-      { q:'半衰期的單位是？', options:['時間（s、年等）','Bq','eV','無單位'], answer:0, explain:'半衰期是時間量。' }
-    ],
-    gen(){
-      const th=rand(10,200,0), k=Math.LN2/th;
-      return {
-        values:{ k, 't_half':th },
-        units:{ k:'s⁻¹', 't_half':'s' },
-        names:{ k:'衰變常數', 't_half':'半衰期' },
-        askable:['k','t_half'],
-        explainAsk(x){ return x==='k'?'k = ln2 / t<sub>½</sub>':'t<sub>½</sub> = ln2 / k'; }
-      };
-    }
+  { id:'e8', topic:'em', label:'載流導線磁力', html:'F = BIl sinθ',
+    sit:'載流直導線垂直置於勻強磁場中，求導線所受的磁力大小。', dist:['F = BQv','F = qE','V = IR','B = μ₀I/(2πr)'],
+    rear:[['B','B = F / (Il sinθ)',['B = FIl sinθ','B = Il / F','B = F / (I + l)'],'兩邊除以 Il sinθ。']],
+    rat:[['電流 I 及磁場 B 同時加倍，垂直導線所受磁力變為？','4 倍',['2 倍','不變','½ 倍'],'F = BIl → 2 × 2 = 4 倍。']],
+    con:[['當載流導線與磁場方向平行 (θ = 0°) 時，所受磁力為？','零',['最大 (BIl)','BIl / 2','方向沿磁場'],'sin 0° = 0 → F = 0。']],
+    unit:[['磁場強度單位特斯拉 (T) 等同於？','N A⁻¹ m⁻¹',['N C⁻¹','V m⁻¹','Wb'],'B = F/(Il) → N A⁻¹ m⁻¹。']],
+    gen(){ const B=rand(0.1,1.2,1), I=rand(1,6,0), l=rand(0.2,1,1), F=B*I*l; return { v:{F,B,I,l}, u:{F:'N',B:'T',I:'A',l:'m'}, n:{F:'磁力',B:'磁場',I:'電流',l:'長度'}, ask:['F','B','I','l'], hint:'導線垂直磁場 (θ = 90°)', rh:{F:'F = BIl',B:'B = F/(Il)',I:'I = F/(Bl)',l:'l = F/(BI)'} }; }
   },
-  {
-    id:'a4', topic:'atomic', label:'質能關係', html:'&Delta;E = &Delta;mc<sup>2</sup>',
-    symbols:{ '&Delta;E':'能量 (J)', '&Delta;m':'質量虧損 (kg)', 'c':'光速' },
-    situation:'質量虧損 Δm，求對應釋放能量。',
-    distractors:['E = hf','E<sub>k</sub> = ½mv²','E = mcΔT','p = h/λ'],
-    concepts:[
-      { q:'核反應釋放能量時，產物總質量相對反應物？', options:['較小','較大','相同','無法判斷'], answer:0, explain:'質量虧損轉為能量。' }
-    ],
-    unitQs:[
-      { q:'ΔE = Δmc² 中能量常用單位還有？', options:['eV / MeV','只得 J','只得 W','N'], answer:0, explain:'核物理常用 eV、MeV。' }
-    ],
-    gen(){
-      const dm=rand(1e-30,5e-29,0), E=dm*C.c*C.c;
-      return {
-        values:{ 'ΔE':E, 'Δm':dm },
-        units:{ 'ΔE':'J', 'Δm':'kg' },
-        names:{ 'ΔE':'能量', 'Δm':'質量虧損' },
-        askable:['ΔE','Δm'],
-        hint:'c = 3.00×10<sup>8</sup> m s⁻¹',
-        explainAsk(k){ return k==='ΔE'?'ΔE = Δmc²':'Δm = ΔE/c²'; }
-      };
-    }
+  // ---- ATOMIC (3) ----
+  { id:'a1', topic:'atomic', label:'放射活度', html:'A = kN',
+    sit:'已知某放射樣本的衰變常數與未衰變原子核數目，求其放射活度。', dist:['k = ln 2 / t<sub>½</sub>','N = N₀e<sup>−kt</sup>','ΔE = Δmc²','E = hf'],
+    rear:[['N','N = A / k',['N = Ak','N = k / A','N = A − k'],'兩邊除以 k。']],
+    rat:[['經過 3 個半衰期後，放射樣本的活度 A 變為原來的？','⅛ 倍',['⅓ 倍','¼ 倍','1/6 倍'],'(½)³ = ⅛。']],
+    con:[['放射活度 A 的物理意義是？','每秒發生衰變的原子核數目',['剩餘未衰變的總核數','半衰期的倒數','放出的總能量'],'A = −dN/dt = kN。']],
+    unit:[['放射活度單位貝克勒爾 (Bq) 等同於？','s⁻¹',['s','J s⁻¹','eV'],'1 Bq = 每秒 1 次衰變 (s⁻¹)。']],
+    gen(){ const k=rand(0.01,0.2,2), N=pick([2000,5000,8000,10000,20000]), A=k*N; return { v:{A,k,N}, u:{A:'Bq',k:'s⁻¹',N:''}, n:{A:'活度',k:'衰變常數',N:'核數'}, ask:['A','k','N'], rh:{A:'A = kN',k:'k = A/N',N:'N = A/k'} }; }
   },
-  // ---- MEDICAL ----
-  {
-    id:'med3', topic:'medical', label:'聲阻抗', html:'Z = &rho;c',
-    symbols:{ 'Z':'聲阻抗', '&rho;':'密度', 'c':'聲速' },
-    situation:'介質密度 ρ、聲速 c，求聲阻抗。',
-    distractors:['L = 10 log(I/I₀)','α = ((Z₂−Z₁)/(Z₂+Z₁))²','I = I₀e<sup>−μx</sup>','v = fλ'],
-    concepts:[
-      { q:'兩介質聲阻抗差愈大，超聲波界面反射通常？', options:['愈強','愈弱','不變','為零'], answer:0, explain:'阻抗差大 → 反射係數大。' }
-    ],
-    unitQs:[
-      { q:'聲阻抗 Z 的單位是？', options:['kg m⁻² s⁻¹','Pa','dB','Hz'], answer:0, explain:'Z = ρc → kg m⁻² s⁻¹。' }
-    ],
-    gen(){
-      const rho=rand(800,1200,0), c=rand(1400,1600,0), Z=rho*c;
-      return {
-        values:{ Z, 'ρ':rho, c },
-        units:{ Z:'kg m⁻² s⁻¹', 'ρ':'kg m⁻³', c:'m s⁻¹' },
-        names:{ Z:'聲阻抗', 'ρ':'密度', c:'聲速' },
-        askable:['Z','ρ','c'],
-        explainAsk(k){ return k==='Z'?'Z = ρc':(k==='ρ'?'ρ = Z/c':'c = Z/ρ'); }
-      };
-    }
+  { id:'a2', topic:'atomic', label:'半衰期與衰變常數', html:'k = ln 2 / t<sub>½</sub>',
+    sit:'已知某放射性同位素的半衰期，求它的衰變常數 k。', dist:['A = kN','N = N₀e<sup>−kt</sup>','ΔE = Δmc²','f = 1/T'],
+    rear:[['t<sub>½</sub>','t<sub>½</sub> = ln 2 / k',['t<sub>½</sub> = k / ln 2','t<sub>½</sub> = k ln 2','t<sub>½</sub> = 1 / (2k)'],'t<sub>½</sub> 與 k 互換。']],
+    rat:[['同位素甲的半衰期是乙的 2 倍，甲的衰變常數 k 是乙的？','½ 倍',['2 倍','4 倍','不變'],'k 與 t<sub>½</sub> 成反比。']],
+    con:[['加熱或加壓放射性樣本，其半衰期 t<sub>½</sub> 會如何變化？','完全不變',['縮短','延長','視乎是否氣體'],'核衰變是自發隨機過程，不受溫度壓強等外在條件影響。']],
+    unit:[['若半衰期單位為年 (yr)，衰變常數 k 的單位是？','yr⁻¹',['yr','s','Bq'],'k = ln 2 / t<sub>½</sub>，單位為時間的倒數。']],
+    gen(){ const th=pick([10,20,40,50,100,200]), k=Math.LN2/th; return { v:{k,t_h:th}, u:{k:'s⁻¹',t_h:'s'}, n:{k:'衰變常數',t_h:'半衰期'}, sh:{t_h:'<i>t</i><sub>½</sub>'}, ask:['k','t_h'], hint:'ln 2 ≈ 0.693', rh:{k:'k = ln 2 / t<sub>½</sub>',t_h:'t<sub>½</sub> = ln 2 / k'} }; }
   },
-  {
-    id:'med2', topic:'medical', label:'聲強級', html:'L = 10 log(I/I<sub>0</sub>)',
-    symbols:{ 'L':'聲強級 (dB)', 'I':'聲強', 'I<sub>0</sub>':'參考聲強' },
-    situation:'聲強為 I，求聲強級（I₀ = 10⁻¹² W m⁻²）。',
-    distractors:['Z = ρc','θ ≈ 1.22λ/d','I = P/A','L = I/I₀'],
-    concepts:[
-      { q:'聲強變為 10 倍，聲強級增加？', options:['10 dB','2 dB','20 dB','不變'], answer:0, explain:'L = 10 log(I/I₀)，I×10 → +10 dB。' }
-    ],
-    unitQs:[
-      { q:'聲強級常用單位是？', options:['dB','W m⁻²','Pa','Hz'], answer:0, explain:'聲強級用分貝 dB。' }
-    ],
-    gen(){
-      const I=Math.pow(10, rand(-8,-4,0)), L=10*Math.log10(I/C.I0);
-      return {
-        values:{ L, I },
-        units:{ L:'dB', I:'W m⁻²' },
-        names:{ L:'聲強級', I:'聲強' },
-        askable:['L'],
-        hint:'I₀ = 10<sup>−12</sup> W m⁻²',
-        explainAsk(){ return 'L = 10 log₁₀(I/I₀)'; }
-      };
-    }
+  { id:'a4', topic:'atomic', label:'質能等價關係', html:'ΔE = Δmc²',
+    sit:'核裂變反應前後出現微小質量虧損 Δm，求釋放出的核能。', dist:['E<sub>k</sub> = ½mv²','Q = mcΔT','A = kN','E = hf'],
+    rear:[['Δm','Δm = ΔE / c²',['Δm = ΔEc²','Δm = c² / ΔE','Δm = √(ΔE/c)'],'兩邊除以 c²。']],
+    rat:[['核反應質量虧損加倍，釋放的能量變為？','2 倍',['4 倍','½ 倍','不變'],'c² 是常數，ΔE ∝ Δm。']],
+    con:[['放熱核反應（如裂變或聚變）中，產物總質量與反應物總質量相比？','產物總質量較小',['產物總質量較大','完全相等','不一定'],'虧損的質量轉化為釋放的能量。']],
+    unit:[['若 Δm 以 kg 代入、c 以 m s⁻¹ 代入，ΔE 的單位是？','J',['MeV','eV','W'],'SI 基本單位代入必得焦耳 J。']],
+    gen(){ const dm=pick([1,2,3,4,5])*1e-29, E=dm*C.c*C.c; return { v:{'ΔE':E,'Δm':dm}, u:{'ΔE':'J','Δm':'kg'}, n:{'ΔE':'釋放能量','Δm':'質量虧損'}, ask:['ΔE','Δm'], hint:'c = 3.00×10⁸ m s⁻¹', rh:{'ΔE':'ΔE = Δmc²','Δm':'Δm = ΔE/c²'} }; }
   },
-  {
-    id:'med1', topic:'medical', label:'瑞利判據', html:'&theta; &approx; 1.22&lambda;/d',
-    symbols:{ '&theta;':'最小分辨角 (rad)', '&lambda;':'波長', 'd':'孔徑' },
-    situation:'圓孔直徑 d、光波長 λ，估算最小分辨角。',
-    distractors:['Δy = λD/a','d sinθ = nλ','n = c/v','Z = ρc'],
-    concepts:[
-      { q:'孔徑加大，理論最小分辨角？', options:['變小（更易分辨）','變大','不變','與波長無關'], answer:0, explain:'θ ∝ 1/d，孔徑大解析力佳。' }
-    ],
-    unitQs:[
-      { q:'θ 以弧度表示時單位是？', options:['rad（無因次比）','度 only','m','Hz'], answer:0, explain:'平面角 SI 單位是弧度。' }
-    ],
-    gen(){
-      const lam=rand(4e-7,7e-7,0), d=rand(0.01,0.1,2), th=1.22*lam/d;
-      return {
-        values:{ 'θ':th, 'λ':lam, d },
-        units:{ 'θ':'rad', 'λ':'m', d:'m' },
-        names:{ 'θ':'最小分辨角', 'λ':'波長', d:'孔徑' },
-        askable:['θ','d'],
-        explainAsk(){ return 'θ ≈ 1.22λ/d'; }
-      };
-    }
+  // ---- ENERGY (4) ----
+  { id:'en6', topic:'energy', label:'能源效益（效率）', html:'η = E<sub>out</sub> / E<sub>in</sub> × 100%',
+    sit:'已知發電裝置的總輸入能量與有用輸出能量，求其能源轉換效率。', dist:['COP = Q<sub>c</sub>/P','P = ½ηρAv³','U = κ/d','Q/t = κAΔT/d'],
+    rear:[['E<sub>out</sub>','E<sub>out</sub> = ηE<sub>in</sub>',['E<sub>out</sub> = E<sub>in</sub> / η','E<sub>out</sub> = η / E<sub>in</sub>','E<sub>out</sub> = E<sub>in</sub> − η'],'兩邊乘以輸入能量 E<sub>in</sub>（η 以小數計）。']],
+    rat:[['相同輸入能量下，機器甲效率 (80%) 是乙 (40%) 的 2 倍，甲的有用輸出能量是乙的？','2 倍',['½ 倍','4 倍','相同'],'E<sub>out</sub> = ηE<sub>in</sub>，成正比。']],
+    con:[['實際能量轉換裝置（例如摩打、熱機）的效率可能大於 100% 嗎？','不可能，總會有部分能量散失為熱能',['可以，只要功率夠大','只在核反應可以','只在太陽能板可以'],'根據能量守恒定律，有用輸出不會大於總輸入。']],
+    unit:[['能源效益（效率）的單位是？','無單位（或以 % 表示）',['J','W','N'],'能量除以能量，屬無單位比值。']],
+    gen(){ const inp=pick([500,800,1000,1500,2000]), eff=pick([20,25,30,40,50,60,75,80]), out=inp*eff/100; return { v:{Eff:eff,E_out:out,E_in:inp}, u:{Eff:'%',E_out:'J',E_in:'J'}, n:{Eff:'效率',E_out:'有用輸出能量',E_in:'輸入能量'}, sh:{Eff:'<i>η</i>',E_out:'<i>E</i><sub>out</sub>',E_in:'<i>E</i><sub>in</sub>'}, ask:['Eff','E_out','E_in'], hint:'效率請以百分率 (%) 表示（例如 40% 輸入 40）', rh:{Eff:'η = (E<sub>out</sub>/E<sub>in</sub>) × 100%',E_out:'E<sub>out</sub> = (η/100) × E<sub>in</sub>',E_in:'E<sub>in</sub> = E<sub>out</sub> / (η/100)'} }; }
   },
-  // ---- ENERGY ----
-  {
-    id:'en6', topic:'energy', label:'能源效益', html:'Eff = E<sub>out</sub>/E<sub>in</sub>',
-    symbols:{ 'Eff':'效率', 'E<sub>out</sub>':'有用輸出', 'E<sub>in</sub>':'輸入能量' },
-    situation:'輸入能量 E<sub>in</sub>、有用輸出 E<sub>out</sub>，求效率（可用 %）。',
-    distractors:['COP = Q<sub>c</sub>/P','P = ½ηρAv³','U = κ/d','Q/t = κAΔT/d'],
-    concepts:[
-      { q:'實際熱機效率可能大於 100% 嗎？', options:['否','是','只在核反應','只在太陽能'], answer:0, explain:'能量守恒：有用輸出 ≤ 輸入。' }
-    ],
-    unitQs:[
-      { q:'效率可以是？', options:['無單位比值或 %','J','W','N'], answer:0, explain:'效率是無單位比值，常以百分率表示。' }
-    ],
-    gen(){
-      const inp=rand(500,2000,0), out=rand(200,inp*0.9,0), eff=(out/inp)*100;
-      return {
-        values:{ Eff:eff, 'E_out':out, 'E_in':inp },
-        units:{ Eff:'%', 'E_out':'J', 'E_in':'J' },
-        names:{ Eff:'效率', 'E_out':'輸出能量', 'E_in':'輸入能量' },
-        askable:['Eff','E_out','E_in'],
-        explainAsk(){ return 'Eff = E<sub>out</sub>/E<sub>in</sub>（×100%）。'; }
-      };
-    }
+  { id:'en4', topic:'energy', label:'建築物料 U-值', html:'U = κ / d',
+    sit:'已知牆壁物料的熱導率 κ 與厚度 d，求該牆壁的 U-值。', dist:['Q/t = κAΔT/d','COP = Q<sub>c</sub>/P','P = ½ηρAv³','η = E<sub>out</sub>/E<sub>in</sub>'],
+    rear:[['d','d = κ / U',['d = κU','d = U / κ','d = κ − U'],'d 與 U 互換。']],
+    rat:[['把隔熱牆厚度 d 加倍（物料不變），其 U-值變為？','½ 倍（隔熱更好）',['2 倍','4 倍','不變'],'U = κ/d，厚度加倍令 U-值減半。']],
+    con:[['建築物外牆的 U-值愈小，代表其隔熱效能？','愈好（熱傳遞率愈低）',['愈差','無關','只與面積有關'],'P/A = UΔT，U 愈小則每平方米漏熱愈少。']],
+    unit:[['U-值的 SI 單位是？','W m⁻² K⁻¹',['W m⁻¹ K⁻¹','J m⁻²','W K⁻¹'],'U = κ/d → (W m⁻¹ K⁻¹)/m = W m⁻² K⁻¹。']],
+    gen(){ const kap=rand(0.2,1.2,2), d=pick([0.05,0.1,0.2,0.25]), U=kap/d; return { v:{U,'κ':kap,d}, u:{U:'W m⁻² K⁻¹','κ':'W m⁻¹ K⁻¹',d:'m'}, n:{U:'U-值','κ':'熱導率',d:'厚度'}, ask:['U','κ','d'], rh:{U:'U = κ/d','κ':'κ = Ud',d:'d = κ/U'} }; }
   },
-  {
-    id:'en4', topic:'energy', label:'U-值', html:'U = &kappa;/d',
-    symbols:{ 'U':'U-值', '&kappa;':'熱導率', 'd':'厚度' },
-    situation:'物料熱導率 κ、厚度 d，求 U-值。',
-    distractors:['Q/t = κAΔT/d','COP = Q/P','P = σAT⁴','R = d/κ'],
-    concepts:[
-      { q:'牆的 U-值愈小，隔熱通常？', options:['愈好','愈差','無關','反而導熱更快'], answer:0, explain:'U 小表示單位溫差熱流失少。' }
-    ],
-    unitQs:[
-      { q:'U-值單位是？', options:['W m⁻² K⁻¹','W m⁻¹ K⁻¹','J','°C'], answer:0, explain:'U = κ/d → W m⁻² K⁻¹。' }
-    ],
-    gen(){
-      const k=rand(0.2,1.2,2), d=rand(0.05,0.3,2), U=k/d;
-      return {
-        values:{ U, 'κ':k, d },
-        units:{ U:'W m⁻² K⁻¹', 'κ':'W m⁻¹ K⁻¹', d:'m' },
-        names:{ U:'U-值', 'κ':'熱導率', d:'厚度' },
-        askable:['U','κ','d'],
-        explainAsk(x){ return x==='U'?'U = κ/d':(x==='κ'?'κ = Ud':'d = κ/U'); }
-      };
-    }
+  { id:'en1', topic:'energy', label:'風力發電功率', html:'P = ½ηρAv³',
+    sit:'已知風機效率、葉片掃風面積及風速，估算風機輸出電功率。', dist:['E<sub>k</sub> = ½mv²','P = Fv','COP = Q<sub>c</sub>/P','U = κ/d'],
+    rear:[['A','A = 2P / (ηρv³)',['A = P / (2ηρv³)','A = 2Pηρ / v³','A = P / (ηρv²)'],'乘 2，再除以 ηρv³。']],
+    rat:[['若風速 v 變為原來的 2 倍，理想風力發電功率變為？','8 倍',['4 倍','2 倍','16 倍'],'P ∝ v³ → 2³ = 8 倍！']],
+    con:[['風力發電機效率 η 為何不可能達到 100%？','空氣穿過葉片後仍須保留動能流走，且有機械／電能損耗',['風速太大','空氣沒有質量','葉片太長'],'若空氣完全停下，後方風便無法通過（貝茲極限 ~59%）。']],
+    unit:[['掃風面積 A = πr² 的 SI 單位是？','m²',['m','m³','m s⁻¹'],'面積單位為平方米 m²。']],
+    gen(){ const eta=pick([0.3,0.4,0.5]), A=pick([50,100,150,200]), v=pick([5,8,10,12]), rho=1.2, P=0.5*eta*rho*A*v*v*v; return { v:{P,'η':eta,A,v,'ρ':rho}, u:{P:'W','η':'',A:'m²',v:'m s⁻¹','ρ':'kg m⁻³'}, n:{P:'輸出功率','η':'效率',A:'掃風面積',v:'風速','ρ':'空氣密度'}, ask:['P','A'], hint:'空氣密度 ρ = 1.2 kg m⁻³', rh:{P:'P = ½ηρAv³',A:'A = 2P/(ηρv³)'} }; }
   },
-  {
-    id:'en1', topic:'energy', label:'風力功率', html:'P = ½&eta;&rho;Av<sup>3</sup>',
-    symbols:{ 'P':'功率', '&eta;':'效率', '&rho;':'空氣密度', 'A':'掃風面積', 'v':'風速' },
-    situation:'風機效率 η、掃風面積 A、風速 v，估算輸出功率。',
-    distractors:['P = Fv','P = IV','E<sub>k</sub> = ½mv²','P = σAT⁴'],
-    concepts:[
-      { q:'風速加倍，理想風能功率約變？', options:['8 倍','2 倍','4 倍','不變'], answer:0, explain:'P ∝ v³。' }
-    ],
-    unitQs:[
-      { q:'功率 P 的 SI 單位是？', options:['W','J','N','Pa'], answer:0, explain:'功率單位瓦特 W。' }
-    ],
-    gen(){
-      const eta=rand(0.3,0.5,2), A=rand(50,200,0), v=rand(6,14,0), rho=1.2, P=0.5*eta*rho*A*Math.pow(v,3);
-      return {
-        values:{ P, 'η':eta, A, v, 'ρ':rho },
-        units:{ P:'W', 'η':'', A:'m²', v:'m s⁻¹', 'ρ':'kg m⁻³' },
-        names:{ P:'功率', 'η':'效率', A:'面積', v:'風速', 'ρ':'密度' },
-        askable:['P','A','v'],
-        hint:'ρ ≈ 1.2 kg m⁻³',
-        explainAsk(){ return 'P = ½ηρAv³'; }
-      };
-    }
+  { id:'en5', topic:'energy', label:'冷氣機製冷系數', html:'COP = Q<sub>c</sub> / P',
+    sit:'已知冷氣機的製冷率與消耗的電功率，求其製冷系數 (COP)。', dist:['η = E<sub>out</sub>/E<sub>in</sub>','U = κ/d','Q = mcΔT','P = IV'],
+    rear:[['Q<sub>c</sub>','Q<sub>c</sub> = COP × P',['Q<sub>c</sub> = P / COP','Q<sub>c</sub> = COP / P','Q<sub>c</sub> = P − COP'],'兩邊乘以 P。']],
+    rat:[['耗電功率 P 不變下，COP 由 2.5 升至 5.0，製冷率變為？','2 倍',['½ 倍','不變','4 倍'],'Q<sub>c</sub> = COP × P，成正比。']],
+    con:[['冷氣機的製冷系數 COP 能否大於 1？','可以（通常為 2 至 4），因它搬運熱量而非單純生熱',['不能，會違反能量守恒','必定等於 1','必定小於 1'],'COP 是搬運熱量與耗電功之比，常大於 1。']],
+    unit:[['製冷系數 COP 的單位是？','無單位',['W','J','%'],'功率除以功率，無單位。']],
+    gen(){ const P=pick([800,1000,1200,1500]), COP=rand(2.0,4.0,1), Qc=P*COP; return { v:{COP,Q_c:Qc,P}, u:{COP:'',Q_c:'W',P:'W'}, n:{COP:'製冷系數',Q_c:'製冷率',P:'輸入電功率'}, sh:{Q_c:'<i>Q</i><sub>c</sub>'}, ask:['COP','Q_c','P'], rh:{COP:'COP = Q<sub>c</sub>/P',Q_c:'Q<sub>c</sub> = COP·P',P:'P = Q<sub>c</sub>/COP'} }; }
   },
-  {
-    id:'en5', topic:'energy', label:'製冷系數 COP', html:'COP = Q<sub>c</sub>/P',
-    symbols:{ 'COP':'製冷系數', 'Q<sub>c</sub>':'製冷率 (W)', 'P':'輸入功率 (W)' },
-    situation:'冷氣機製冷率 Q<sub>c</sub>、耗電功率 P，求 COP。',
-    distractors:['Eff = E<sub>out</sub>/E<sub>in</sub>','P = IV','Q = mcΔT','U = κ/d'],
-    concepts:[
-      { q:'COP 可以大於 1 嗎？', options:['可以','不可以','只等於 1','只小於 1'], answer:0, explain:'熱泵／冷氣搬運熱量，COP 常 > 1。' }
-    ],
-    unitQs:[
-      { q:'COP 的單位是？', options:['無單位','W','J','°C'], answer:0, explain:'COP 是功率比值，無單位。' }
-    ],
-    gen(){
-      const Qc=rand(2000,5000,0), P=rand(800,1500,0), COP=Qc/P;
-      return {
-        values:{ COP, 'Q_c':Qc, P },
-        units:{ COP:'', 'Q_c':'W', P:'W' },
-        names:{ COP:'COP', 'Q_c':'製冷率', P:'輸入功率' },
-        askable:['COP','Q_c','P'],
-        explainAsk(){ return 'COP = Q<sub>c</sub>/P'; }
-      };
-    }
+  // ---- MEDICAL (3) ----
+  { id:'med3', topic:'medical', label:'聲阻抗', html:'Z = ρc',
+    sit:'已知人體軟組織的密度及超聲波在其中的聲速，求其聲阻抗。', dist:['L = 10 log(I/I₀)','θ ≈ 1.22λ/d','v = fλ','I = I₀e<sup>−μx</sup>'],
+    rear:[['c','c = Z / ρ',['c = Zρ','c = ρ / Z','c = Z − ρ'],'兩邊除以 ρ。']],
+    rat:[['若介質密度加倍且聲速加倍，聲阻抗 Z 變為？','4 倍',['2 倍','不變','½ 倍'],'Z = ρc → 2 × 2 = 4 倍。']],
+    con:[['進行超聲波掃描時為何要在皮膚塗上耦合劑 (gel)？','排出空氣，減小聲阻抗差異，減少界面反射',['冷卻探頭','加快超聲波頻率','吸收 X 射線'],'空氣與皮膚聲阻抗相差極大，幾乎全反射。']],
+    unit:[['聲阻抗 Z 的 SI 單位是？','kg m⁻² s⁻¹',['kg m⁻³','Pa','dB'],'(kg m⁻³)(m s⁻¹) = kg m⁻² s⁻¹。']],
+    gen(){ const rho=pick([900,1000,1050,1100]), c=pick([1400,1500,1540,1600]), Z=rho*c; return { v:{Z,'ρ':rho,c}, u:{Z:'kg m⁻² s⁻¹','ρ':'kg m⁻³',c:'m s⁻¹'}, n:{Z:'聲阻抗','ρ':'密度',c:'聲速'}, ask:['Z','ρ','c'], rh:{Z:'Z = ρc','ρ':'ρ = Z/c',c:'c = Z/ρ'} }; }
+  },
+  { id:'med2', topic:'medical', label:'聲強級', html:'L = 10 log(I / I₀)',
+    sit:'已知某噪音的聲強 I，求其對應的聲強級（分貝 dB）。', dist:['Z = ρc','θ ≈ 1.22λ/d','I = P / (4πr²)','v = fλ'],
+    rear:[['I','I = I₀ × 10<sup>L/10</sup>',['I = I₀ × 10L','I = 10<sup>L</sup> / I₀','I = L / (10I₀)'],'先除 10，再取 10 的冪並乘以 I₀。']],
+    rat:[['若聲強 I 變為原來的 100 倍，聲強級 L 會增加多少？','+20 dB',['+10 dB','×100 倍','+2 dB'],'10 log(100) = 10 × 2 = +20 dB。']],
+    con:[['若聲強級由 60 dB 升至 70 dB，聲強 I 變為原來的多少倍？','10 倍',['2 倍','1.17 倍','100 倍'],'每增加 10 dB，聲強變為 10 倍。']],
+    unit:[['聲強級 L 的常用單位是？','dB（分貝）',['W m⁻²','Hz','Pa'],'聲強用 W m⁻²，聲強級用 dB。']],
+    gen(){ const exp=pick([-9,-8,-7,-6,-5,-4]), I=Math.pow(10,exp), L=10*(exp+12); return { v:{L,I}, u:{L:'dB',I:'W m⁻²'}, n:{L:'聲強級',I:'聲強'}, ask:['L','I'], hint:'I₀ = 10⁻¹² W m⁻²', rh:{L:'L = 10 log₁₀(I/I₀)',I:'I = I₀ × 10<sup>L/10</sup>'} }; }
+  },
+  { id:'med1', topic:'medical', label:'瑞利判據', html:'θ ≈ 1.22λ / d',
+    sit:'已知人眼瞳孔直徑與光線波長，估算人眼的理論最小分辨角。', dist:['Δy = λD/a','d sinθ = nλ','Z = ρc','1/u + 1/v = 1/f'],
+    rear:[['d','d ≈ 1.22λ / θ',['d ≈ θ / (1.22λ)','d ≈ 1.22λθ','d ≈ λ / θ'],'d 與 θ 互換。']],
+    rat:[['望遠鏡口徑 d 加倍（波長不變），最小分辨角 θ 會？','減半（解像力更佳）',['加倍','不變','變四倍'],'θ ∝ 1/d，θ 愈小代表愈易分辨兩點。']],
+    con:[['為甚麼天文望遠鏡要做得口徑盡可能大？','減小繞射效應，減小最小分辨角以提升解像力',['只為放得下更多鏡片','令波長變大','減慢光速'],'d 愈大 → θ 愈小 → 解析度愈高。']],
+    unit:[['公式 θ ≈ 1.22λ/d 計出來的 θ 單位是？','弧度 (rad)',['度 (°)','m','無單位'],'瑞利判據得出的是弧度制角度。']],
+    gen(){ const lam=pick([4,5,6])*1e-7, d=pick([0.002,0.004,0.005,0.01]), th=1.22*lam/d; return { v:{'θ':th,'λ':lam,d}, u:{'θ':'rad','λ':'m',d:'m'}, n:{'θ':'最小分辨角','λ':'波長',d:'孔徑'}, ask:['θ','d'], rh:{'θ':'θ = 1.22λ/d',d:'d = 1.22λ/θ'} }; }
   }
 ];
 
-function formulasByTopic(topic) {
-  return FORMULAS.filter(f => f.topic === topic);
-}
-function allTopics() { return Object.keys(TOPIC_META); }
-
-function buildPickFormula(f) {
-  const correct = f.html;
-  const opts = shuffle([correct, ...shuffle(f.distractors).slice(0, 3)]);
-  return {
-    type: 'pick_formula',
-    topic: f.topic,
-    formulaId: f.id,
-    prompt: '下列情境應選哪一條公式？',
-    situation: f.situation,
-    options: opts,
-    answerIndex: opts.indexOf(correct),
-    explain: '正確公式：' + f.label + ' → ' + f.html.replace(/<[^>]+>/g, '') + '。'
-  };
-}
-
-function buildSolveOrCalc(f, asCalc) {
-  const g = f.gen();
-  const ask = pick(g.askable);
-  const givenKeys = Object.keys(g.values).filter(k => k !== ask);
-  let qHtml = givenKeys.map(k => {
-    const nm = g.names[k] || k;
-    const un = g.units[k] ? ' ' + g.units[k] : '';
-    return nm + ' <i>' + k + '</i> = ' + fmt(g.values[k]) + un;
-  }).join('，') + '。<br>求 <b>' + (g.names[ask] || ask) + '</b> <i>' + ask + '</i>。';
-  if (g.hint) qHtml += '<br><span class="text-sm text-slate-500">(' + g.hint + ')</span>';
-  const explain = (g.explainAsk && g.explainAsk(ask)) || ('代入 ' + f.html);
-  return {
-    type: asCalc ? 'calc' : 'solve_variable',
-    topic: f.topic,
-    formulaId: f.id,
-    formulaHtml: f.html,
-    formulaLabel: f.label,
-    prompt: asCalc ? '計算題：求數值（注意單位）' : '解未知數：同一公式，未知數會改變',
-    qHtml,
-    numericAnswer: g.values[ask],
-    unit: g.units[ask] || '',
-    explain: explain + '　答案約 ' + fmt(g.values[ask]) + (g.units[ask] ? ' ' + g.units[ask] : '') + '。'
-  };
-}
-
-function buildUnitCheck(f) {
-  if (f.unitQs && f.unitQs.length) {
-    const u = pick(f.unitQs);
-    // 30% chance: compute then pick unit (numeric+unit)
-    if (Math.random() < 0.35) {
-      const g = f.gen();
-      const ask = pick(g.askable);
-      const correctUnit = g.units[ask] || '（無單位）';
-      const pool = ['J','N','W','Pa','V','A','Ω','m s⁻¹','kg','s','Hz','T','Bq','m','°C','K','（無單位）','kg m s⁻¹','V m⁻¹','W m⁻² K⁻¹'];
-      const wrongs = shuffle(pool.filter(x => x !== correctUnit)).slice(0, 3);
-      const opts = shuffle([correctUnit, ...wrongs]);
-      const givenKeys = Object.keys(g.values).filter(k => k !== ask);
-      const qHtml = givenKeys.map(k => (g.names[k]||k) + ' = ' + fmt(g.values[k]) + (g.units[k]?' '+g.units[k]:'')).join('，')
-        + '。求 <i>' + ask + '</i> 的<strong>正確 SI 單位</strong>。';
-      return {
-        type: 'unit_check',
-        topic: f.topic,
-        formulaId: f.id,
-        prompt: '單位檢查',
-        qHtml,
-        options: opts,
-        answerIndex: opts.indexOf(correctUnit),
-        explain: '由 ' + f.label + '，' + (g.names[ask]||ask) + ' 單位為 ' + correctUnit + '。數值約 ' + fmt(g.values[ask]) + '。'
-      };
-    }
-    const opts = u.options.slice();
-    return {
-      type: 'unit_check',
-      topic: f.topic,
-      formulaId: f.id,
-      prompt: '單位／換算',
-      qHtml: u.q,
-      options: opts,
-      answerIndex: u.answer,
-      explain: u.explain
-    };
-  }
-  // fallback
-  return buildPickFormula(f);
-}
-
-function buildConcept(f) {
-  if (f.concepts && f.concepts.length) {
-    const c = pick(f.concepts);
-    if (c.options) {
-      return {
-        type: 'concept',
-        topic: f.topic,
-        formulaId: f.id,
-        prompt: '概念題',
-        qHtml: c.q,
-        options: c.options.slice(),
-        answerIndex: c.answer,
-        explain: c.explain
-      };
-    }
-  }
-  // generic T/F from situation
-  const tfCorrect = Math.random() < 0.5;
-  const statements = [
-    { s: f.label + ' 可用於：' + f.situation.replace(/求.+$/, '相關計算。'), ok: true },
-    { s: '使用 ' + f.label + ' 時，不必理會單位是否一致。', ok: false },
-    { s: f.html.replace(/<[^>]+>/g,'') + ' 是 HKDSE 常見關係式之一。', ok: true }
-  ];
-  const st = pick(statements);
-  const options = ['正確 True', '錯誤 False'];
-  const answerIndex = st.ok ? 0 : 1;
-  return {
-    type: 'concept',
-    topic: f.topic,
-    formulaId: f.id,
-    prompt: '判斷對錯',
-    qHtml: st.s,
-    options,
-    answerIndex,
-    explain: st.ok ? '敍述符合該公式的課堂用法。' : '物理公式必須配合正確單位與適用條件。'
-  };
-}
-
-/** Weighted type pick for mixed raid: calc ~35% */
-function pickType(allowed) {
-  const types = allowed && allowed.length ? allowed.slice() : ['pick_formula','solve_variable','unit_check','concept','calc'];
-  if (types.length === 1) return types[0];
-  // weight map
-  const weights = { pick_formula: 1, solve_variable: 1.2, unit_check: 1, concept: 1, calc: 0.9 };
-  // In mixed, nudge calc to ~35% when all enabled
-  if (types.includes('calc') && types.length >= 4) {
-    weights.calc = 2.4;
-    weights.solve_variable = 1.15;
-    weights.pick_formula = 1.05;
-  }
-  let total = 0;
-  const bag = types.map(t => { const w = weights[t] || 1; total += w; return { t, w }; });
-  let r = Math.random() * total;
-  for (const b of bag) { r -= b.w; if (r <= 0) return b.t; }
-  return types[0];
-}
-
-function generateQuestion(opts) {
-  opts = opts || {};
-  const topics = opts.topics || allTopics();
-  const types = opts.types || Object.keys(TYPE_META);
-  const topic = pick(topics);
-  let pool = formulasByTopic(topic);
-  if (!pool.length) pool = FORMULAS;
-  const f = pick(pool);
-  const type = pickType(types);
-  if (type === 'pick_formula') return buildPickFormula(f);
-  if (type === 'solve_variable') return buildSolveOrCalc(f, false);
-  if (type === 'unit_check') return buildUnitCheck(f);
-  if (type === 'concept') return buildConcept(f);
-  return buildSolveOrCalc(f, true);
-}
-
-
+/* ===== State & Storage ===== */
+const STORAGE_KEY = 'hkdse_mixed_raid_best_v2';
+let selectedTopics = new Set(Object.keys(TOPIC_META).filter(k => TOPIC_META[k].core));
 let raid = null;
 let currentQ = null;
 let answered = false;
 let calcBuffer = '';
 let timerId = null;
-let lastMode = { minutes: 5 };
+let lastNormalMode = { key:'m5', minutes:5, label:'5 分鐘標準' };
+let lastMistakes = [];
 
-function show(id) {
+function loadBests(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e){ return {}; }
+}
+function saveBest(key, score){
+  if(!key || key === 'review') return false;
+  const bests = loadBests();
+  if(bests[key] == null || score > bests[key]){
+    bests[key] = score;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bests)); } catch(e){}
+    return true;
+  }
+  return false;
+}
+function renderBests(){
+  const bests = loadBests();
+  ['m3','m5','m10','s15'].forEach(k => {
+    const el = document.getElementById('best_'+k);
+    if(el) el.textContent = '最高：' + (bests[k] != null ? bests[k] + ' 分' : '—');
+  });
+}
+
+/* ===== Topic Picker ===== */
+function renderTopicPicker(){
+  const wrap = document.getElementById('topicPicker');
+  wrap.innerHTML = Object.entries(TOPIC_META).map(([k,m]) => {
+    const on = selectedTopics.has(k);
+    return `<button type="button" onclick="toggleTopic('${k}')" class="topic-chip ${on?'on':''} px-3 py-1.5 rounded-full text-xs md:text-sm font-bold">${m.zh}</button>`;
+  }).join('');
+}
+function toggleTopic(k){
+  if(selectedTopics.has(k)){
+    if(selectedTopics.size === 1) return;
+    selectedTopics.delete(k);
+  } else {
+    selectedTopics.add(k);
+  }
+  renderTopicPicker();
+}
+function selectTopicPreset(preset){
+  selectedTopics = new Set(Object.keys(TOPIC_META).filter(k => preset === 'all' ? true : TOPIC_META[k].core));
+  renderTopicPicker();
+}
+
+/* ===== Question Generators (6 Types) ===== */
+function pickWeightedType(){
+  const entries = Object.entries(TYPE_META);
+  const total = entries.reduce((s,[,m]) => s + m.w, 0);
+  let r = Math.random() * total;
+  for(const [k,m] of entries){ r -= m.w; if(r <= 0) return k; }
+  return 'calc';
+}
+
+function genPickFormula(f){
+  const mc = buildMC(f.html, f.dist);
+  return {
+    type:'pick_formula', topic:f.topic, formulaId:f.id,
+    prompt:'根據情境，選出最適合的物理公式：',
+    qHtml:`<p class="font-sans text-base md:text-lg text-slate-800">${f.sit}</p>`,
+    options:mc.options, answerIndex:mc.answerIndex,
+    explain:`正確公式為 <b>${f.label}</b>（${f.html}）。`
+  };
+}
+
+function genRearrange(f){
+  const [target, correct, wrongs, exp] = pick(f.rear);
+  const mc = buildMC(correct, wrongs);
+  return {
+    type:'rearrange', topic:f.topic, formulaId:f.id,
+    prompt:'主項變換：將指定物理量變成公式主項',
+    qHtml:`已知公式 <span class="text-fuchsia-700 font-bold">${f.html}</span>，將 <b>${target}</b> 變為主項：`,
+    options:mc.options, answerIndex:mc.answerIndex,
+    explain:`${exp} 正確寫法：<b>${correct}</b>。`
+  };
+}
+
+function genUnitCheck(f, topicsArr){
+  const matchingConv = UNIT_CONV.filter(u => u.t.some(t => topicsArr.includes(t)));
+  if(matchingConv.length && Math.random() < 0.45){
+    const u = pick(matchingConv);
+    const mc = buildMC(u.c, u.w);
+    const matchedTopic = u.t.find(t => topicsArr.includes(t)) || f.topic;
+    return {
+      type:'unit_check', topic:matchedTopic, formulaId:'unit_conv',
+      prompt:'SI 單位換算：代入公式前先化為標準單位',
+      qHtml:`<span class="font-sans text-base md:text-lg">${u.q}</span>`,
+      options:mc.options, answerIndex:mc.answerIndex,
+      explain:u.e
+    };
+  }
+  const [q, correct, wrongs, exp] = pick(f.unit);
+  const mc = buildMC(correct, wrongs);
+  return {
+    type:'unit_check', topic:f.topic, formulaId:f.id,
+    prompt:'物理量單位檢查',
+    qHtml:`<span class="font-sans text-base md:text-lg">${q}</span>`,
+    options:mc.options, answerIndex:mc.answerIndex,
+    explain:exp
+  };
+}
+
+function genRatio(f){
+  const [q, correct, wrongs, exp] = pick(f.rat);
+  const mc = buildMC(correct, wrongs);
+  return {
+    type:'ratio', topic:f.topic, formulaId:f.id,
+    prompt:'比例與變化分析（善用公式判斷正反比）',
+    qHtml:`<span class="font-sans text-base md:text-lg">${q}</span>`,
+    options:mc.options, answerIndex:mc.answerIndex,
+    explain:exp
+  };
+}
+
+function genConcept(f){
+  const [q, correct, wrongs, exp] = pick(f.con);
+  const mc = buildMC(correct, wrongs);
+  return {
+    type:'concept', topic:f.topic, formulaId:f.id,
+    prompt:'概念與適用條件',
+    qHtml:`<span class="font-sans text-base md:text-lg">${q}</span>`,
+    options:mc.options, answerIndex:mc.answerIndex,
+    explain:exp
+  };
+}
+
+function genCalc(f, opts){
+  const g = f.gen();
+  const ask = pick(g.ask);
+  const givenKeys = Object.keys(g.v).filter(k => k !== ask);
+  let dv = {}, du = {}, trapNotes = [], hasTrap = false;
+  if(opts.unitTrap){
+    const tr = applyUnitTraps(f, g, givenKeys);
+    dv = tr.dv; du = tr.du; trapNotes = tr.notes; hasTrap = tr.hasTrap;
+  } else {
+    givenKeys.forEach(k => { dv[k] = g.v[k]; du[k] = g.u[k] || ''; });
+  }
+  const symOf = k => (g.sh && g.sh[k]) || `<i>${k}</i>`;
+  const parts = givenKeys.map(k => {
+    const nm = g.n[k] || k;
+    const uStr = du[k] ? ' ' + du[k] : '';
+    return `${nm} ${symOf(k)} = <b>${fmt(dv[k])}</b>${uStr}`;
+  });
+  let qHtml = `<div class="font-sans text-base md:text-lg leading-relaxed">${parts.join('，')}。<br>求 <b>${g.n[ask]||ask}</b> ${symOf(ask)}。</div>`;
+  if(g.hint) qHtml += `<div class="font-sans text-xs md:text-sm text-slate-500 mt-1.5">（提示：${g.hint}）</div>`;
+  const targetUnit = g.u[ask] || '';
+  let explain = `使用 <b>${f.label}</b>：${(g.rh && g.rh[ask]) || f.html}。`;
+  if(hasTrap) explain += `<br><span class="text-amber-800">單位換算：${trapNotes.join('；')}。</span>`;
+  explain += `<br>數值約 <b>${fmt(g.v[ask])}</b>${targetUnit ? ' ' + targetUnit : ''}。`;
+  return {
+    type:'calc', topic:f.topic, formulaId:f.id,
+    formulaHtml:f.html, formulaLabel:f.label,
+    hideFormula: !!opts.hideFormula,
+    hasTrap,
+    prompt: hasTrap ? '數值計算（⚠ 注意先將非 SI 單位換算！）' : '數值計算（接受約 ±2% 有效數字誤差）',
+    qHtml,
+    numericAnswer: g.v[ask],
+    unit: targetUnit,
+    explain
+  };
+}
+
+function generateRaidQuestion(topicsArr, opts, lastFormulaId){
+  let pool = FORMULAS.filter(f => topicsArr.includes(f.topic));
+  if(!pool.length) pool = FORMULAS;
+  if(pool.length > 1 && lastFormulaId){
+    pool = pool.filter(f => f.id !== lastFormulaId);
+  }
+  const f = pick(pool);
+  const type = pickWeightedType();
+  if(type === 'pick_formula') return genPickFormula(f);
+  if(type === 'rearrange')    return genRearrange(f);
+  if(type === 'unit_check')   return genUnitCheck(f, topicsArr);
+  if(type === 'ratio')        return genRatio(f);
+  if(type === 'concept')      return genConcept(f);
+  return genCalc(f, opts);
+}
+
+function cloneQForReview(q){
+  const copy = Object.assign({}, q);
+  if(q.options){
+    const correct = q.options[q.answerIndex];
+    const wrongs = q.options.filter((_, idx) => idx !== q.answerIndex);
+    const mc = buildMC(correct, wrongs);
+    copy.options = mc.options;
+    copy.answerIndex = mc.answerIndex;
+  }
+  return copy;
+}
+
+/* ===== Game Flow ===== */
+function show(id){
   ['startScreen','playScreen','endScreen'].forEach(x => {
     document.getElementById(x).classList.toggle('hidden', x !== id);
   });
   document.getElementById('hud').classList.toggle('hidden', id !== 'playScreen');
 }
 
-function startRaid(mode) {
-  lastMode = mode;
-  const types = ['pick_formula','solve_variable','unit_check','concept','calc'];
+function startRaid(mode, reviewQueue){
+  if(mode.key !== 'review') lastNormalMode = mode;
+  const topicsArr = Array.from(selectedTopics);
+  const opts = {
+    hideFormula: document.getElementById('optHideFormula').checked,
+    unitTrap: document.getElementById('optUnitTrap').checked
+  };
+  const types = Object.keys(TYPE_META);
+  const now = Date.now();
   raid = {
-    mode,
-    score: 0,
-    combo: 0,
-    asked: 0,
-    correct: 0,
-    stats: Object.fromEntries(types.map(t => [t, {ok:0,n:0}])),
-    endsAt: mode.minutes ? Date.now() + mode.minutes * 60 * 1000 : null,
-    sprintLeft: mode.sprint || null,
+    mode, topicsArr, opts,
+    reviewQueue: reviewQueue ? reviewQueue.slice() : null,
+    lastFormulaId: null,
+    score: 0, combo: 0, maxCombo: 0,
+    asked: 0, answeredCount: 0, correct: 0,
+    hintUsed: false,
+    startedAt: now,
+    endsAt: mode.minutes ? now + mode.minutes * 60 * 1000 : null,
+    totalMs: mode.minutes ? mode.minutes * 60 * 1000 : null,
+    sprintTotal: reviewQueue ? reviewQueue.length : (mode.sprint || null),
+    stats: Object.fromEntries(types.map(t => [t, {ok:0, n:0}])),
+    mistakes: [],
     alive: true
   };
   show('playScreen');
-  updateHud();
-  if (timerId) clearInterval(timerId);
-  if (raid.endsAt) {
+  if(timerId) clearInterval(timerId);
+  if(raid.endsAt){
     timerId = setInterval(() => {
-      if (Date.now() >= raid.endsAt) { endRaid(); return; }
+      if(!raid || !raid.alive) return;
+      if(Date.now() >= raid.endsAt){ endRaid(); return; }
       updateHud();
     }, 200);
   }
   nextRaidQuestion();
 }
 
-function updateHud() {
-  if (!raid) return;
+function startMistakeReview(){
+  if(!lastMistakes.length) return;
+  const cloneQueue = lastMistakes.map(m => cloneQForReview(m.q));
+  startRaid({ key:'review', sprint:cloneQueue.length, label:'錯題專練' }, cloneQueue);
+}
+
+function confirmQuit(){
+  if(!raid || !raid.alive) return;
+  if(confirm('確定要提早結束本局並查看結算？')) endRaid();
+}
+
+function updateHud(){
+  if(!raid) return;
   document.getElementById('scoreVal').textContent = raid.score;
   document.getElementById('comboVal').textContent = raid.combo;
-  if (raid.endsAt) {
-    const s = Math.max(0, Math.ceil((raid.endsAt - Date.now())/1000));
-    const m = Math.floor(s/60), r = s%60;
-    document.getElementById('timeLeft').textContent = m + ':' + String(r).padStart(2,'0');
+  const bar = document.getElementById('progressBar');
+  if(raid.endsAt){
+    const leftMs = Math.max(0, raid.endsAt - Date.now());
+    const s = Math.ceil(leftMs / 1000);
+    document.getElementById('timeLeft').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+    const pct = Math.max(0, Math.min(100, (leftMs / raid.totalMs) * 100));
+    bar.style.width = pct + '%';
+    bar.className = 'h-full transition-all duration-200 ' + (pct < 20 ? 'bg-rose-500' : 'bg-fuchsia-600');
   } else {
-    document.getElementById('timeLeft').textContent = 'Q ' + raid.asked + '/' + lastMode.sprint;
+    document.getElementById('timeLeft').textContent = `${raid.asked}/${raid.sprintTotal}`;
+    const pct = Math.min(100, (raid.asked / raid.sprintTotal) * 100);
+    bar.style.width = pct + '%';
+    bar.className = 'h-full bg-indigo-600 transition-all duration-200';
   }
-  document.getElementById('accByType').innerHTML = Object.keys(TYPE_META).map(t => {
+  document.getElementById('accByType').innerHTML = Object.entries(TYPE_META).map(([t,m]) => {
     const s = raid.stats[t];
-    const pct = s.n ? Math.round(100*s.ok/s.n) : '—';
-    return '<span class="bg-white border border-slate-200 px-2 py-1 rounded">'+TYPE_META[t].zh+' '+pct+(s.n?'%':'')+'</span>';
+    const pct = s.n ? Math.round(100 * s.ok / s.n) + '%' : '—';
+    const cls = s.n ? (s.ok/s.n >= 0.7 ? 'border-emerald-200 text-emerald-700 bg-emerald-50/60' : 'border-rose-200 text-rose-700 bg-rose-50/60') : 'border-slate-200 text-slate-500 bg-white';
+    return `<span class="border px-2 py-0.5 rounded-md font-medium ${cls}">${m.zh} ${pct}</span>`;
   }).join('');
 }
 
-function nextRaidQuestion() {
-  if (!raid || !raid.alive) return;
-  if (raid.sprintLeft != null && raid.asked >= lastMode.sprint) { endRaid(); return; }
+function nextRaidQuestion(){
+  if(!raid || !raid.alive) return;
+  if(raid.sprintTotal != null && raid.asked >= raid.sprintTotal){ endRaid(); return; }
   answered = false;
   calcBuffer = '';
-  document.getElementById('nextBtn').classList.add('hidden');
-  document.getElementById('feedback').className = 'rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm min-h-[3rem] text-slate-500';
-  document.getElementById('feedback').textContent = '';
-  currentQ = generateQuestion({ types: ['pick_formula','solve_variable','unit_check','concept','calc'] });
-  // lightly enforce calc ratio ~35%: if too many calc in recent — engine weights already handle
+  raid.hintUsed = false;
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('hidden');
+  fb.innerHTML = '';
+  document.getElementById('nextBtnWrap').classList.add('hidden');
+
+  if(raid.reviewQueue){
+    currentQ = raid.reviewQueue[raid.asked];
+  } else {
+    currentQ = generateRaidQuestion(raid.topicsArr, raid.opts, raid.lastFormulaId);
+    raid.lastFormulaId = currentQ.formulaId;
+  }
   raid.asked++;
-  document.getElementById('qProgress').textContent = raid.sprintLeft != null
-    ? ('第 ' + raid.asked + ' / ' + lastMode.sprint + ' 題')
-    : ('第 ' + raid.asked + ' 題');
+  document.getElementById('qProgress').textContent = raid.sprintTotal != null
+    ? `第 ${raid.asked} / ${raid.sprintTotal} 題`
+    : `第 ${raid.asked} 題`;
+
   renderRaidQ();
   updateHud();
 }
 
-function renderRaidQ() {
+function useRaidHint(){
+  if(answered || !currentQ || currentQ.type !== 'calc') return;
+  raid.hintUsed = true;
+  document.getElementById('btnHint').classList.add('hidden');
+  const box = document.getElementById('hintBox');
+  box.innerHTML = `參考公式（${currentQ.formulaLabel}）：<span class="paper-font font-bold text-base ml-1">${currentQ.formulaHtml}</span>`;
+  box.classList.remove('hidden');
+}
+
+function renderRaidQ(){
   const q = currentQ;
   document.getElementById('typeBadge').textContent = TYPE_META[q.type].zh;
   document.getElementById('topicBadge').textContent = TOPIC_META[q.topic].zh;
   document.getElementById('promptLine').textContent = q.prompt || '';
-  let html = '';
-  if (q.situation) html += '<p class="mb-3 text-slate-700">'+q.situation+'</p>';
-  if (q.formulaHtml && (q.type==='solve_variable'||q.type==='calc')) {
-    html += '<div class="mb-2 text-base text-slate-500">公式：<span class="paper-font text-slate-800 text-xl">'+q.formulaHtml+'</span></div>';
+  document.getElementById('trapBadge').classList.toggle('hidden', !(q.type === 'calc' && q.hasTrap));
+
+  const hintBar = document.getElementById('hintBar');
+  const btnHint = document.getElementById('btnHint');
+  const hintBox = document.getElementById('hintBox');
+  if(q.type === 'calc' && q.hideFormula){
+    hintBar.classList.remove('hidden');
+    btnHint.classList.remove('hidden');
+    hintBox.classList.add('hidden');
+  } else {
+    hintBar.classList.add('hidden');
   }
-  if (q.qHtml) html += '<div>'+q.qHtml+'</div>';
+
+  let html = '';
+  if(q.type === 'calc' && !q.hideFormula){
+    html += `<div class="mb-2 font-sans text-sm text-slate-500">公式：<span class="paper-font text-slate-900 font-bold text-lg">${q.formulaHtml}</span></div>`;
+  }
+  html += q.qHtml;
   document.getElementById('qArea').innerHTML = html;
+
   const area = document.getElementById('answerArea');
-  if (q.options) {
+  if(q.options){
     area.innerHTML = '<div class="grid gap-2">' + q.options.map((opt,i) =>
-      '<button class="mc-btn w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-white hover:border-fuchsia-400 hover:bg-fuchsia-50 font-medium paper-font text-base md:text-lg" onclick="submitMC('+i+')">'+
-      '<span class="text-fuchsia-500 font-bold mr-2">'+String.fromCharCode(65+i)+'.</span> '+opt+'</button>'
+      `<button class="mc-btn w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-white hover:border-fuchsia-400 hover:bg-fuchsia-50 font-medium paper-font text-base md:text-lg" onclick="submitMC(${i})">` +
+      `<span class="font-sans text-fuchsia-600 font-bold mr-2">${String.fromCharCode(65+i)}.</span>${opt}</button>`
     ).join('') + '</div>';
   } else {
     area.innerHTML = `
       <div class="bg-slate-100 rounded-xl border border-slate-200 p-3 md:p-4 max-w-md">
-        <div class="mb-3 relative">
-          <input id="calcDisplay" class="w-full p-3 text-right text-2xl bg-white border border-slate-300 rounded-lg font-mono" placeholder="0" readonly>
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-bold bg-slate-50 px-1 border rounded">${q.unit||'—'}</span>
+        <div id="calcInputWrap" class="mb-3 flex items-stretch bg-white border border-slate-300 rounded-lg overflow-hidden transition-colors">
+          <input id="calcDisplay" class="flex-1 min-w-0 p-3 text-right text-2xl bg-white outline-none font-mono" placeholder="0" readonly>
+          <span class="flex items-center px-3 bg-slate-50 border-l border-slate-200 text-slate-600 text-xs md:text-sm font-bold whitespace-nowrap">${q.unit || '無單位'}</span>
         </div>
         <div class="calc-grid">
           <button class="calc-btn btn-num" onclick="calcInput('7')">7</button>
           <button class="calc-btn btn-num" onclick="calcInput('8')">8</button>
           <button class="calc-btn btn-num" onclick="calcInput('9')">9</button>
-          <button class="calc-btn btn-action text-red-600" onclick="calcAction('DEL')">DEL</button>
+          <button class="calc-btn btn-action text-rose-600" onclick="calcAction('DEL')">DEL</button>
           <button class="calc-btn btn-num" onclick="calcInput('4')">4</button>
           <button class="calc-btn btn-num" onclick="calcInput('5')">5</button>
           <button class="calc-btn btn-num" onclick="calcInput('6')">6</button>
-          <button class="calc-btn btn-action text-red-600" onclick="calcAction('AC')">AC</button>
+          <button class="calc-btn btn-action text-rose-600" onclick="calcAction('AC')">AC</button>
           <button class="calc-btn btn-num" onclick="calcInput('1')">1</button>
           <button class="calc-btn btn-num" onclick="calcInput('2')">2</button>
           <button class="calc-btn btn-num" onclick="calcInput('3')">3</button>
-          <button class="calc-btn btn-action text-sm" onclick="calcInput('EXP')">EXP</button>
+          <button class="calc-btn btn-action text-xs" onclick="calcInput('EXP')">×10ˣ</button>
           <button class="calc-btn btn-num" onclick="calcInput('0')">0</button>
           <button class="calc-btn btn-num" onclick="calcInput('.')">.</button>
           <button class="calc-btn btn-num" onclick="calcInput('-')">(-)</button>
           <button class="calc-btn btn-enter" onclick="submitCalc()">EXE</button>
         </div>
+        <div class="text-[11px] text-slate-400 mt-2 text-center">支援鍵盤輸入數字、e（科學記數）、Backspace、Enter</div>
       </div>`;
   }
 }
 
-function calcInput(ch) {
-  if (answered) return;
-  if (ch==='EXP') calcBuffer += 'e';
-  else if (ch==='-' && (calcBuffer===''||/e$/i.test(calcBuffer))) calcBuffer += '-';
-  else calcBuffer += ch;
+function calcInput(ch){
+  if(answered) return;
+  if(ch === 'EXP'){
+    if(!calcBuffer || calcBuffer === '-' || /e/i.test(calcBuffer)) return;
+    calcBuffer += 'e';
+  } else if(ch === '-'){
+    if(/e$/i.test(calcBuffer)) calcBuffer += '-';
+    else if(/e-$/i.test(calcBuffer)) calcBuffer = calcBuffer.slice(0, -1);
+    else if(calcBuffer === '') calcBuffer = '-';
+    else if(!/e/i.test(calcBuffer)) calcBuffer = calcBuffer.startsWith('-') ? calcBuffer.slice(1) : '-' + calcBuffer;
+  } else if(ch === '.'){
+    const seg = calcBuffer.split(/e/i).pop();
+    if(seg.includes('.') || /e/i.test(calcBuffer)) return;
+    calcBuffer += (seg === '' || seg === '-') ? '0.' : '.';
+  } else {
+    calcBuffer += ch;
+  }
   const el = document.getElementById('calcDisplay');
-  if (el) el.value = calcBuffer;
+  if(el) el.value = calcBuffer;
 }
-function calcAction(a) {
-  if (answered) return;
-  if (a==='AC') calcBuffer='';
-  if (a==='DEL') calcBuffer=calcBuffer.slice(0,-1);
+function calcAction(a){
+  if(answered) return;
+  if(a === 'AC') calcBuffer = '';
+  if(a === 'DEL') calcBuffer = calcBuffer.slice(0, -1);
   const el = document.getElementById('calcDisplay');
-  if (el) el.value = calcBuffer;
+  if(el) el.value = calcBuffer;
 }
 
-function applyScore(ok) {
+function recordResult(ok, userAnsText){
+  raid.answeredCount++;
   raid.stats[currentQ.type].n++;
-  if (ok) {
+  let gained = 0;
+  if(ok){
     raid.stats[currentQ.type].ok++;
     raid.correct++;
     raid.combo++;
-    const bonus = Math.min(5, raid.combo);
-    raid.score += 10 + bonus * 2 + (currentQ.type === 'calc' ? 2 : 0);
+    if(raid.combo > raid.maxCombo) raid.maxCombo = raid.combo;
+    const comboBonus = raid.hintUsed ? 0 : Math.min(5, raid.combo) * 2;
+    const calcBonus = currentQ.type === 'calc' ? 2 : 0;
+    const trapBonus = (currentQ.type === 'calc' && currentQ.hasTrap) ? 3 : 0;
+    gained = 10 + comboBonus + calcBonus + trapBonus;
+    raid.score += gained;
   } else {
     raid.combo = 0;
+    raid.mistakes.push({
+      q: currentQ,
+      userAns: userAnsText || '（跳過）'
+    });
   }
   updateHud();
+  return gained;
 }
 
-function showFb(ok) {
+function showFb(ok, gained){
   answered = true;
   const fb = document.getElementById('feedback');
-  fb.className = 'rounded-lg border p-3 text-sm min-h-[3rem] ' + (ok
-    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-    : 'border-rose-200 bg-rose-50 text-rose-800');
+  fb.classList.remove('hidden');
+  fb.className = 'rounded-xl border p-3.5 text-sm leading-relaxed ' + (ok
+    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+    : 'border-rose-200 bg-rose-50 text-rose-900');
+
+  let header = ok ? `✓ 正確！<span class="font-mono font-bold ml-1 text-emerald-700">+${gained} 分</span>` : '✗ 答錯了。';
   let extra = '';
-  if (!ok && currentQ.numericAnswer != null) {
-    extra = '<br>正確約 <b>' + fmt(currentQ.numericAnswer) + '</b>' + (currentQ.unit?' '+currentQ.unit:'');
+  if(!ok && currentQ.options){
+    extra = `<div class="mt-1">正確答案：<b>${String.fromCharCode(65+currentQ.answerIndex)}. ${currentQ.options[currentQ.answerIndex]}</b></div>`;
   }
-  if (!ok && currentQ.options) {
-    extra = '<br>正確選項：<b>' + String.fromCharCode(65+currentQ.answerIndex) + '. ' + currentQ.options[currentQ.answerIndex] + '</b>';
-  }
-  fb.innerHTML = (ok?'✓ 正確！':'✗ 唔啱。') + ' ' + (currentQ.explain||'') + extra;
-  document.getElementById('nextBtn').classList.remove('hidden');
+  fb.innerHTML = `<div class="font-bold mb-1">${header}</div><div>${currentQ.explain || ''}</div>${extra}`;
+  document.getElementById('nextBtnWrap').classList.remove('hidden');
 }
 
-function submitMC(i) {
-  if (answered || !raid.alive) return;
+function submitMC(i){
+  if(answered || !raid || !raid.alive) return;
   const ok = i === currentQ.answerIndex;
-  document.querySelectorAll('.mc-btn').forEach((b,idx) => {
+  document.querySelectorAll('.mc-btn').forEach((b, idx) => {
     b.disabled = true;
-    if (idx === currentQ.answerIndex) b.classList.add('border-emerald-500','bg-emerald-50');
-    else if (idx===i && !ok) b.classList.add('border-rose-400','bg-rose-50');
+    if(idx === currentQ.answerIndex) b.classList.add('border-emerald-500','bg-emerald-50');
+    else if(idx === i && !ok) b.classList.add('border-rose-400','bg-rose-50');
   });
-  applyScore(ok);
-  showFb(ok);
+  const gained = recordResult(ok, String.fromCharCode(65+i) + '. ' + currentQ.options[i]);
+  showFb(ok, gained);
 }
 
-function submitCalc() {
-  if (answered || !raid.alive) return;
-  const ok = nearlyEqual(parseCalcInput(calcBuffer), currentQ.numericAnswer);
-  applyScore(ok);
-  showFb(ok);
-}
-
-function skipQuestion() {
-  if (!raid.alive) return;
-  if (!answered) {
-    raid.stats[currentQ.type].n++;
-    raid.combo = 0;
+function submitCalc(){
+  if(answered || !raid || !raid.alive) return;
+  const val = parseCalcInput(calcBuffer);
+  if(isNaN(val)){
+    const wrap = document.getElementById('calcInputWrap');
+    if(wrap){ wrap.classList.add('border-rose-500','ring-2','ring-rose-200'); setTimeout(()=>wrap.classList.remove('border-rose-500','ring-2','ring-rose-200'), 400); }
+    return;
   }
+  const ok = nearlyEqual(val, currentQ.numericAnswer);
+  const gained = recordResult(ok, calcBuffer + (currentQ.unit ? ' ' + currentQ.unit : ''));
+  showFb(ok, gained);
+}
+
+function skipQuestion(){
+  if(!raid || !raid.alive) return;
+  if(!answered) recordResult(false, '（跳過）');
   afterFeedbackNext();
 }
 
-function afterFeedbackNext() {
-  if (!raid.alive) return;
-  if (raid.endsAt && Date.now() >= raid.endsAt) { endRaid(); return; }
-  if (raid.sprintLeft != null && raid.asked >= lastMode.sprint) { endRaid(); return; }
+function afterFeedbackNext(){
+  if(!raid || !raid.alive) return;
+  if(raid.endsAt && Date.now() >= raid.endsAt){ endRaid(); return; }
+  if(raid.sprintTotal != null && raid.asked >= raid.sprintTotal){ endRaid(); return; }
   nextRaidQuestion();
 }
 
-function endRaid() {
-  if (!raid) return;
+function endRaid(){
+  if(!raid || !raid.alive) return;
   raid.alive = false;
-  if (timerId) { clearInterval(timerId); timerId = null; }
+  if(timerId){ clearInterval(timerId); timerId = null; }
+
+  const isNew = saveBest(raid.mode.key, raid.score);
+  renderBests();
+
+  const elapsedSec = Math.max(1, (Date.now() - raid.startedAt) / 1000);
+  const acc = raid.answeredCount ? Math.round(100 * raid.correct / raid.answeredCount) : 0;
+  const avgSec = raid.answeredCount ? (elapsedSec / raid.answeredCount).toFixed(1) + 's' : '—';
+
+  document.getElementById('endModeBadge').textContent = raid.mode.label || '綜合亂鬥';
+  document.getElementById('newRecordBadge').classList.toggle('hidden', !isNew);
   document.getElementById('finalScore').textContent = raid.score;
-  let weak = null, weakRate = 2;
+  document.getElementById('finalAcc').textContent = `${acc}% (${raid.correct}/${raid.answeredCount})`;
+  document.getElementById('finalMaxCombo').textContent = raid.maxCombo;
+  document.getElementById('finalAvgTime').textContent = avgSec;
+
+  let weakRate = 2, weakTypes = [];
   Object.keys(TYPE_META).forEach(t => {
     const s = raid.stats[t];
-    if (s.n >= 1) {
+    if(s.n >= 1){
       const r = s.ok / s.n;
-      if (r < weakRate) { weakRate = r; weak = t; }
+      if(r < weakRate - 1e-9){ weakRate = r; weakTypes = [t]; }
+      else if(Math.abs(r - weakRate) < 1e-9){ weakTypes.push(t); }
     }
   });
-  document.getElementById('weakType').textContent = weak
-    ? ('最弱題型：' + TYPE_META[weak].zh + '（正確率 ' + Math.round(weakRate*100) + '%）——建議返課題操練專練呢類。')
-    : '題目太少，未能判斷弱項。';
-  document.getElementById('endBreakdown').innerHTML = Object.keys(TYPE_META).map(t => {
+  const diag = document.getElementById('diagnosisBox');
+  if(!raid.answeredCount){
+    diag.textContent = '本局未作答任何題目。';
+  } else if(acc === 100){
+    diag.innerHTML = '🎉 <b>全對通關！</b>所有題型表現都非常穩健，可以試下勾選「單位換算陷阱」提升難度！';
+  } else if(weakTypes.length){
+    const names = weakTypes.map(t => `「${TYPE_META[t].zh}」`).join('、');
+    diag.innerHTML = `📊 <b>重點診斷：</b>本局表現最弱題型為 <b>${names}</b>（正確率 ${Math.round(weakRate*100)}%）。建議善用下方錯題回顧，再按「專練本局錯題」鞏固弱項。`;
+  }
+
+  document.getElementById('endBreakdown').innerHTML = Object.entries(TYPE_META).map(([t,m]) => {
     const s = raid.stats[t];
-    return '<span class="bg-slate-100 px-3 py-1 rounded-full">'+TYPE_META[t].zh+': '+s.ok+'/'+s.n+'</span>';
+    const pct = s.n ? ` (${Math.round(100*s.ok/s.n)}%)` : '';
+    return `<span class="bg-slate-100 border border-slate-200 px-3 py-1 rounded-full font-medium">${m.zh}：${s.ok}/${s.n}${pct}</span>`;
   }).join('');
+
+  lastMistakes = raid.mistakes.slice();
+  const mSec = document.getElementById('mistakeSection');
+  const btnRetryM = document.getElementById('btnRetryMistakes');
+  if(lastMistakes.length){
+    mSec.classList.remove('hidden');
+    btnRetryM.classList.remove('hidden');
+    document.getElementById('mistakeCount').textContent = lastMistakes.length;
+    document.getElementById('mistakeList').innerHTML = lastMistakes.map((m, idx) => {
+      const q = m.q;
+      const corr = q.options ? `${String.fromCharCode(65+q.answerIndex)}. ${q.options[q.answerIndex]}` : `${fmt(q.numericAnswer)} ${q.unit||''}`;
+      return `<div class="p-3 rounded-xl border border-rose-100 bg-rose-50/40 text-xs md:text-sm">
+        <div class="flex gap-1.5 mb-1">
+          <span class="font-bold text-rose-700">#${idx+1}</span>
+          <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 text-[11px]">${TYPE_META[q.type].zh}</span>
+          <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 text-[11px]">${TOPIC_META[q.topic].zh}</span>
+        </div>
+        <div class="text-slate-800 mb-1">${q.qHtml}</div>
+        <div class="text-rose-700">你的答案：${m.userAns}</div>
+        <div class="text-emerald-700 font-bold">正確答案：${corr}</div>
+        <div class="text-slate-500 mt-0.5">${q.explain}</div>
+      </div>`;
+    }).join('');
+  } else {
+    mSec.classList.add('hidden');
+    btnRetryM.classList.add('hidden');
+  }
+
   show('endScreen');
 }
 
-function retrySame() { startRaid(lastMode); }
-function backToStart() {
-  if (timerId) clearInterval(timerId);
+function retrySame(){ startRaid(lastNormalMode); }
+function backToStart(){
+  if(timerId){ clearInterval(timerId); timerId = null; }
   raid = null;
+  renderBests();
   show('startScreen');
 }
 
+/* ===== Keyboard Support ===== */
+document.addEventListener('keydown', e => {
+  if(!raid || !raid.alive) return;
+  if(answered){
+    if(e.key === 'Enter'){ e.preventDefault(); afterFeedbackNext(); }
+    return;
+  }
+  if(!currentQ) return;
+  if(currentQ.options){
+    const k = e.key.toUpperCase();
+    const map = { '1':0,'2':1,'3':2,'4':3,'A':0,'B':1,'C':2,'D':3 };
+    if(k in map && map[k] < currentQ.options.length){
+      e.preventDefault();
+      submitMC(map[k]);
+    }
+  } else {
+    if(/^[0-9]$/.test(e.key)){ e.preventDefault(); calcInput(e.key); }
+    else if(e.key === '.'){ e.preventDefault(); calcInput('.'); }
+    else if(e.key === '-'){ e.preventDefault(); calcInput('-'); }
+    else if(e.key === 'e' || e.key === 'E'){ e.preventDefault(); calcInput('EXP'); }
+    else if(e.key === 'Backspace'){ e.preventDefault(); calcAction('DEL'); }
+    else if(e.key === 'Escape'){ e.preventDefault(); calcAction('AC'); }
+    else if(e.key === 'Enter'){ e.preventDefault(); submitCalc(); }
+  }
+});
+
+/* ===== Init ===== */
+renderTopicPicker();
+renderBests();
 show('startScreen');
-
-
 </script>
 </body>
 </html>
