@@ -6,7 +6,7 @@
     <title>2026 中學基建模型大賽 - 自由拼砌與抗震模擬器</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js r128 (OrbitControls built-in natively to avoid CDN failures) -->
+    <!-- Three.js r128 (OrbitControls built-in natively to avoid external CDN failures) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -35,118 +35,147 @@
             border-bottom: 2px solid #38bdf8;
             font-weight: 700;
         }
+        .layout-tab-active {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border-color: #60a5fa !important;
+            box-shadow: 0 0 10px rgba(37, 99, 235, 0.45);
+        }
+        .app-shell {
+            height: 100vh;
+            height: 100dvh;
+        }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden">
+<body class="bg-slate-950 text-slate-100 app-shell flex flex-col overflow-hidden">
 
     <!-- Top Navigation & Competition Status Bar -->
-    <header class="bg-slate-900 border-b border-slate-800 px-3 py-2 flex flex-wrap justify-between items-center gap-2 shrink-0 z-20">
-        <div class="flex items-center gap-2.5">
-            <div class="p-2 bg-amber-500/20 border border-amber-500/40 rounded-xl text-amber-400">
-                <i data-lucide="hammer" class="w-5 h-5"></i>
+    <header class="bg-slate-900 border-b border-slate-800 pl-3 pr-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-wrap justify-between items-center gap-1.5 sm:gap-2 shrink-0 z-20">
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 max-w-full">
+            <div class="hidden sm:flex p-1.5 sm:p-2 bg-amber-500/20 border border-amber-500/40 rounded-xl text-amber-400 shrink-0">
+                <i data-lucide="hammer" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-bold text-white flex items-center gap-2">
-                    2026 基建模型自由設計與抗震模擬器
-                    <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">自由擺放模式</span>
+            <div class="min-w-0">
+                <h1 class="text-xs sm:text-sm md:text-base font-bold text-white flex items-center gap-1.5 sm:gap-2 truncate">
+                    <span class="truncate">2026 基建模型模擬器</span>
+                    <span class="hidden md:inline-block text-[11px] font-medium px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full shrink-0">自由擺放模式</span>
+                    <span id="screenModeBadge" class="text-[10px] font-mono px-1.5 py-0.5 bg-slate-800 text-sky-300 border border-slate-700 rounded shrink-0">自適應</span>
                 </h1>
-                <p class="text-[11px] text-slate-400">點擊網格自由連接 6×6mm 桐木條 · 支援初賽 4kg 撓度及決賽 3kg 偏心震動測試</p>
+                <p class="hidden sm:block text-[11px] text-slate-400 truncate">點擊網格自由連接 6×6mm 桐木條 · 支援初賽 4kg 撓度及決賽 3kg 偏心震動測試</p>
             </div>
         </div>
 
         <!-- Live Material & Rule Telemetry Pills -->
-        <div class="flex items-center gap-2 text-xs flex-wrap">
-            <div id="pill-timber" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1.5 font-mono">
+        <div class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs flex-wrap">
+            <div id="pill-timber" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1 sm:gap-1.5 font-mono">
                 <i data-lucide="ruler" class="w-3.5 h-3.5 text-amber-400"></i>
-                <span>木料: <strong id="hdr-length" class="text-emerald-400">0.00</strong> / <span id="hdr-max-length">27.0</span>m</span>
+                <span><span class="hidden sm:inline">木料: </span><strong id="hdr-length" class="text-emerald-400">0.00</strong>/<span id="hdr-max-length">27.0</span>m</span>
             </div>
-            <div id="pill-weight" class="hidden sm:flex px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 items-center gap-1.5 font-mono">
+            <div id="pill-weight" class="hidden md:flex px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 items-center gap-1.5 font-mono">
                 <i data-lucide="scale" class="w-3.5 h-3.5 text-blue-400"></i>
                 <span>預估自重: <strong id="hdr-weight" class="text-blue-300">0.0</strong> g</span>
             </div>
-            <button onclick="openSettingsModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+            <button onclick="openSettingsModal()" class="px-2 sm:px-3 py-1 sm:py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="原木與尺寸設定">
                 <i data-lucide="sliders" class="w-3.5 h-3.5 text-sky-400"></i>
-                <span>原木與尺寸設定</span>
+                <span class="hidden sm:inline">原木與尺寸設定</span>
+                <span class="sm:hidden">設定</span>
             </button>
-            <button onclick="openCutListModal()" class="px-3 py-1.5 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/50 text-amber-300 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+            <button onclick="openCutListModal()" class="px-2 sm:px-3 py-1 sm:py-1.5 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/50 text-amber-300 rounded-lg text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="最佳省料裁切教學">
                 <i data-lucide="scissors" class="w-3.5 h-3.5 text-amber-400"></i>
-                <span>最佳省料裁切教學</span>
+                <span class="hidden sm:inline">最佳省料裁切教學</span>
+                <span class="sm:hidden">裁切</span>
             </button>
         </div>
     </header>
 
+    <!-- Mobile & Portrait Tablet Adaptive View Switcher -->
+    <div id="mobileLayoutBar" class="lg:hidden bg-slate-950 border-b border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-1.5 shrink-0 z-20">
+        <span class="text-[11px] text-slate-400 font-medium shrink-0">檢視：</span>
+        <div class="grid grid-cols-3 gap-1 flex-1">
+            <button onclick="setMobileLayoutMode('2d')" id="layout-btn-2d" class="px-1.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 transition truncate">
+                📐 2D藍圖
+            </button>
+            <button onclick="setMobileLayoutMode('3d')" id="layout-btn-3d" class="px-1.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 transition truncate">
+                🧊 3D模擬
+            </button>
+            <button onclick="setMobileLayoutMode('split')" id="layout-btn-split" class="px-1.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 transition truncate">
+                ◫ 雙視窗
+            </button>
+        </div>
+    </div>
+
     <!-- Main Split Workspace: Left = 2D Free-Draw SVG Blueprint, Right = 3D Model & Physics Simulator -->
-    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <div id="mainWorkspace" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
 
         <!-- LEFT PANEL: 2D Free-Placement SVG Blueprint Editor -->
-        <section class="w-full lg:w-[52%] h-[55%] lg:h-full bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col overflow-hidden">
+        <section id="leftBlueprintSection" class="w-full lg:w-[52%] xl:w-[54%] h-[52%] lg:h-full bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col overflow-hidden">
             
             <!-- Face / Layer Selector Tabs -->
             <div class="bg-slate-950 border-b border-slate-800 px-2 pt-1.5 flex items-center justify-between gap-1 overflow-x-auto shrink-0">
                 <div class="flex items-center gap-1">
-                    <button onclick="selectEditPlane('front')" id="plane-front" class="face-tab-active px-3 py-2 text-xs rounded-t-lg whitespace-nowrap transition">
+                    <button onclick="selectEditPlane('front')" id="plane-front" class="face-tab-active px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs rounded-t-lg whitespace-nowrap transition">
                         正面 (Front)
                     </button>
-                    <button onclick="selectEditPlane('back')" id="plane-back" class="px-3 py-2 text-xs text-slate-400 hover:text-white rounded-t-lg whitespace-nowrap transition">
+                    <button onclick="selectEditPlane('back')" id="plane-back" class="px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs text-slate-400 hover:text-white rounded-t-lg whitespace-nowrap transition">
                         背面 (Back)
                     </button>
-                    <button onclick="selectEditPlane('left')" id="plane-left" class="px-3 py-2 text-xs text-slate-400 hover:text-white rounded-t-lg whitespace-nowrap transition">
+                    <button onclick="selectEditPlane('left')" id="plane-left" class="px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs text-slate-400 hover:text-white rounded-t-lg whitespace-nowrap transition">
                         左側面 (Left)
                     </button>
-                    <button onclick="selectEditPlane('right')" id="plane-right" class="px-3 py-2 text-xs text-slate-400 hover:text-white rounded-t-lg whitespace-nowrap transition">
+                    <button onclick="selectEditPlane('right')" id="plane-right" class="px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs text-slate-400 hover:text-white rounded-t-lg whitespace-nowrap transition">
                         右側面 (Right)
                     </button>
-                    <button onclick="selectEditPlane('plan')" id="plane-plan" class="px-3 py-2 text-xs text-amber-300/80 hover:text-amber-300 rounded-t-lg whitespace-nowrap transition flex items-center gap-1">
+                    <button onclick="selectEditPlane('plan')" id="plane-plan" class="px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs text-amber-300/80 hover:text-amber-300 rounded-t-lg whitespace-nowrap transition flex items-center gap-1">
                         <i data-lucide="layers" class="w-3.5 h-3.5"></i> 水平橫隔層
                     </button>
                 </div>
 
                 <!-- Symmetry Mirror Toggle (Unchecked by default so left/right are independent) -->
-                <label id="mirrorControl" class="flex items-center gap-1.5 text-[11px] text-slate-300 bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700 cursor-pointer shrink-0 mb-1" title="預設關閉：僅在目前視角新增木條；勾選後才會自動鏡像複製到對面">
+                <label id="mirrorControl" class="flex items-center gap-1.5 text-[11px] text-slate-300 bg-slate-800/80 px-2 py-1 rounded-md border border-slate-700 cursor-pointer shrink-0 mb-1" title="預設關閉：僅在目前視角新增木條；勾選後才會自動鏡像複製到對面">
                     <input type="checkbox" id="chkMirrorFace" class="accent-sky-400 rounded">
-                    <span>自動鏡像對面</span>
+                    <span>鏡像對面</span>
                 </label>
             </div>
 
-            <!-- Drawing Toolbar (Touch-Optimized for iPad) -->
-            <div class="bg-slate-800/80 border-b border-slate-700/80 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div class="flex items-center gap-1.5">
-                    <button onclick="setTool('draw')" id="tool-draw" class="tool-active px-3 py-2 rounded-lg bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-1.5 transition" title="按住並拖曳連接兩點放置木條">
-                        <i data-lucide="pen-tool" class="w-4 h-4"></i> 擺放木條
+            <!-- Drawing Toolbar (Touch-Optimized for iPad & Mobile) -->
+            <div class="bg-slate-800/80 border-b border-slate-700/80 px-2 sm:px-3 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+                <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+                    <button onclick="setTool('draw')" id="tool-draw" class="tool-active px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 border border-slate-600 text-[11px] sm:text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition" title="按住並拖曳連接兩點放置木條">
+                        <i data-lucide="pen-tool" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> 擺放<span class="hidden sm:inline">木條</span>
                     </button>
-                    <button onclick="setTool('move')" id="tool-move" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-xs font-medium flex items-center gap-1.5 transition" title="拖曳節點自由改變位置">
-                        <i data-lucide="move" class="w-4 h-4"></i> 移動節點
+                    <button onclick="setTool('move')" id="tool-move" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="拖曳節點自由改變位置">
+                        <i data-lucide="move" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> 移動<span class="hidden sm:inline">節點</span>
                     </button>
-                    <button onclick="setTool('double')" id="tool-double" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-xs font-medium flex items-center gap-1.5 transition" title="規則3：木條可重疊黏合加固">
-                        <i data-lucide="copy-plus" class="w-4 h-4 text-amber-400"></i> 重疊雙層
+                    <button onclick="setTool('double')" id="tool-double" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="規則3：木條可重疊黏合加固">
+                        <i data-lucide="copy-plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400"></i> 雙層
                     </button>
-                    <button onclick="setTool('erase')" id="tool-erase" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-red-900/60 border border-slate-600 text-xs font-medium flex items-center gap-1.5 transition" title="點擊刪除木條或孤立節點">
-                        <i data-lucide="trash-2" class="w-4 h-4 text-red-400"></i> 刪除
+                    <button onclick="setTool('erase')" id="tool-erase" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 hover:bg-red-900/60 border border-slate-600 text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="點擊刪除木條或孤立節點">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400"></i> 刪除
                     </button>
-                    <button onclick="setTool('pan')" id="tool-pan" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-xs font-medium flex items-center gap-1.5 transition" title="拖曳平移畫布（任何工具下亦可按滑鼠右鍵或雙指拖曳）">
-                        <i data-lucide="hand" class="w-4 h-4 text-sky-400"></i> 平移畫布
+                    <button onclick="setTool('pan')" id="tool-pan" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="拖曳平移畫布（任何工具下亦可按滑鼠右鍵或雙指拖曳）">
+                        <i data-lucide="hand" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400"></i> 平移
                     </button>
                 </div>
 
                 <!-- Grid Snap, Undo & Templates -->
-                <div class="flex items-center gap-1.5">
-                    <label class="flex items-center gap-1 bg-slate-900 border border-slate-600 text-xs rounded-lg px-2 py-1.5 text-slate-200 cursor-pointer" title="在畫布上顯示每根已擺放木條的長度(mm)">
+                <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+                    <label class="flex items-center gap-1 bg-slate-900 border border-slate-600 text-[11px] sm:text-xs rounded-lg px-2 py-1 sm:py-1.5 text-slate-200 cursor-pointer" title="在畫布上顯示每根已擺放木條的長度(mm)">
                         <input type="checkbox" id="chkShowLengths" checked onchange="renderBlueprintSVG()" class="accent-amber-400 rounded">
-                        <span>顯示長度</span>
+                        <span>長度</span>
                     </label>
-                    <select id="snapSelect" onchange="updateGridSnap()" class="bg-slate-900 border border-slate-600 text-xs rounded-lg px-2 py-1.5 text-slate-200">
-                        <option value="25">網格: 25mm</option>
-                        <option value="10" selected>網格: 10mm</option>
-                        <option value="5">網格: 5mm</option>
+                    <select id="snapSelect" onchange="updateGridSnap()" class="bg-slate-900 border border-slate-600 text-[11px] sm:text-xs rounded-lg px-1.5 sm:px-2 py-1 sm:py-1.5 text-slate-200">
+                        <option value="25">25mm</option>
+                        <option value="10" selected>10mm</option>
+                        <option value="5">5mm</option>
                     </select>
-                    <button onclick="undoLastAction()" class="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-200" title="復原上一步">
-                        <i data-lucide="undo-2" class="w-4 h-4"></i>
+                    <button onclick="undoLastAction()" class="p-1.5 sm:p-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-200" title="復原上一步">
+                        <i data-lucide="undo-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                     </button>
-                    <select id="templateSelect" onchange="loadTemplate(this.value)" class="bg-slate-900 border border-slate-600 text-xs rounded-lg px-2 py-1.5 text-amber-300">
-                        <option value="">範本 / 清空...</option>
+                    <select id="templateSelect" onchange="loadTemplate(this.value)" class="bg-slate-900 border border-slate-600 text-[11px] sm:text-xs rounded-lg px-1.5 sm:px-2 py-1 sm:py-1.5 text-amber-300 max-w-[115px] sm:max-w-none">
+                        <option value="">範本/清空...</option>
                         <option value="blank_all">完全空白畫布 (從零開始)</option>
                         <option value="empty_frame">建立四條角柱外框</option>
                         <option value="warren_truss">華倫式斜撐範例 (Warren)</option>
@@ -156,11 +185,11 @@
             </div>
 
             <!-- Horizontal Plan Level Selector (Visible only when 'plan' tab is selected) -->
-            <div id="planHeightBar" class="hidden bg-amber-950/40 border-b border-amber-700/40 px-3 py-1.5 flex items-center justify-between text-xs">
-                <span class="text-amber-300 font-medium flex items-center gap-1.5">
-                    <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> 選擇水平橫切面高度 (Y):
+            <div id="planHeightBar" class="hidden bg-amber-950/40 border-b border-amber-700/40 px-3 py-1.5 flex items-center justify-between text-xs shrink-0">
+                <span class="text-amber-300 font-medium flex items-center gap-1.5 shrink-0">
+                    <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> 橫切高度:
                 </span>
-                <div class="flex items-center gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1 flex-wrap">
                     <button onclick="setPlanHeight(0)" class="plan-h-btn px-2 py-0.5 rounded bg-amber-600 text-white font-mono">0mm (底平台)</button>
                     <button onclick="setPlanHeight(300)" class="plan-h-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">300mm (初賽支點)</button>
                     <button onclick="setPlanHeight(400)" class="plan-h-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">400mm</button>
@@ -170,88 +199,101 @@
                 </div>
             </div>
 
+            <!-- Quick Section Focus Strip (Helps mobile & tablet users zoom directly to 0-400 / 400-800 / 800-1200mm) -->
+            <div id="quickSectionBar" class="bg-slate-950/90 border-b border-slate-800/80 px-2.5 py-1 flex items-center justify-between gap-1 text-[10px] shrink-0 overflow-x-auto">
+                <span class="text-slate-400 shrink-0">快速放大區段：</span>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="resetSvgView()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-mono">全圖 0-1200</button>
+                    <button onclick="zoomSvgSection(0, 420)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono">底座 0-400</button>
+                    <button onclick="zoomSvgSection(380, 820)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono">中段 400-800</button>
+                    <button onclick="zoomSvgSection(780, 1200)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono">頂部 800-1200</button>
+                </div>
+            </div>
+
             <!-- Interactive 1:1 SVG Drawing Canvas -->
-            <div class="flex-1 relative bg-[#0b1120] overflow-hidden flex items-center justify-center p-2" id="svgWrapper">
+            <div class="flex-1 relative bg-[#0b1120] overflow-hidden flex items-center justify-center p-1 sm:p-2" id="svgWrapper">
                 <svg id="blueprintSvg" class="w-full h-full max-w-full max-h-full" viewBox="-70 -35 1340 220" preserveAspectRatio="xMidYMid meet">
                     <!-- Grid, Rule Zones, Sticks, and Nodes rendered dynamically -->
                 </svg>
 
                 <!-- Floating Live Cursor / Stick Info Badge -->
-                <div id="liveCursorBadge" class="absolute bottom-3 left-3 bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-lg text-[11px] font-mono text-slate-300 pointer-events-none flex flex-wrap items-center gap-3 shadow-lg">
+                <div id="liveCursorBadge" class="absolute bottom-14 sm:bottom-3 left-2 sm:left-3 bg-slate-900/90 border border-slate-700 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono text-slate-300 pointer-events-none flex flex-wrap items-center gap-2 sm:gap-3 shadow-lg max-w-[56%] sm:max-w-none">
                     <span id="cursorCoord">座標: (0, 0) mm</span>
                     <span id="cursorStickInfo" class="text-amber-400 font-bold hidden">長度: 0 mm | 斜角: 0.0°</span>
-                    <span class="hidden sm:inline-flex items-center gap-2 text-[10px] text-slate-400 border-l border-slate-700 pl-2.5">
+                    <span class="hidden md:inline-flex items-center gap-2 text-[10px] text-slate-400 border-l border-slate-700 pl-2.5">
                         <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-sky-400 inline-block"></i> 接駁位置</span>
                         <span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-400 inline-block"></i> 單端點</span>
                     </span>
                 </div>
 
                 <!-- Orientation Helper Note -->
-                <div id="orientationNote" class="absolute top-2.5 right-3 bg-slate-900/80 border border-slate-800 px-2.5 py-1 rounded text-[10px] text-slate-400 pointer-events-none">
+                <div id="orientationNote" class="hidden sm:block absolute top-2.5 right-3 bg-slate-900/80 border border-slate-800 px-2.5 py-1 rounded text-[10px] text-slate-400 pointer-events-none">
                     ← 底座 0mm (初賽夾持區 0~300mm) ······· 頂部 1200mm (初賽 4kg 掛載點 1125mm) →
                 </div>
 
                 <!-- Floating Zoom & Pan Controls for 2D Blueprint -->
-                <div class="absolute bottom-3 right-3 bg-slate-900/90 border border-slate-700 rounded-lg p-1 flex items-center gap-1 shadow-lg z-10">
+                <div class="absolute bottom-14 sm:bottom-3 right-2 sm:right-3 bg-slate-900/90 border border-slate-700 rounded-lg p-1 flex items-center gap-1 shadow-lg z-10">
                     <button onclick="zoomSvgCenter(1.25)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-sm font-bold" title="縮小畫布">−</button>
-                    <button onclick="resetSvgView()" id="svgZoomLabel" class="px-2 h-7 rounded bg-slate-950 hover:bg-slate-800 text-[11px] font-mono text-sky-300" title="點擊重設為全圖視角">100%</button>
+                    <button onclick="resetSvgView()" id="svgZoomLabel" class="px-1.5 sm:px-2 h-7 rounded bg-slate-950 hover:bg-slate-800 text-[10px] sm:text-[11px] font-mono text-sky-300" title="點擊重設為全圖視角">100%</button>
                     <button onclick="zoomSvgCenter(0.8)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-sm font-bold" title="放大畫布">＋</button>
-                    <button onclick="resetSvgView()" class="px-2 h-7 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300" title="恢復完整視角">適應</button>
+                    <button onclick="resetSvgView()" class="hidden sm:inline-block px-2 h-7 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300" title="恢復完整視角">適應</button>
                 </div>
             </div>
         </section>
 
         <!-- RIGHT PANEL: 3D Model Preview & Physics Testing Arena -->
-        <section class="w-full lg:w-[48%] h-[45%] lg:h-full bg-slate-950 flex flex-col overflow-hidden relative">
+        <section id="rightSimSection" class="w-full lg:w-[48%] xl:w-[46%] h-[48%] lg:h-full bg-slate-950 flex flex-col overflow-hidden relative">
             
             <!-- Simulation Test Mode Switcher -->
-            <div class="bg-slate-900 border-b border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-10">
-                <div class="flex items-center gap-1.5">
-                    <button onclick="setSimArena('inspect')" id="arena-inspect" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow">
-                        <i data-lucide="box" class="w-3.5 h-3.5"></i> 3D 結構與規則
+            <div class="bg-slate-900 border-b border-slate-800 px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1 shrink-0 z-10 overflow-x-auto">
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="setSimArena('inspect')" id="arena-inspect" class="px-2 sm:px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] sm:text-xs font-semibold flex items-center gap-1 shadow whitespace-nowrap">
+                        <i data-lucide="box" class="w-3.5 h-3.5"></i> 3D規則
                     </button>
-                    <button onclick="setSimArena('prelim')" id="arena-prelim" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium flex items-center gap-1.5">
-                        <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5 text-emerald-400"></i> 初賽: 4kg 撓度測試
+                    <button onclick="setSimArena('prelim')" id="arena-prelim" class="px-2 sm:px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] sm:text-xs font-medium flex items-center gap-1 whitespace-nowrap">
+                        <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5 text-emerald-400"></i> 初賽4kg
                     </button>
-                    <button onclick="setSimArena('final')" id="arena-final" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium flex items-center gap-1.5">
-                        <i data-lucide="activity" class="w-3.5 h-3.5 text-purple-400"></i> 決賽: 3kg 偏心抗震
+                    <button onclick="setSimArena('final')" id="arena-final" class="px-2 sm:px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] sm:text-xs font-medium flex items-center gap-1 whitespace-nowrap">
+                        <i data-lucide="activity" class="w-3.5 h-3.5 text-purple-400"></i> 決賽抗震
                     </button>
                 </div>
 
                 <!-- 3D Camera Views -->
-                <div class="flex items-center gap-1">
-                    <button onclick="setCameraPreset('iso')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-slate-300">立體</button>
-                    <button onclick="setCameraPreset('side')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-slate-300">側視</button>
-                    <button onclick="setCameraPreset('top')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-slate-300">俯視</button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="setCameraPreset('iso')" class="px-1.5 sm:px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-[10px] sm:text-[11px] text-slate-300 whitespace-nowrap">立體</button>
+                    <button onclick="setCameraPreset('side')" class="px-1.5 sm:px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-[10px] sm:text-[11px] text-slate-300 whitespace-nowrap">側視</button>
+                    <button onclick="setCameraPreset('top')" class="px-1.5 sm:px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-[10px] sm:text-[11px] text-slate-300 whitespace-nowrap">俯視</button>
                 </div>
             </div>
 
-            <!-- 3D Three.js Canvas -->
-            <div id="threeContainer" class="flex-1 w-full relative overflow-hidden bg-[#050914]"></div>
-
+            <!-- HUD PANELS: Docked cleanly above 3D canvas on mobile/tablet (<1024px) to prevent overlap; floating on desktop (>=1024px) -->
             <!-- OVERLAY 1: Competition Rules Checklist (Inspect Mode) -->
-            <div id="overlay-inspect" class="absolute top-14 left-3 z-10 w-64 bg-slate-900/90 backdrop-blur border border-slate-700/80 rounded-xl p-3 shadow-2xl space-y-2 text-xs">
-                <div class="font-bold text-slate-200 flex items-center justify-between border-b border-slate-800 pb-1.5">
-                    <span>大會賽例即時合規檢測</span>
-                    <span id="overallComplianceBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px]">檢測中</span>
+            <div id="overlay-inspect" class="lg:absolute lg:top-12 lg:left-3 z-10 w-full lg:w-64 shrink-0 max-h-[46%] lg:max-h-[calc(100%-4.5rem)] overflow-y-auto bg-slate-900/95 lg:bg-slate-900/90 backdrop-blur border-b lg:border border-slate-700/80 lg:rounded-xl px-2.5 py-2 sm:p-3 shadow-xl space-y-1.5 text-xs">
+                <div class="font-bold text-slate-200 flex items-center justify-between">
+                    <span class="text-[11px] sm:text-xs">大會賽例即時合規檢測</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="overallComplianceBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px]">檢測中</span>
+                        <button id="btn-toggle-inspect" onclick="toggleOverlayBody('inspect-body', this)" class="lg:hidden px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] text-sky-300">收合</button>
+                    </div>
                 </div>
-                <div id="ruleChecklist" class="space-y-1.5 text-[11px]">
-                    <!-- Populated dynamically -->
+                <div id="inspect-body" class="pt-1 border-t border-slate-800">
+                    <div id="ruleChecklist" class="space-y-1 text-[11px]"></div>
                 </div>
             </div>
 
             <!-- OVERLAY 2: Preliminary Static Deflection Test Controls & HUD -->
-            <div id="overlay-prelim" class="hidden absolute top-14 left-3 right-3 z-10 flex flex-wrap justify-between items-start gap-2 pointer-events-none">
-                <div class="bg-slate-900/90 backdrop-blur border border-emerald-700/60 rounded-xl p-3 shadow-2xl pointer-events-auto max-w-[270px] space-y-2">
-                    <div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                        <i data-lucide="gauge" class="w-4 h-4"></i> 初賽：靜力荷載撓度測試
-                    </div>
-                    <p class="text-[10px] text-slate-400 leading-relaxed">
+            <div id="overlay-prelim" class="hidden lg:absolute lg:top-12 lg:left-3 z-10 w-full lg:w-[270px] shrink-0 max-h-[52%] lg:max-h-[calc(100%-4.5rem)] overflow-y-auto bg-slate-900/95 lg:bg-slate-900/90 backdrop-blur border-b lg:border border-emerald-700/60 lg:rounded-xl px-2.5 py-2 sm:p-3 shadow-xl space-y-1.5">
+                <div class="text-xs font-bold text-emerald-400 flex items-center justify-between">
+                    <span class="flex items-center gap-1.5 text-[11px] sm:text-xs"><i data-lucide="gauge" class="w-3.5 h-3.5"></i> 初賽：4kg 靜力撓度測試</span>
+                    <button id="btn-toggle-prelim" onclick="toggleOverlayBody('prelim-body', this)" class="lg:hidden px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] text-sky-300">收合</button>
+                </div>
+                <div id="prelim-body" class="space-y-1.5 pt-1 border-t border-slate-800">
+                    <p class="hidden sm:block text-[10px] text-slate-400 leading-relaxed">
                         左端 300mm 固定於測試台，右端距離頂部 75mm 處懸掛 4kg 砝碼（維持 5 秒，下墜幅度最少 24 隊晉級）。
                     </p>
-                    <div class="bg-slate-950 p-2 rounded-lg border border-slate-800 space-y-1 font-mono text-xs">
+                    <div class="bg-slate-950 p-1.5 sm:p-2 rounded-lg border border-slate-800 space-y-1 font-mono text-[11px]">
                         <div class="flex justify-between">
-                            <span class="text-slate-400">頂端下墜幅度 (撓度):</span>
+                            <span class="text-slate-400">頂端下墜幅度:</span>
                             <span id="prelim-deflection" class="text-emerald-400 font-bold">0.00 mm</span>
                         </div>
                         <div class="flex justify-between">
@@ -275,37 +317,38 @@
             </div>
 
             <!-- OVERLAY 3: Final Eccentric Earthquake Test Controls & HUD -->
-            <div id="overlay-final" class="hidden absolute top-14 left-3 right-3 z-10 flex flex-wrap justify-between items-start gap-2 pointer-events-none">
-                <div class="bg-slate-900/90 backdrop-blur border border-purple-700/60 rounded-xl p-3 shadow-2xl pointer-events-auto max-w-[285px] space-y-2.5">
-                    <div class="text-xs font-bold text-purple-400 flex items-center gap-1.5">
-                        <i data-lucide="waves" class="w-4 h-4"></i> 決賽：3kg 偏心 50mm 抗震測試
-                    </div>
-                    <p class="text-[10px] text-slate-400 leading-relaxed">
+            <div id="overlay-final" class="hidden lg:absolute lg:top-12 lg:left-3 z-10 w-full lg:w-[285px] shrink-0 max-h-[56%] lg:max-h-[calc(100%-4.5rem)] overflow-y-auto bg-slate-900/95 lg:bg-slate-900/90 backdrop-blur border-b lg:border border-purple-700/60 lg:rounded-xl px-2.5 py-2 sm:p-3 shadow-xl space-y-1.5">
+                <div class="text-xs font-bold text-purple-400 flex items-center justify-between">
+                    <span class="flex items-center gap-1.5 text-[11px] sm:text-xs"><i data-lucide="waves" class="w-3.5 h-3.5"></i> 決賽：3kg 偏心抗震測試</span>
+                    <button id="btn-toggle-final" onclick="toggleOverlayBody('final-body', this)" class="lg:hidden px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] text-sky-300">收合</button>
+                </div>
+                <div id="final-body" class="space-y-1.5 pt-1 border-t border-slate-800">
+                    <p class="hidden sm:block text-[10px] text-slate-400 leading-relaxed">
                         頂部偏離中心 50mm 放置 3kg 砝碼，震動台以 45~60mm 振幅及 1~2Hz 頻率震動，產生強烈彎矩與扭轉。
                     </p>
-                    <div class="space-y-1.5 text-[11px]">
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 text-[11px]">
                         <div>
                             <div class="flex justify-between text-slate-300">
-                                <span>震台振幅 (Amplitude)</span>
+                                <span>振幅</span>
                                 <span id="lbl-amp" class="font-mono text-purple-300">50 mm</span>
                             </div>
                             <input type="range" id="inp-amp" min="45" max="60" value="50" oninput="updateQuakeParams()" class="w-full accent-purple-500 h-1.5 bg-slate-700 rounded-lg">
                         </div>
                         <div>
                             <div class="flex justify-between text-slate-300">
-                                <span>震動頻率 (Frequency)</span>
+                                <span>頻率</span>
                                 <span id="lbl-freq" class="font-mono text-purple-300">1.5 Hz</span>
                             </div>
                             <input type="range" id="inp-freq" min="1.0" max="2.0" step="0.1" value="1.5" oninput="updateQuakeParams()" class="w-full accent-purple-500 h-1.5 bg-slate-700 rounded-lg">
                         </div>
                     </div>
-                    <div class="bg-slate-950 p-2 rounded-lg border border-slate-800 space-y-1 font-mono text-xs">
+                    <div class="bg-slate-950 p-1.5 sm:p-2 rounded-lg border border-slate-800 space-y-1 font-mono text-[11px]">
                         <div class="flex justify-between">
                             <span class="text-slate-400">動態峰值應力:</span>
                             <span id="final-stress" class="text-purple-300 font-bold">0.0 MPa</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-slate-400">抗震 / 自重比指標:</span>
+                            <span class="text-slate-400">抗震 / 自重比:</span>
                             <span id="final-ratio" class="text-amber-400 font-bold">--</span>
                         </div>
                         <div class="flex justify-between">
@@ -324,14 +367,17 @@
                 </div>
             </div>
 
-            <!-- Stress Color Legend Footer -->
-            <div class="bg-slate-900/90 border-t border-slate-800 px-3 py-1.5 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
-                <span>應力熱力圖：</span>
-                <div class="flex items-center gap-2 font-mono">
-                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"></i> 原木色 (無載)</span>
-                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i> 安全 (&lt;10MPa)</span>
-                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></i> 警戒 (10~18MPa)</span>
-                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i> 斷裂 (&ge;20MPa)</span>
+            <!-- 3D Three.js Canvas -->
+            <div id="threeContainer" class="flex-1 min-h-[120px] w-full relative overflow-hidden bg-[#050914]"></div>
+
+            <!-- Stress Color Legend Footer (Leaves bottom clearance on mobile for floating Gemini button) -->
+            <div class="bg-slate-900/90 border-t border-slate-800 px-2.5 sm:px-3 pt-1.5 pb-14 sm:pb-1.5 flex items-center justify-between text-[9px] sm:text-[10px] text-slate-400 shrink-0 overflow-x-auto gap-2">
+                <span class="shrink-0">應力：</span>
+                <div class="flex items-center gap-2 font-mono whitespace-nowrap">
+                    <span class="flex items-center gap-1"><i class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-300 inline-block"></i> 原木</span>
+                    <span class="flex items-center gap-1"><i class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 inline-block"></i> 安全(&lt;10)</span>
+                    <span class="flex items-center gap-1"><i class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500 inline-block"></i> 警戒(10~18)</span>
+                    <span class="flex items-center gap-1"><i class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-500 inline-block"></i> 斷裂(&ge;20)</span>
                 </div>
             </div>
         </section>
@@ -467,7 +513,7 @@
     </div>
 
     <!-- Floating Toast Message -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2 rounded-full shadow-2xl pointer-events-none transition-all duration-300 z-50"></div>
+    <div id="toast" class="fixed bottom-16 sm:bottom-6 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2 rounded-full shadow-2xl pointer-events-none transition-all duration-300 z-50 whitespace-nowrap"></div>
 
     <script>
         // =========================================================================
@@ -509,6 +555,10 @@
         let currentTool = 'draw';   // 'draw' | 'move' | 'double' | 'erase' | 'pan'
         let gridSnap = 10;
 
+        // Responsive screen layout state
+        let mobileLayoutMode = 'auto'; // 'auto' | '2d' | '3d' | 'split'
+        let lastScreenCategory = '';
+
         // SVG Dragging, Zoom & Pan state
         let isDragging = false;
         let dragStartSnap = null;
@@ -547,6 +597,7 @@
             pinchDist: null
         };
         let quakeBaseOffsetX = 0;
+        let lastAnimTime = performance.now();
 
         // =========================================================================
         // 3. DATA MODEL OPERATIONS & UNDO SYSTEM
@@ -582,7 +633,12 @@
                     return n;
                 }
             }
-            const newNode = { id: nextNodeId++, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, z: Math.round(z * 10) / 10 };
+            const newNode = {
+                id: nextNodeId++,
+                x: Math.round(x * 10) / 10,
+                y: Math.round(y * 10) / 10,
+                z: Math.round(z * 10) / 10
+            };
             model.nodes.push(newNode);
             splitSticksAtNode(newNode);
             return newNode;
@@ -780,23 +836,26 @@
             ['front', 'back', 'left', 'right', 'plan'].forEach(p => {
                 const btn = document.getElementById('plane-' + p);
                 if (p === plane) {
-                    btn.className = 'face-tab-active px-3 py-2 text-xs rounded-t-lg whitespace-nowrap transition';
+                    btn.className = 'face-tab-active px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs rounded-t-lg whitespace-nowrap transition';
                 } else {
-                    btn.className = 'px-3 py-2 text-xs text-slate-400 hover:text-white rounded-t-lg whitespace-nowrap transition';
+                    btn.className = 'px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs text-slate-400 hover:text-white rounded-t-lg whitespace-nowrap transition';
                 }
             });
 
             const planBar = document.getElementById('planHeightBar');
             const mirrorCtrl = document.getElementById('mirrorControl');
+            const quickSecBar = document.getElementById('quickSectionBar');
 
             if (plane === 'plan') {
                 svgBaseBox = { x: -40, y: -30, w: SPEC.W + 80, h: SPEC.D + 60 };
                 planBar.classList.remove('hidden');
                 mirrorCtrl.classList.add('hidden');
+                if (quickSecBar) quickSecBar.classList.add('hidden');
             } else {
                 svgBaseBox = { x: -70, y: -35, w: SPEC.H + 140, h: SPEC.W + 70 };
                 planBar.classList.add('hidden');
                 mirrorCtrl.classList.remove('hidden');
+                if (quickSecBar) quickSecBar.classList.remove('hidden');
             }
             resetSvgView();
             renderBlueprintSVG();
@@ -804,6 +863,7 @@
 
         function applySvgViewBox() {
             const svg = document.getElementById('blueprintSvg');
+            if (!svg) return;
             svg.setAttribute('viewBox', `${svgViewBox.x.toFixed(2)} ${svgViewBox.y.toFixed(2)} ${svgViewBox.w.toFixed(2)} ${svgViewBox.h.toFixed(2)}`);
             const zoomPct = Math.round((svgBaseBox.w / svgViewBox.w) * 100);
             const lbl = document.getElementById('svgZoomLabel');
@@ -812,6 +872,18 @@
 
         function resetSvgView() {
             svgViewBox = { ...svgBaseBox };
+            applySvgViewBox();
+        }
+
+        function zoomSvgSection(startU, endU) {
+            if (currentPlane === 'plan') return;
+            const spanU = Math.max(100, endU - startU);
+            const newW = spanU + 40;
+            const ratio = newW / svgBaseBox.w;
+            svgViewBox.x = startU - 20;
+            svgViewBox.w = newW;
+            svgViewBox.h = svgBaseBox.h * ratio;
+            svgViewBox.y = (SPEC.W - svgViewBox.h) / 2;
             applySvgViewBox();
         }
 
@@ -1120,6 +1192,7 @@
 
         function renderBlueprintSVG() {
             const svg = document.getElementById('blueprintSvg');
+            if (!svg) return;
             let html = '';
 
             const isPlan = (currentPlane === 'plan');
@@ -1127,34 +1200,34 @@
             const maxV = isPlan ? SPEC.D : SPEC.W;
 
             // 1. Background Boundary Box
-            html += `<rect x="0" y="0" width="${maxU}" height="${maxV}" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />`;
+            html += `<rect x="0" y="0" width="${maxU}" height="${maxV}" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />`;
 
             // 2. Grid Lines
             const step = gridSnap >= 10 ? gridSnap : 10;
             for (let u = 0; u <= maxU; u += step) {
                 const isMajor = (u % 100 === 0);
-                html += `<line x1="${u}" y1="0" x2="${u}" y2="${maxV}" stroke="${isMajor ? '#334155' : '#1e293b'}" stroke-width="${isMajor ? 0.8 : 0.4}" />`;
+                html += `<line x1="${u}" y1="0" x2="${u}" y2="${maxV}" stroke="${isMajor ? '#475569' : '#1e293b'}" stroke-width="${isMajor ? 1.0 : 0.45}" />`;
                 if (isMajor && !isPlan) {
-                    html += `<text x="${u}" y="-8" fill="#64748b" font-size="14" text-anchor="middle" font-family="monospace">${u}</text>`;
+                    html += `<text x="${u}" y="-8" fill="#94a3b8" font-size="14" text-anchor="middle" font-family="monospace">${u}</text>`;
                 }
             }
             for (let v = 0; v <= maxV; v += step) {
                 const isMajor = (v % 50 === 0);
-                html += `<line x1="0" y1="${v}" x2="${maxU}" y2="${v}" stroke="${isMajor ? '#334155' : '#1e293b'}" stroke-width="${isMajor ? 0.8 : 0.4}" />`;
+                html += `<line x1="0" y1="${v}" x2="${maxU}" y2="${v}" stroke="${isMajor ? '#475569' : '#1e293b'}" stroke-width="${isMajor ? 1.0 : 0.45}" />`;
             }
 
             // 3. Competition Rule Zones Overlay
             if (!isPlan) {
                 const clampLen = Math.min(300, SPEC.H * 0.25);
-                html += `<rect x="0" y="0" width="${clampLen}" height="${maxV}" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" stroke-dasharray="6,4" stroke-width="1" />`;
+                html += `<rect x="0" y="0" width="${clampLen}" height="${maxV}" fill="rgba(16, 185, 129, 0.1)" stroke="#10b981" stroke-dasharray="6,4" stroke-width="1.2" />`;
                 html += `<text x="${clampLen / 2}" y="${maxV + 18}" fill="#10b981" font-size="13" text-anchor="middle">初賽測試台夾持區 (${clampLen}mm)</text>`;
 
                 const loadPos = Math.max(clampLen + 50, SPEC.H - 75);
-                html += `<line x1="${loadPos}" y1="-10" x2="${loadPos}" y2="${maxV + 10}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" />`;
+                html += `<line x1="${loadPos}" y1="-10" x2="${loadPos}" y2="${maxV + 10}" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4,3" />`;
                 html += `<text x="${loadPos}" y="${maxV + 22}" fill="#f59e0b" font-size="12" text-anchor="middle">4kg 掛載點 (${loadPos}mm)</text>`;
 
                 if ((currentPlane === 'left' || currentPlane === 'right') && SPEC.H >= 700) {
-                    html += `<rect x="425" y="15" width="250" height="${Math.max(40, maxV - 30)}" fill="rgba(239, 68, 68, 0.12)" stroke="#ef4444" stroke-dasharray="5,3" stroke-width="1.5" />`;
+                    html += `<rect x="425" y="15" width="250" height="${Math.max(40, maxV - 30)}" fill="rgba(239, 68, 68, 0.14)" stroke="#ef4444" stroke-dasharray="5,3" stroke-width="1.5" />`;
                     html += `<text x="550" y="${maxV / 2 + 5}" fill="#fca5a5" font-size="14" font-weight="bold" text-anchor="middle">決賽索帶預留空間 (250×120mm 勿遮擋)</text>`;
                 }
             } else {
@@ -1344,7 +1417,6 @@
             const K = Array.from({ length: dof }, () => new Float64Array(dof));
             const F = new Float64Array(dof);
 
-            // Apply external force vectors (in Newtons)
             externalLoads.forEach(ld => {
                 const idx = idToIdx[ld.nodeId];
                 if (idx !== undefined) {
@@ -1354,7 +1426,6 @@
                 }
             });
 
-            // Assemble 3D Space Truss + Bending Regularization Stiffness Matrix
             model.sticks.forEach(s => {
                 if (s.broken) return;
                 const i1 = idToIdx[s.n1];
@@ -1369,7 +1440,6 @@
                 const cx = dx / L, cy = dy / L, cz = dz / L;
                 const A = SPEC.AREA * (s.layers || 1);
                 const kAxial = (SPEC.E * A) / L;
-                // Lateral bending stiffness from glued joints (12EI/L^3)
                 const kBend = (12 * SPEC.E * SPEC.I * (s.layers || 1)) / (L * L * L);
 
                 const c = [cx, cy, cz];
@@ -1384,7 +1454,6 @@
                 }
             });
 
-            // Boundary conditions (Dirichlet supports) & tiny diagonal stabilization
             for (let i = 0; i < N; i++) {
                 const isFixed = fixedPredicate(model.nodes[i]);
                 for (let d = 0; d < 3; d++) {
@@ -1402,7 +1471,6 @@
                 }
             }
 
-            // Gaussian elimination with partial pivoting
             const U = solveLinearSystem(K, F, dof);
 
             const disp = {};
@@ -1429,7 +1497,6 @@
                 const axialExt = (ddx * dx + ddy * dy + ddz * dz) / L;
                 const axialStress = Math.abs((SPEC.E * axialExt) / L);
 
-                // Transverse bending stress estimate
                 const transSq = Math.max(0, ddx * ddx + ddy * ddy + ddz * ddz - axialExt * axialExt);
                 const bendStress = (6 * SPEC.E * (SPEC.STICK_W / 2) * Math.sqrt(transSq)) / (L * L);
 
@@ -1502,7 +1569,6 @@
             const clampLimit = Math.min(300, SPEC.H * 0.25) + 5;
             const loadYTarget = Math.max(clampLimit + 50, SPEC.H - 75);
 
-            // Find nodes nearest to loadYTarget to distribute 4kg (39.24 N) downward (-Z in model frame -> downward in horizontal rig)
             const sortedByLoad = [...model.nodes].sort((a, b) => Math.abs(a.y - loadYTarget) - Math.abs(b.y - loadYTarget));
             const loadNodes = sortedByLoad.slice(0, Math.min(4, sortedByLoad.length));
             const forcePerNode = -39.24 / Math.max(1, loadNodes.length);
@@ -1566,8 +1632,11 @@
         function resetQuakeFailure() {
             quakeRunning = false;
             quakeTime = 0;
+            quakeBaseOffsetX = 0;
             nodeDisplacements = {};
             model.sticks.forEach(s => { s.stress = 0; s.broken = false; });
+            if (modelGroup) modelGroup.position.x = 0;
+            if (rigGroup) rigGroup.position.x = 0;
             document.getElementById('btn-quake-toggle').innerText = '啟動地震台震動';
             document.getElementById('btn-quake-toggle').className = 'flex-1 py-1.5 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg text-xs shadow transition';
             document.getElementById('final-stress').innerText = '0.0 MPa';
@@ -1583,12 +1652,9 @@
 
             const omega = 2 * Math.PI * quakeFreq;
             const baseX = quakeAmp * Math.sin(omega * quakeTime);
-            // Peak inertial acceleration a = omega^2 * A (mm/s^2 -> m/s^2)
             const accel = (omega * omega * (quakeAmp / 1000)) * Math.sin(omega * quakeTime);
             const massKg = 3.0;
-            const inertialForceX = massKg * accel * 2.2; // Dynamic amplification factor
-
-            // Eccentricity e = 50mm creates torsional couple M_y = F_x * 50mm -> +- F_z on opposite sides
+            const inertialForceX = massKg * accel * 2.2;
             const torsionForceZ = (inertialForceX * 50) / Math.max(50, SPEC.W);
 
             const topNodes = [...model.nodes].sort((a, b) => b.y - a.y).slice(0, 4);
@@ -1626,12 +1692,8 @@
                 stEl.className = 'text-emerald-400 font-bold';
             }
 
-            if (modelGroup) {
-                modelGroup.position.x = baseX;
-            }
-            if (rigGroup) {
-                rigGroup.position.x = baseX;
-            }
+            if (modelGroup) modelGroup.position.x = baseX;
+            if (rigGroup) rigGroup.position.x = baseX;
             quakeBaseOffsetX = baseX;
             rebuild3DModel(false);
         }
@@ -1778,7 +1840,7 @@
 
                 setup3DControls(renderer.domElement);
 
-                const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+                const ambient = new THREE.AmbientLight(0xffffff, 0.72);
                 scene.add(ambient);
                 const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
                 dirLight.position.set(600, 1400, 900);
@@ -1814,303 +1876,273 @@
                 const btn = document.getElementById('arena-' + a);
                 const ov = document.getElementById('overlay-' + a);
                 if (a === arena) {
-                    btn.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow';
+                    btn.className = 'px-2 sm:px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] sm:text-xs font-semibold flex items-center gap-1 shadow whitespace-nowrap';
                     ov.classList.remove('hidden');
                 } else {
-                    btn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium flex items-center gap-1.5';
+                    btn.className = 'px-2 sm:px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] sm:text-xs font-medium flex items-center gap-1 whitespace-nowrap';
                     ov.classList.add('hidden');
                 }
             });
 
-            if (modelGroup) {
-                modelGroup.position.set(0, 0, 0);
-                modelGroup.rotation.set(0, 0, 0);
-            }
+            if (modelGroup) modelGroup.position.set(0, 0, 0);
             if (rigGroup) rigGroup.position.set(0, 0, 0);
 
-            if (arena === 'prelim') {
-                if (modelGroup) {
-                    modelGroup.rotation.set(0, 0, -Math.PI / 2);
-                    modelGroup.position.set(-SPEC.H / 2, 180, 0);
-                }
-                camOrbit.target = { x: 0, y: 160, z: 0 };
-                camOrbit.theta = 0;
-                camOrbit.phi = 1.35;
-                camOrbit.radius = 1450;
-            } else {
-                camOrbit.target = { x: 0, y: SPEC.H / 2, z: 0 };
-                camOrbit.theta = 0.62;
-                camOrbit.phi = 1.15;
-                camOrbit.radius = 1650;
-            }
-            updateCameraFromOrbit();
-            rebuildRigVisuals();
-            rebuild3DModel();
+            setCameraPreset('iso');
             renderBlueprintSVG();
+            rebuild3DModel(true);
+            requestAnimationFrame(resize3DViewport);
         }
 
         function setCameraPreset(preset) {
-            const cy = currentArena === 'prelim' ? 160 : SPEC.H / 2;
-            camOrbit.target = { x: 0, y: cy, z: 0 };
-            if (preset === 'iso') { camOrbit.theta = 0.62; camOrbit.phi = 1.15; camOrbit.radius = 1650; }
-            if (preset === 'side') { camOrbit.theta = 0; camOrbit.phi = Math.PI / 2; camOrbit.radius = 1550; }
-            if (preset === 'top') { camOrbit.theta = 0; camOrbit.phi = 0.14; camOrbit.radius = 1550; }
+            if (currentArena === 'prelim') {
+                camOrbit.target = { x: 0, y: 0, z: 0 };
+                if (preset === 'iso') { camOrbit.theta = 0.42; camOrbit.phi = 1.15; camOrbit.radius = 1550; }
+                else if (preset === 'side') { camOrbit.theta = 0.0; camOrbit.phi = Math.PI / 2; camOrbit.radius = 1480; }
+                else if (preset === 'top') { camOrbit.theta = 0.0; camOrbit.phi = 0.14; camOrbit.radius = 1480; }
+            } else {
+                camOrbit.target = { x: 0, y: SPEC.H / 2, z: 0 };
+                if (preset === 'iso') { camOrbit.theta = 0.62; camOrbit.phi = 1.15; camOrbit.radius = 1650; }
+                else if (preset === 'side') { camOrbit.theta = 0.0; camOrbit.phi = Math.PI / 2; camOrbit.radius = 1600; }
+                else if (preset === 'top') { camOrbit.theta = 0.0; camOrbit.phi = 0.14; camOrbit.radius = 1600; }
+            }
             updateCameraFromOrbit();
         }
 
-        function rebuildRigVisuals() {
-            if (!rigGroup) return;
-            while (rigGroup.children.length > 0) rigGroup.remove(rigGroup.children[0]);
+        function mapNodeToWorld3D(n) {
+            const d = nodeDisplacements[n.id] || { dx: 0, dy: 0, dz: 0 };
+            const visScale = currentArena === 'prelim' ? 3.5 : (currentArena === 'final' ? 2.5 : 1.0);
+            const mx = n.x + d.dx * visScale;
+            const my = n.y + d.dy * visScale;
+            const mz = n.z + d.dz * visScale;
 
             if (currentArena === 'prelim') {
-                // Testing table clamping block (left 300mm) & hanging 4kg weight
-                const clampLen = Math.min(300, SPEC.H * 0.25);
-                const tableGeo = new THREE.BoxGeometry(clampLen + 60, 100, 260);
-                const tableMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
-                const table = new THREE.Mesh(tableGeo, tableMat);
-                table.position.set(-SPEC.H / 2 + clampLen / 2 - 20, 50, 0);
-                rigGroup.add(table);
-
-                // 4kg hanging weight at H - 75mm
-                const loadX = -SPEC.H / 2 + Math.max(clampLen + 50, SPEC.H - 75);
-                const weightGeo = new THREE.CylinderGeometry(45, 45, 70, 24);
-                const weightMat = new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.4, roughness: 0.3 });
-                const weight = new THREE.Mesh(weightGeo, weightMat);
-                weight.position.set(loadX, 45, 0);
-                rigGroup.add(weight);
-            } else if (currentArena === 'final') {
-                // Shaking table base + top 3kg eccentric weight (offset 50mm)
-                const baseGeo = new THREE.BoxGeometry(420, 24, 420);
-                const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5 });
-                const base = new THREE.Mesh(baseGeo, baseMat);
-                base.position.set(0, -12, 0);
-                rigGroup.add(base);
-
-                // Top 3kg eccentric cylinder offset by 50mm
-                const massGeo = new THREE.CylinderGeometry(42, 42, 65, 24);
-                const massMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, metalness: 0.4, roughness: 0.3 });
-                const mass = new THREE.Mesh(massGeo, massMat);
-                mass.position.set(50, SPEC.H + 35, 0);
-                rigGroup.add(mass);
+                // Horizontal test rig: Y along X (-H/2..+H/2), Z along Y (vertical), X along Z
+                return {
+                    x: my - SPEC.H / 2,
+                    y: mz - SPEC.D / 2,
+                    z: mx - SPEC.W / 2
+                };
+            } else {
+                // Upright tower: Y vertical (0..H)
+                return {
+                    x: mx - SPEC.W / 2 + quakeBaseOffsetX,
+                    y: my,
+                    z: mz - SPEC.D / 2
+                };
             }
         }
 
-        function rebuild3DModel(resetPos = true) {
-            if (!modelGroup) return;
-            while (modelGroup.children.length > 0) modelGroup.remove(modelGroup.children[0]);
+        function getStickColorHex(s) {
+            if (s.broken) return 0xef4444;
+            if (s.stress >= 18) return 0xef4444;
+            if (s.stress >= 10) return 0xf59e0b;
+            if (s.stress > 0.2) return 0x10b981;
+            return s.layers === 2 ? 0xf59e0b : 0xfde68a;
+        }
 
-            const halfW = SPEC.W / 2;
-            const halfD = SPEC.D / 2;
-            const nodeMap = {};
-            model.nodes.forEach(n => nodeMap[n.id] = n);
+        function rebuild3DModel(rebuildRig = true) {
+            if (use2DFallback) {
+                render2D3DFallback();
+                return;
+            }
+            if (!modelGroup || !rigGroup) return;
 
-            // Top & Bottom platforms preview
-            if (model.nodes.length > 0) {
-                const platGeo = new THREE.BoxGeometry(SPEC.W + 8, 4, SPEC.D + 8);
-                const platMat = new THREE.MeshStandardMaterial({ color: 0x475569, transparent: true, opacity: 0.35 });
-                const botPlat = new THREE.Mesh(platGeo, platMat);
-                botPlat.position.set(0, 0, 0);
-                const topPlat = new THREE.Mesh(platGeo, platMat);
-                topPlat.position.set(0, SPEC.H, 0);
-                modelGroup.add(botPlat, topPlat);
+            while (modelGroup.children.length > 0) {
+                modelGroup.remove(modelGroup.children[0]);
             }
 
-            const upVec = new THREE.Vector3(0, 1, 0);
-            const ampScale = 4.0; // Visual deflection amplification for clarity
-            const nodeDegree3D = {};
-            model.nodes.forEach(n => nodeDegree3D[n.id] = 0);
+            const nodeMap = {};
+            const degreeMap = {};
+            model.nodes.forEach(n => {
+                nodeMap[n.id] = n;
+                degreeMap[n.id] = 0;
+            });
+            model.sticks.forEach(s => {
+                if (degreeMap[s.n1] !== undefined) degreeMap[s.n1]++;
+                if (degreeMap[s.n2] !== undefined) degreeMap[s.n2]++;
+            });
 
+            // Build 3D balsa sticks
             model.sticks.forEach(s => {
                 const n1 = nodeMap[s.n1], n2 = nodeMap[s.n2];
                 if (!n1 || !n2) return;
-                nodeDegree3D[n1.id] = (nodeDegree3D[n1.id] || 0) + 1;
-                nodeDegree3D[n2.id] = (nodeDegree3D[n2.id] || 0) + 1;
-
-                const d1 = nodeDisplacements[n1.id] || { dx: 0, dy: 0, dz: 0 };
-                const d2 = nodeDisplacements[n2.id] || { dx: 0, dy: 0, dz: 0 };
-
-                const p1 = new THREE.Vector3(
-                    n1.x - halfW + d1.dx * ampScale,
-                    n1.y + d1.dy * ampScale,
-                    n1.z - halfD + d1.dz * ampScale
-                );
-                const p2 = new THREE.Vector3(
-                    n2.x - halfW + d2.dx * ampScale,
-                    n2.y + d2.dy * ampScale,
-                    n2.z - halfD + d2.dz * ampScale
-                );
-
-                const dir = new THREE.Vector3().subVectors(p2, p1);
-                const len = dir.length();
+                const p1 = mapNodeToWorld3D(n1);
+                const p2 = mapNodeToWorld3D(n2);
+                const v1 = new THREE.Vector3(p1.x, p1.y, p1.z);
+                const v2 = new THREE.Vector3(p2.x, p2.y, p2.z);
+                const len = v1.distanceTo(v2);
                 if (len < 0.5) return;
 
-                let colorHex = s.layers === 2 ? 0xf59e0b : 0xfde68a;
-                if (s.broken) colorHex = 0xef4444;
-                else if (s.stress > 15) colorHex = 0xf97316;
-                else if (s.stress > 0.5) colorHex = 0x10b981;
-
-                const thickness = s.layers === 2 ? SPEC.STICK_W * 1.45 : SPEC.STICK_W;
-                const geo = new THREE.BoxGeometry(thickness, len, thickness);
-                const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55 });
-                const mesh = new THREE.Mesh(geo, mat);
-
-                mesh.position.copy(p1).addScaledVector(dir, 0.5);
-                mesh.quaternion.setFromUnitVectors(upVec, dir.clone().normalize());
+                const thickness = s.layers === 2 ? 10 : 6;
+                const geom = new THREE.BoxGeometry(thickness, len, thickness);
+                const mat = new THREE.MeshLambertMaterial({
+                    color: getStickColorHex(s),
+                    transparent: s.broken,
+                    opacity: s.broken ? 0.35 : 1.0
+                });
+                const mesh = new THREE.Mesh(geom, mat);
+                mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
+                mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
                 modelGroup.add(mesh);
             });
 
-            // Render 3D joint markers where 2 or more sticks connect
-            const jointGeo = new THREE.SphereGeometry(4.4, 12, 12);
-            const jointMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
+            // Render joint spheres at multi-stick intersections
+            const jointGeom = new THREE.SphereGeometry(5.5, 10, 10);
+            const jointMat = new THREE.MeshLambertMaterial({ color: 0x38bdf8 });
             model.nodes.forEach(n => {
-                if ((nodeDegree3D[n.id] || 0) >= 2) {
-                    const d = nodeDisplacements[n.id] || { dx: 0, dy: 0, dz: 0 };
-                    const jMesh = new THREE.Mesh(jointGeo, jointMat);
-                    jMesh.position.set(
-                        n.x - halfW + d.dx * ampScale,
-                        n.y + d.dy * ampScale,
-                        n.z - halfD + d.dz * ampScale
-                    );
-                    modelGroup.add(jMesh);
+                if ((degreeMap[n.id] || 0) >= 2) {
+                    const p = mapNodeToWorld3D(n);
+                    const dot = new THREE.Mesh(jointGeom, jointMat);
+                    dot.position.set(p.x, p.y, p.z);
+                    modelGroup.add(dot);
                 }
             });
+
+            if (rebuildRig) {
+                while (rigGroup.children.length > 0) {
+                    rigGroup.remove(rigGroup.children[0]);
+                }
+
+                if (currentArena === 'prelim') {
+                    // Left 300mm clamping support block (Diagram 002)
+                    const clampLen = Math.min(300, SPEC.H * 0.25);
+                    const clampGeom = new THREE.BoxGeometry(clampLen, SPEC.D + 30, SPEC.W + 30);
+                    const clampMat = new THREE.MeshLambertMaterial({ color: 0x10b981, transparent: true, opacity: 0.25 });
+                    const clampMesh = new THREE.Mesh(clampGeom, clampMat);
+                    clampMesh.position.set(-SPEC.H / 2 + clampLen / 2, 0, 0);
+                    rigGroup.add(clampMesh);
+
+                    // Hanging 4kg weight at SPEC.H - 75
+                    const loadX = -SPEC.H / 2 + Math.max(clampLen + 50, SPEC.H - 75);
+                    const chainGeom = new THREE.CylinderGeometry(2, 2, 160, 8);
+                    const chainMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+                    const chain = new THREE.Mesh(chainGeom, chainMat);
+                    chain.position.set(loadX, -SPEC.D / 2 - 80, 0);
+                    rigGroup.add(chain);
+
+                    const weightGeom = new THREE.CylinderGeometry(42, 42, 36, 20);
+                    const weightMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
+                    const weight = new THREE.Mesh(weightGeom, weightMat);
+                    weight.position.set(loadX, -SPEC.D / 2 - 175, 0);
+                    rigGroup.add(weight);
+                } else if (currentArena === 'final') {
+                    // Shaking table base platform (Diagram 003)
+                    const baseGeom = new THREE.BoxGeometry(340, 18, 340);
+                    const baseMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+                    const baseMesh = new THREE.Mesh(baseGeom, baseMat);
+                    baseMesh.position.set(quakeBaseOffsetX, -9, 0);
+                    rigGroup.add(baseMesh);
+
+                    // Top 3kg eccentric weight (+50mm off center)
+                    const plateGeom = new THREE.BoxGeometry(220, 10, 80);
+                    const plateMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+                    const plate = new THREE.Mesh(plateGeom, plateMat);
+                    plate.position.set(quakeBaseOffsetX + 25, SPEC.H + 5, 0);
+                    rigGroup.add(plate);
+
+                    const massGeom = new THREE.CylinderGeometry(38, 38, 45, 20);
+                    const massMat = new THREE.MeshLambertMaterial({ color: 0xa855f7 });
+                    const mass = new THREE.Mesh(massGeom, massMat);
+                    mass.position.set(quakeBaseOffsetX + 50, SPEC.H + 32, 0);
+                    rigGroup.add(mass);
+                }
+            }
         }
 
-        // Pure 2D Canvas 3D-Projection Fallback Renderer (guarantees 3D view never turns blank/white)
-        function render2DFallback3D() {
+        function render2D3DFallback() {
             if (!fallbackCtx || !fallbackCanvas) return;
-            const w = fallbackCanvas.clientWidth || 600;
-            const h = fallbackCanvas.clientHeight || 500;
+            const w = fallbackCanvas.clientWidth || 300;
+            const h = fallbackCanvas.clientHeight || 200;
             const ctx = fallbackCtx;
-
             ctx.fillStyle = '#050914';
             ctx.fillRect(0, 0, w, h);
 
-            const sinPhi = Math.sin(camOrbit.phi);
-            const camX = camOrbit.target.x + camOrbit.radius * sinPhi * Math.sin(camOrbit.theta);
-            const camY = camOrbit.target.y + camOrbit.radius * Math.cos(camOrbit.phi);
-            const camZ = camOrbit.target.z + camOrbit.radius * sinPhi * Math.cos(camOrbit.theta);
+            const sinP = Math.sin(camOrbit.phi), cosP = Math.cos(camOrbit.phi);
+            const sinT = Math.sin(camOrbit.theta), cosT = Math.cos(camOrbit.theta);
+            const camX = camOrbit.target.x + camOrbit.radius * sinP * sinT;
+            const camY = camOrbit.target.y + camOrbit.radius * cosP;
+            const camZ = camOrbit.target.z + camOrbit.radius * sinP * cosT;
 
             // Camera basis vectors
-            let fx = camOrbit.target.x - camX, fy = camOrbit.target.y - camY, fz = camOrbit.target.z - camZ;
-            const fLen = Math.hypot(fx, fy, fz) || 1;
-            fx /= fLen; fy /= fLen; fz /= fLen;
+            let fX = camOrbit.target.x - camX, fY = camOrbit.target.y - camY, fZ = camOrbit.target.z - camZ;
+            const fLen = Math.hypot(fX, fY, fZ) || 1;
+            fX /= fLen; fY /= fLen; fZ /= fLen;
 
-            let rx = -fz, ry = 0, rz = fx;
-            const rLen = Math.hypot(rx, rz) || 1;
-            rx /= rLen; rz /= rLen;
+            let rX = -fZ, rY = 0, rZ = fX;
+            const rLen = Math.hypot(rX, rY, rZ) || 1;
+            rX /= rLen; rZ /= rLen;
 
-            const ux = ry * fz - rz * fy;
-            const uy = rz * fx - rx * fz;
-            const uz = rx * fy - ry * fx;
+            const uX = rY * fZ - rZ * fY;
+            const uY = rZ * fX - rX * fZ;
+            const uZ = rX * fY - rY * fX;
 
-            const fovScale = (h * 0.5) / Math.tan((42 * Math.PI) / 360);
-            const project = (px, py, pz) => {
-                const vx = px - camX, vy = py - camY, vz = pz - camZ;
-                const cz = vx * fx + vy * fy + vz * fz;
-                if (cz <= 10) return null;
-                const cx = vx * rx + vy * ry + vz * rz;
-                const cy = vx * ux + vy * uy + vz * uz;
-                return { x: w / 2 + (cx / cz) * fovScale, y: h / 2 - (cy / cz) * fovScale, z: cz };
+            const fovScale = (h * 0.5) / Math.tan((42 * Math.PI / 180) / 2);
+            const project = (pt) => {
+                const dx = pt.x - camX, dy = pt.y - camY, dz = pt.z - camZ;
+                const zCam = dx * fX + dy * fY + dz * fZ;
+                if (zCam <= 10) return null;
+                const xCam = dx * rX + dy * rY + dz * rZ;
+                const yCam = dx * uX + dy * uY + dz * uZ;
+                return {
+                    sx: w / 2 + (xCam / zCam) * fovScale,
+                    sy: h / 2 - (yCam / zCam) * fovScale
+                };
             };
 
-            const transformModelPt = (x, y, z) => {
-                const lx = x - SPEC.W / 2;
-                const ly = y;
-                const lz = z - SPEC.D / 2;
-                if (currentArena === 'prelim') {
-                    // Rotate -90 deg around Z: (lx, ly, lz) -> (ly - H/2, 180 - lx, lz)
-                    return [ly - SPEC.H / 2, 180 - lx, lz];
-                }
-                return [lx + quakeBaseOffsetX, ly, lz];
-            };
-
-            // Draw floor grid
-            ctx.strokeStyle = '#132038';
+            // Floor grid
+            ctx.strokeStyle = '#1e293b';
             ctx.lineWidth = 1;
-            for (let g = -700; g <= 700; g += 140) {
-                const a = project(g, 0, -700), b = project(g, 0, 700);
-                if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-                const c = project(-700, 0, g), d = project(700, 0, g);
-                if (c && d) { ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke(); }
+            for (let g = -600; g <= 600; g += 150) {
+                const a1 = project({ x: g, y: 0, z: -600 }), a2 = project({ x: g, y: 0, z: 600 });
+                if (a1 && a2) { ctx.beginPath(); ctx.moveTo(a1.sx, a1.sy); ctx.lineTo(a2.sx, a2.sy); ctx.stroke(); }
+                const b1 = project({ x: -600, y: 0, z: g }), b2 = project({ x: 600, y: 0, z: g });
+                if (b1 && b2) { ctx.beginPath(); ctx.moveTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.stroke(); }
             }
 
             const nodeMap = {};
-            const deg = {};
-            model.nodes.forEach(n => { nodeMap[n.id] = n; deg[n.id] = 0; });
-            const ampScale = 4.0;
+            model.nodes.forEach(n => nodeMap[n.id] = n);
 
-            const drawItems = [];
             model.sticks.forEach(s => {
                 const n1 = nodeMap[s.n1], n2 = nodeMap[s.n2];
                 if (!n1 || !n2) return;
-                deg[n1.id]++; deg[n2.id]++;
-                const d1 = nodeDisplacements[n1.id] || { dx: 0, dy: 0, dz: 0 };
-                const d2 = nodeDisplacements[n2.id] || { dx: 0, dy: 0, dz: 0 };
-                const p1w = transformModelPt(n1.x + d1.dx * ampScale, n1.y + d1.dy * ampScale, n1.z + d1.dz * ampScale);
-                const p2w = transformModelPt(n2.x + d2.dx * ampScale, n2.y + d2.dy * ampScale, n2.z + d2.dz * ampScale);
-                const p1 = project(p1w[0], p1w[1], p1w[2]);
-                const p2 = project(p2w[0], p2w[1], p2w[2]);
+                const p1 = project(mapNodeToWorld3D(n1));
+                const p2 = project(mapNodeToWorld3D(n2));
                 if (!p1 || !p2) return;
-
-                let color = s.layers === 2 ? '#f59e0b' : '#fde68a';
-                if (s.broken) color = '#ef4444';
-                else if (s.stress > 15) color = '#f97316';
-                else if (s.stress > 0.5) color = '#10b981';
-
-                drawItems.push({ z: (p1.z + p2.z) / 2, p1, p2, color, width: s.layers === 2 ? 6 : 3.5 });
-            });
-
-            drawItems.sort((a, b) => b.z - a.z);
-            ctx.lineCap = 'round';
-            drawItems.forEach(item => {
-                ctx.strokeStyle = item.color;
-                ctx.lineWidth = item.width;
+                const hex = '#' + getStickColorHex(s).toString(16).padStart(6, '0');
+                ctx.strokeStyle = hex;
+                ctx.lineWidth = s.layers === 2 ? 4 : 2.5;
                 ctx.beginPath();
-                ctx.moveTo(item.p1.x, item.p1.y);
-                ctx.lineTo(item.p2.x, item.p2.y);
+                ctx.moveTo(p1.sx, p1.sy);
+                ctx.lineTo(p2.sx, p2.sy);
                 ctx.stroke();
             });
 
-            // Draw blue joint nodes
-            model.nodes.forEach(n => {
-                if ((deg[n.id] || 0) >= 2) {
-                    const d = nodeDisplacements[n.id] || { dx: 0, dy: 0, dz: 0 };
-                    const pw = transformModelPt(n.x + d.dx * ampScale, n.y + d.dy * ampScale, n.z + d.dz * ampScale);
-                    const p = project(pw[0], pw[1], pw[2]);
-                    if (p) {
-                        ctx.fillStyle = '#38bdf8';
-                        ctx.beginPath();
-                        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-            });
+            if (model.sticks.length === 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('在 2D 藍圖擺放木條後，此處將即時顯示 3D 立體模型', w / 2, h / 2);
+            }
         }
 
-        function animateLoop() {
+        function animateLoop(now = performance.now()) {
             requestAnimationFrame(animateLoop);
+            const dt = Math.min(0.05, (now - lastAnimTime) / 1000);
+            lastAnimTime = now;
+
             if (quakeRunning) {
-                stepQuakePhysics(0.016);
+                stepQuakePhysics(dt);
             }
+
             if (use2DFallback) {
-                render2DFallback3D();
+                render2D3DFallback();
             } else if (renderer && scene && camera) {
-                try {
-                    const gl = renderer.getContext();
-                    if (!gl || gl.isContextLost()) {
-                        activate2DFallback();
-                    } else {
-                        renderer.render(scene, camera);
-                    }
-                } catch (e) {
-                    activate2DFallback();
-                }
+                renderer.render(scene, camera);
             }
         }
 
         // =========================================================================
-        // 8. CUSTOM STOCK SETTINGS & STEP-BY-STEP WASTE-SAVING CUTTING GUIDE
+        // 8. CUSTOM STOCK & DIMENSIONS SETTINGS MODAL
         // =========================================================================
         function openSettingsModal() {
             document.getElementById('cfg-len1').value = rawStocks[0].length;
@@ -2141,154 +2173,171 @@
         }
 
         function applyCustomSettings() {
-            const l1 = Math.max(0, parseInt(document.getElementById('cfg-len1').value) || 0);
-            const q1 = Math.max(0, parseInt(document.getElementById('cfg-qty1').value) || 0);
-            const l2 = Math.max(0, parseInt(document.getElementById('cfg-len2').value) || 0);
-            const q2 = Math.max(0, parseInt(document.getElementById('cfg-qty2').value) || 0);
-            const l3 = Math.max(0, parseInt(document.getElementById('cfg-len3').value) || 0);
-            const q3 = Math.max(0, parseInt(document.getElementById('cfg-qty3').value) || 0);
+            rawStocks[0].length = Math.max(0, parseInt(document.getElementById('cfg-len1').value) || 0);
+            rawStocks[0].qty = Math.max(0, parseInt(document.getElementById('cfg-qty1').value) || 0);
+            rawStocks[1].length = Math.max(0, parseInt(document.getElementById('cfg-len2').value) || 0);
+            rawStocks[1].qty = Math.max(0, parseInt(document.getElementById('cfg-qty2').value) || 0);
+            rawStocks[2].length = Math.max(0, parseInt(document.getElementById('cfg-len3').value) || 0);
+            rawStocks[2].qty = Math.max(0, parseInt(document.getElementById('cfg-qty3').value) || 0);
 
-            rawStocks = [
-                { label: `${(l1 / 1000).toFixed(2)}m 原木`, length: l1, qty: q1 },
-                { label: `${(l2 / 1000).toFixed(2)}m 原木`, length: l2, qty: q2 },
-                { label: `${(l3 / 1000).toFixed(2)}m 原木`, length: l3, qty: q3 }
-            ];
+            SPEC.MAX_LEN_MM = rawStocks.reduce((acc, st) => acc + st.length * st.qty, 0);
+            SPEC.H = Math.max(400, Math.min(2400, parseInt(document.getElementById('cfg-height').value) || 1200));
+            const newW = Math.max(80, Math.min(400, parseInt(document.getElementById('cfg-width').value) || 150));
+            SPEC.W = newW;
+            SPEC.D = newW;
 
-            SPEC.MAX_LEN_MM = rawStocks.reduce((acc, s) => acc + s.length * s.qty, 0);
-            SPEC.H = Math.max(300, parseInt(document.getElementById('cfg-height').value) || 1200);
-            const w = Math.max(60, parseInt(document.getElementById('cfg-width').value) || 150);
-            SPEC.W = w;
-            SPEC.D = w;
-
-            document.getElementById('orientationNote').innerText =
-                `← 底座 0mm (初賽夾持區) ······· 頂部 ${SPEC.H}mm (初賽 4kg 掛載點 ${Math.max(350, SPEC.H - 75)}mm) →`;
-
-            closeSettingsModal();
             selectEditPlane(currentPlane);
+            setCameraPreset('iso');
             refreshAll();
-            showToast(`已套用新規格：總原木上限 ${(SPEC.MAX_LEN_MM / 1000).toFixed(2)}m，模型高度 ${SPEC.H}mm`);
+            closeSettingsModal();
+            showToast(`已套用設定：總原木上限 ${(SPEC.MAX_LEN_MM / 1000).toFixed(1)}m，模型尺寸 ${SPEC.W}×${SPEC.D}×${SPEC.H}mm`);
         }
 
+        // =========================================================================
+        // 9. WASTE-SAVING CUTTING PLAN & MITRE ANGLE TABLE MODAL
+        // =========================================================================
         function openCutListModal() {
-            const modal = document.getElementById('cutListModal');
-            modal.classList.remove('hidden');
-
             const nodeMap = {};
             model.nodes.forEach(n => nodeMap[n.id] = n);
 
-            const groups = {};
-            const allCuts = [];
+            const pieces = [];
+            const groupMap = {};
 
             model.sticks.forEach(s => {
                 const n1 = nodeMap[s.n1], n2 = nodeMap[s.n2];
                 if (!n1 || !n2) return;
-                const dx = n2.x - n1.x, dy = n2.y - n1.y, dz = n2.z - n1.z;
-                const len = Math.round(Math.hypot(dx, dy, dz));
-                const horiz = Math.hypot(dx, dz);
-                const angle = len > 0 ? (Math.atan2(Math.abs(dy), horiz) * 180 / Math.PI) : 90;
-                const mitre = Math.min(angle, 90 - angle).toFixed(1);
+                const len = Math.round(Math.hypot(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z) * 10) / 10;
+                const dy = Math.abs(n2.y - n1.y);
+                const horiz = Math.hypot(n2.x - n1.x, n2.z - n1.z);
+                const rawDeg = len > 0 ? (Math.atan2(horiz, dy) * 180 / Math.PI) : 0;
+                const mitreDeg = Math.round(Math.min(rawDeg, 90 - rawDeg) * 10) / 10;
                 const layers = s.layers || 1;
 
-                const key = `${len}_${mitre}_${layers}`;
-                if (!groups[key]) groups[key] = { len, mitre, layers, count: 0 };
-                groups[key].count++;
+                for (let k = 0; k < layers; k++) {
+                    pieces.push({ len, mitreDeg });
+                }
 
-                for (let l = 0; l < layers; l++) allCuts.push(len);
+                const key = `${len.toFixed(1)}_${mitreDeg.toFixed(1)}_${layers}`;
+                if (!groupMap[key]) {
+                    groupMap[key] = { len, mitreDeg, layers, stickCount: 0, totalLen: 0 };
+                }
+                groupMap[key].stickCount += 1;
+                groupMap[key].totalLen += len * layers;
             });
 
-            const tbody = document.getElementById('modalCutTableBody');
-            tbody.innerHTML = Object.values(groups).sort((a, b) => b.len - a.len).map(g => `
-                <tr>
-                    <td class="p-2.5 text-blue-300 font-bold">${g.len} mm</td>
-                    <td class="p-2.5 text-amber-400">${g.mitre}°</td>
-                    <td class="p-2.5 text-slate-300">${g.layers === 2 ? '雙層重疊 (2x)' : '單層 (1x)'}</td>
-                    <td class="p-2.5 text-white">x ${g.count}</td>
-                    <td class="p-2.5 text-slate-400">${((g.len * g.count * g.layers) / 1000).toFixed(2)} m</td>
-                </tr>
-            `).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-500">尚未擺放任何木條</td></tr>';
+            // Sort pieces longest to shortest (First-Fit Decreasing)
+            pieces.sort((a, b) => b.len - a.len);
 
-            // 1D Bin Packing (First-Fit Decreasing) using custom rawStocks
-            allCuts.sort((a, b) => b - a);
-            const stocks = [];
-            rawStocks.forEach(rs => {
-                if (rs.length > 0 && rs.qty > 0) {
-                    for (let i = 0; i < rs.qty; i++) {
-                        stocks.push({ id: `${rs.length}mm 原木 #${i + 1}`, cap: rs.length, rem: rs.length, items: [] });
+            // Build available stock bars sorted longest first
+            const availableBars = [];
+            rawStocks.forEach(st => {
+                if (st.length > 0 && st.qty > 0) {
+                    for (let i = 0; i < st.qty; i++) {
+                        availableBars.push({ maxLen: st.length, used: 0, cuts: [], overflow: false });
                     }
                 }
             });
-            stocks.sort((a, b) => b.cap - a.cap);
+            availableBars.sort((a, b) => b.maxLen - a.maxLen);
 
-            const kerf = 1; // 1mm saw blade kerf allowance
-            const unplaced = [];
-            allCuts.forEach(c => {
+            const KERF = 1.0; // 1mm saw kerf per cut
+            const usedBins = [];
+
+            pieces.forEach(p => {
                 let placed = false;
-                for (let st of stocks) {
-                    const needed = st.items.length === 0 ? c : (c + kerf);
-                    if (st.rem >= needed) {
-                        st.items.push(c);
-                        st.rem -= needed;
+                for (let bin of usedBins) {
+                    const needed = bin.cuts.length > 0 ? p.len + KERF : p.len;
+                    if (bin.used + needed <= bin.maxLen) {
+                        bin.cuts.push(p.len);
+                        bin.used += needed;
                         placed = true;
                         break;
                     }
                 }
-                if (!placed) unplaced.push(c);
+                if (!placed) {
+                    if (availableBars.length > 0) {
+                        const newBin = availableBars.shift();
+                        newBin.cuts.push(p.len);
+                        newBin.used = p.len;
+                        usedBins.push(newBin);
+                    } else {
+                        // Extra bin warning if exceeding provided raw stock
+                        const fallbackLen = Math.max(1200, Math.ceil(p.len));
+                        usedBins.push({ maxLen: fallbackLen, used: p.len, cuts: [p.len], overflow: true });
+                    }
+                }
             });
 
-            const usedStocks = stocks.filter(s => s.items.length > 0);
-            const unusedCount = stocks.length - usedStocks.length;
-            const totalUsedCap = usedStocks.reduce((acc, s) => acc + s.cap, 0);
-            const totalCutNet = allCuts.reduce((acc, c) => acc + c, 0);
-            const totalWaste = usedStocks.reduce((acc, s) => acc + s.rem, 0);
-            const efficiency = totalUsedCap > 0 ? ((totalCutNet / totalUsedCap) * 100).toFixed(1) : '0.0';
+            const totalNeededMM = pieces.reduce((acc, p) => acc + p.len, 0);
+            const totalAllocatedMM = usedBins.reduce((acc, b) => acc + b.maxLen, 0);
+            const efficiency = totalAllocatedMM > 0 ? ((totalNeededMM / totalAllocatedMM) * 100).toFixed(1) : '0.0';
+            const totalAvailableCount = rawStocks.reduce((acc, s) => acc + (s.length > 0 ? s.qty : 0), 0);
 
             document.getElementById('cuttingSummaryStats').innerHTML = `
-                <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
-                    <div class="text-[10px] text-slate-400">已啟用原木條</div>
-                    <div class="text-sm font-bold text-white">${usedStocks.length} / ${stocks.length} 條</div>
-                    <div class="text-[10px] text-emerald-400">完整省下 ${unusedCount} 條原木</div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-slate-400 text-[11px]">需耗用原木條數</div>
+                    <div class="text-base font-bold font-mono text-sky-400 mt-0.5">${usedBins.length} / ${totalAvailableCount} 條</div>
                 </div>
-                <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
-                    <div class="text-[10px] text-slate-400">開料利用率</div>
-                    <div class="text-sm font-bold text-amber-400">${efficiency}%</div>
-                    <div class="text-[10px] text-slate-400">淨用料 ${(totalCutNet / 1000).toFixed(2)}m</div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-slate-400 text-[11px]">材料套裁利用率</div>
+                    <div class="text-base font-bold font-mono text-emerald-400 mt-0.5">${efficiency}%</div>
                 </div>
-                <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2">
-                    <div class="text-[10px] text-slate-400">已切原木尾段餘料</div>
-                    <div class="text-sm font-bold text-sky-400">${totalWaste} mm</div>
-                    <div class="text-[10px] text-slate-400">${unplaced.length > 0 ? `⚠️ ${unplaced.length} 根超出上限` : '全數可完美裁出'}</div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-slate-400 text-[11px]">總切割段數</div>
+                    <div class="text-base font-bold font-mono text-amber-400 mt-0.5">${pieces.length} 段</div>
                 </div>
             `;
 
-            const colors = ['bg-amber-500', 'bg-sky-500', 'bg-emerald-500', 'bg-purple-500', 'bg-rose-500'];
-            document.getElementById('modalBinPacking').innerHTML = usedStocks.map(st => {
-                let cursor = 0;
-                const marks = [];
-                st.items.forEach((len, idx) => {
-                    cursor += (idx === 0 ? len : len + kerf);
-                    marks.push(`${cursor}mm`);
-                });
+            const binContainer = document.getElementById('modalBinPacking');
+            if (usedBins.length === 0) {
+                binContainer.innerHTML = `<div class="text-slate-500 text-center py-4 bg-slate-950/60 rounded-xl border border-slate-800">尚未擺放任何木條，請先於左側畫布繪製設計。</div>`;
+            } else {
+                const palette = ['bg-sky-500', 'bg-emerald-500', 'bg-amber-500', 'bg-purple-500', 'bg-pink-500', 'bg-teal-500'];
+                binContainer.innerHTML = usedBins.map((bin, idx) => {
+                    let cursor = 0;
+                    const marks = [];
+                    const segsHtml = bin.cuts.map((c, cIdx) => {
+                        const pct = Math.min(100, (c / bin.maxLen) * 100);
+                        cursor += c;
+                        marks.push(`${Math.round(cursor)}mm`);
+                        cursor += KERF;
+                        return `<div style="width:${pct.toFixed(2)}%" class="${palette[cIdx % palette.length]} h-full flex items-center justify-center text-[10px] font-bold text-slate-950 border-r border-slate-950 truncate px-0.5" title="切段 ${c}mm">${Math.round(c)}</div>`;
+                    }).join('');
+                    const rem = Math.max(0, Math.round(bin.maxLen - bin.used));
 
-                return `
-                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
-                    <div class="flex flex-wrap justify-between text-[11px] font-mono gap-1">
-                        <span class="text-slate-200 font-bold">${st.id}</span>
-                        <span class="text-amber-300">鋸切段: [${st.items.join(' + ')}] mm</span>
-                        <span class="text-slate-400">尾段剩餘: ${st.rem}mm</span>
-                    </div>
-                    <div class="w-full h-5 bg-slate-800 rounded overflow-hidden flex text-[10px] font-mono text-slate-950 font-bold">
-                        ${st.items.map((c, idx) => `
-                            <div style="width:${(c / st.cap) * 100}%" class="h-full ${colors[idx % colors.length]} border-r border-slate-950 flex items-center justify-center overflow-hidden">
-                                ${c >= 70 ? c : ''}
+                    return `
+                        <div class="bg-slate-950 border ${bin.overflow ? 'border-red-500/60' : 'border-slate-800'} rounded-xl p-2.5 space-y-1.5">
+                            <div class="flex justify-between items-center text-[11px] font-mono">
+                                <span class="font-bold ${bin.overflow ? 'text-red-400' : 'text-slate-200'}">
+                                    第 ${idx + 1} 條原木 (${bin.maxLen}mm) ${bin.overflow ? '⚠️ 超出原木庫存' : ''}
+                                </span>
+                                <span class="text-slate-400">餘料: <strong class="text-amber-300">${rem}mm</strong></span>
                             </div>
-                        `).join('')}
-                    </div>
-                    <div class="text-[10px] font-mono text-emerald-400">
-                        ✎ 鉛筆劃線刻度（由原木一端起計）：0 → ${marks.join(' → ')}
-                    </div>
-                </div>
-            `;
-            }).join('') || '<div class="text-slate-500">尚未擺放任何木條，請先在畫布上連接木條。</div>';
+                            <div class="w-full h-5 bg-slate-800 rounded overflow-hidden flex">${segsHtml}</div>
+                            <div class="text-[10px] font-mono text-slate-400">
+                                鉛筆劃線刻度: <span class="text-sky-300">${marks.join(' → ')}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const tbody = document.getElementById('modalCutTableBody');
+            const rows = Object.values(groupMap).sort((a, b) => b.len - a.len);
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">暫無構件資料</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map(r => `
+                    <tr>
+                        <td class="p-2.5 text-amber-300 font-bold">${r.len.toFixed(1)} mm</td>
+                        <td class="p-2.5 text-sky-300">${r.mitreDeg > 0.2 ? r.mitreDeg.toFixed(1) + '° 斜切' : '90° 平切'}</td>
+                        <td class="p-2.5">${r.layers === 2 ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">雙層重疊 (×2)</span>' : '單層 6×6mm'}</td>
+                        <td class="p-2.5 text-slate-200">${r.stickCount * r.layers} 根</td>
+                        <td class="p-2.5 text-emerald-400">${(r.totalLen / 1000).toFixed(2)} m</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('cutListModal').classList.remove('hidden');
         }
 
         function closeCutListModal() {
@@ -2296,29 +2345,136 @@
         }
 
         // =========================================================================
-        // 9. HELPERS & INITIALIZATION
+        // 10. RESPONSIVE MULTI-SCREEN LAYOUT & MASTER REFRESH
         // =========================================================================
-        let toastTimer = null;
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.innerText = msg;
-            el.classList.remove('opacity-0', 'translate-y-6');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                el.classList.add('opacity-0', 'translate-y-6');
-            }, 2600);
+        function toggleOverlayBody(bodyId, btn) {
+            const el = document.getElementById(bodyId);
+            if (!el) return;
+            const isHidden = el.classList.toggle('hidden');
+            btn.innerText = isHidden ? '展開' : '收合';
+            requestAnimationFrame(resize3DViewport);
+        }
+
+        function setMobileLayoutMode(mode) {
+            mobileLayoutMode = mode;
+            applyResponsiveScreenLayout();
+        }
+
+        function applyResponsiveScreenLayout() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const badge = document.getElementById('screenModeBadge');
+            const leftSec = document.getElementById('leftBlueprintSection');
+            const rightSec = document.getElementById('rightSimSection');
+
+            let category = 'desktop';
+            let label = '桌面大螢幕';
+            if (w < 640) {
+                category = 'phone';
+                label = '手機版面';
+            } else if (w < 1024) {
+                category = h > w ? 'tablet-portrait' : 'tablet-landscape';
+                label = h > w ? '平板直向' : '平板橫向';
+            } else if (w < 1440) {
+                category = 'laptop';
+                label = '筆電/iPad橫向';
+            }
+            if (badge) badge.innerText = `${label} (${w}×${h})`;
+
+            if (category !== lastScreenCategory) {
+                mobileLayoutMode = 'auto';
+                lastScreenCategory = category;
+            }
+
+            if (w >= 1024) {
+                leftSec.classList.remove('hidden', 'h-full', 'h-[52%]');
+                rightSec.classList.remove('hidden', 'h-full', 'h-[48%]');
+                leftSec.classList.add('lg:h-full');
+                rightSec.classList.add('lg:h-full');
+                ['inspect', 'prelim', 'final'].forEach(k => {
+                    const body = document.getElementById(k + '-body');
+                    if (body) body.classList.remove('hidden');
+                });
+            } else {
+                const effectiveMode = mobileLayoutMode === 'auto'
+                    ? (category === 'phone' ? '2d' : 'split')
+                    : mobileLayoutMode;
+
+                ['2d', '3d', 'split'].forEach(m => {
+                    const btn = document.getElementById('layout-btn-' + m);
+                    if (!btn) return;
+                    if (m === effectiveMode) {
+                        btn.classList.add('layout-tab-active');
+                    } else {
+                        btn.classList.remove('layout-tab-active');
+                    }
+                });
+
+                if (effectiveMode === '2d') {
+                    leftSec.classList.remove('hidden', 'h-[52%]');
+                    leftSec.classList.add('h-full');
+                    rightSec.classList.add('hidden');
+                } else if (effectiveMode === '3d') {
+                    leftSec.classList.add('hidden');
+                    rightSec.classList.remove('hidden', 'h-[48%]');
+                    rightSec.classList.add('h-full');
+                    ['inspect', 'prelim', 'final'].forEach(k => {
+                        const body = document.getElementById(k + '-body');
+                        const tBtn = document.getElementById('btn-toggle-' + k);
+                        if (body) body.classList.remove('hidden');
+                        if (tBtn) tBtn.innerText = '收合';
+                    });
+                } else {
+                    leftSec.classList.remove('hidden', 'h-full');
+                    leftSec.classList.add('h-[52%]');
+                    rightSec.classList.remove('hidden', 'h-full');
+                    rightSec.classList.add('h-[48%]');
+                    if (category === 'phone') {
+                        ['inspect', 'prelim', 'final'].forEach(k => {
+                            const body = document.getElementById(k + '-body');
+                            const tBtn = document.getElementById('btn-toggle-' + k);
+                            if (body) body.classList.add('hidden');
+                            if (tBtn) tBtn.innerText = '展開';
+                        });
+                    }
+                }
+            }
+
+            requestAnimationFrame(() => {
+                resize3DViewport();
+                applySvgViewBox();
+            });
         }
 
         function refreshAll() {
-            evaluateCompliance();
             renderBlueprintSVG();
-            rebuild3DModel();
+            evaluateCompliance();
+            rebuild3DModel(true);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.innerText = msg;
+            el.classList.remove('opacity-0', 'translate-y-6');
+            el.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-6');
+            }, 2600);
         }
 
         window.onload = function () {
             initThreeJS();
             setupSvgEvents();
             loadTemplate('blank_all');
+            applyResponsiveScreenLayout();
+            window.addEventListener('resize', applyResponsiveScreenLayout);
+            window.addEventListener('orientationchange', () => {
+                setTimeout(applyResponsiveScreenLayout, 120);
+            });
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
