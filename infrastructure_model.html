@@ -146,7 +146,7 @@
                     <button onclick="setTool('draw')" id="tool-draw" class="tool-active px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 border border-slate-600 text-[11px] sm:text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition" title="按住並拖曳連接兩點放置木條">
                         <i data-lucide="pen-tool" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> 擺放<span class="hidden sm:inline">木條</span>
                     </button>
-                    <button onclick="setTool('move')" id="tool-move" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="拖曳節點自由改變位置">
+                    <button onclick="setTool('move')" id="tool-move" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="按住任何圓點節點拖曳改變位置">
                         <i data-lucide="move" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> 移動<span class="hidden sm:inline">節點</span>
                     </button>
                     <button onclick="setTool('double')" id="tool-double" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-[11px] sm:text-xs font-medium flex items-center gap-1 sm:gap-1.5 transition" title="規則3：木條可重疊黏合加固">
@@ -217,7 +217,7 @@
                 </svg>
 
                 <!-- Floating Live Cursor / Stick Info Badge -->
-                <div id="liveCursorBadge" class="absolute bottom-14 sm:bottom-3 left-2 sm:left-3 bg-slate-900/90 border border-slate-700 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono text-slate-300 pointer-events-none flex flex-wrap items-center gap-2 sm:gap-3 shadow-lg max-w-[56%] sm:max-w-none">
+                <div id="liveCursorBadge" class="absolute bottom-14 sm:bottom-3 left-2 sm:left-3 bg-slate-900/90 border border-slate-700 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono text-slate-300 pointer-events-none flex flex-wrap items-center gap-2 sm:gap-3 shadow-lg max-w-[65%] sm:max-w-none">
                     <span id="cursorCoord">座標: (0, 0) mm</span>
                     <span id="cursorStickInfo" class="text-amber-400 font-bold hidden">長度: 0 mm | 斜角: 0.0°</span>
                     <span class="hidden md:inline-flex items-center gap-2 text-[10px] text-slate-400 border-l border-slate-700 pl-2.5">
@@ -564,6 +564,7 @@
         let dragStartSnap = null;
         let dragCurrentSnap = null;
         let draggingNodeId = null;
+        let draggingMirrorNodeId = null;
 
         let svgBaseBox = { x: -70, y: -35, w: 1340, h: 220 };
         let svgViewBox = { x: -70, y: -35, w: 1340, h: 220 };
@@ -700,6 +701,37 @@
 
             if (didSplit) {
                 model.sticks = nextSticks;
+            }
+        }
+
+        // Merge moved node into an overlapping existing node and deduplicate sticks
+        function weldOverlappingNode(movedNodeId, tol = 1.5) {
+            const moved = model.nodes.find(n => n.id === movedNodeId);
+            if (!moved) return;
+
+            const target = model.nodes.find(n =>
+                n.id !== moved.id &&
+                Math.hypot(n.x - moved.x, n.y - moved.y, n.z - moved.z) <= tol
+            );
+
+            if (target) {
+                model.sticks.forEach(s => {
+                    if (s.n1 === moved.id) s.n1 = target.id;
+                    if (s.n2 === moved.id) s.n2 = target.id;
+                });
+                model.nodes = model.nodes.filter(n => n.id !== moved.id);
+                // Remove zero-length or duplicate sticks
+                const seenPairs = new Set();
+                model.sticks = model.sticks.filter(s => {
+                    if (s.n1 === s.n2) return false;
+                    const key = s.n1 < s.n2 ? `${s.n1}_${s.n2}` : `${s.n2}_${s.n1}`;
+                    if (seenPairs.has(key)) return false;
+                    seenPairs.add(key);
+                    return true;
+                });
+                splitSticksAtNode(target, tol);
+            } else {
+                splitSticksAtNode(moved, tol);
             }
         }
 
@@ -932,6 +964,7 @@
             });
             const svg = document.getElementById('blueprintSvg');
             svg.style.cursor = tool === 'draw' ? 'crosshair' : ((tool === 'move' || tool === 'pan') ? 'grab' : 'pointer');
+            renderBlueprintSVG();
         }
 
         function updateGridSnap() {
@@ -942,8 +975,9 @@
         function getSvgCoords(evt) {
             const svg = document.getElementById('blueprintSvg');
             const pt = svg.createSVGPoint();
-            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            const touch = (evt.touches && evt.touches[0]) || (evt.changedTouches && evt.changedTouches[0]);
+            const clientX = touch ? touch.clientX : evt.clientX;
+            const clientY = touch ? touch.clientY : evt.clientY;
             pt.x = clientX;
             pt.y = clientY;
             const ctm = svg.getScreenCTM();
@@ -963,16 +997,41 @@
             return { u: svgP.x, v: svgP.y };
         }
 
-        function snapPoint(rawU, rawV) {
+        function getScreenUnitsPerPx() {
+            const svg = document.getElementById('blueprintSvg');
+            if (!svg) return 1.0;
+            const rect = svg.getBoundingClientRect();
+            if (!rect.width || !rect.height) return 1.0;
+            return Math.max(svgViewBox.w / rect.width, svgViewBox.h / rect.height);
+        }
+
+        function snapPoint(rawU, rawV, isTouchInput = false) {
             const maxU = currentPlane === 'plan' ? SPEC.W : SPEC.H;
             const maxV = currentPlane === 'plan' ? SPEC.D : SPEC.W;
-            const snapTol = Math.max(3.5, Math.min(10, svgViewBox.w * 0.008));
+
+            // Convert screen finger/cursor radius (34px for touch, 18px for mouse) into SVG mm units
+            const unitsPerPx = getScreenUnitsPerPx();
+            const targetPx = isTouchInput ? 34 : 18;
+            const snapTol = Math.max(6, Math.min(45, targetPx * unitsPerPx));
+
+            // Pick the CLOSEST node within the touch/cursor capture radius
+            let closestNode = null;
+            let closestProj = null;
+            let minDist = snapTol;
 
             for (let n of model.nodes) {
                 const proj = nodeInPlane(n);
-                if (proj && Math.hypot(proj.u - rawU, proj.v - rawV) <= snapTol) {
-                    return { u: proj.u, v: proj.v, snappedNodeId: n.id };
+                if (!proj) continue;
+                const dist = Math.hypot(proj.u - rawU, proj.v - rawV);
+                if (dist <= minDist) {
+                    minDist = dist;
+                    closestNode = n;
+                    closestProj = proj;
                 }
+            }
+
+            if (closestNode && closestProj) {
+                return { u: closestProj.u, v: closestProj.v, snappedNodeId: closestNode.id };
             }
 
             let u = Math.round(rawU / gridSnap) * gridSnap;
@@ -990,6 +1049,34 @@
             return null;
         }
 
+        function startMovingNode(nodeId) {
+            const node = model.nodes.find(n => n.id === nodeId);
+            if (!node) return;
+            saveUndoState();
+            isDragging = true;
+            draggingNodeId = nodeId;
+            draggingMirrorNodeId = null;
+
+            const mirror = document.getElementById('chkMirrorFace')?.checked;
+            const opp = getOppositePlane(currentPlane);
+            const origProj = nodeInPlane(node, currentPlane);
+            if (mirror && opp && origProj) {
+                const oppNode = model.nodes.find(m => {
+                    if (m.id === nodeId) return false;
+                    const mp = nodeInPlane(m, opp);
+                    return mp && Math.hypot(mp.u - origProj.u, mp.v - origProj.v) <= 2.0;
+                });
+                if (oppNode) draggingMirrorNodeId = oppNode.id;
+            }
+
+            const infoEl = document.getElementById('cursorStickInfo');
+            if (infoEl) {
+                infoEl.classList.remove('hidden');
+                infoEl.innerText = '已抓緊節點，請拖曳至新位置';
+            }
+            renderBlueprintSVG();
+        }
+
         function setupSvgEvents() {
             const svg = document.getElementById('blueprintSvg');
             svg.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -1002,11 +1089,14 @@
             }, { passive: false });
 
             const onPointerDown = (e) => {
-                if (e.touches && e.touches.length === 2) {
-                    e.preventDefault();
+                const isTouch = Boolean(e.touches);
+                if (isTouch && e.touches.length === 2) {
+                    if (e.cancelable) e.preventDefault();
                     isDragging = false;
                     dragStartSnap = null;
                     dragCurrentSnap = null;
+                    draggingNodeId = null;
+                    draggingMirrorNodeId = null;
                     const t1 = e.touches[0], t2 = e.touches[1];
                     const midX = (t1.clientX + t2.clientX) / 2;
                     const midY = (t1.clientY + t2.clientY) / 2;
@@ -1018,21 +1108,26 @@
                     return;
                 }
 
+                // Prevent Safari from delaying single-finger drag for scroll-intent detection
+                if (isTouch && e.cancelable) {
+                    e.preventDefault();
+                }
+
                 const isPanTrigger = (currentTool === 'pan') || (e.button === 1) || (e.button === 2);
                 if (isPanTrigger) {
-                    e.preventDefault();
+                    if (e.cancelable) e.preventDefault();
                     isPanningSvg = true;
-                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
-                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    const cx = isTouch ? e.touches[0].clientX : e.clientX;
+                    const cy = isTouch ? e.touches[0].clientY : e.clientY;
                     panStartClient = { x: cx, y: cy };
                     panStartViewBox = { ...svgViewBox };
                     svg.style.cursor = 'grabbing';
                     return;
                 }
 
-                if (e.button !== undefined && e.button !== 0) return;
+                if (!isTouch && e.button !== undefined && e.button !== 0) return;
                 const raw = getSvgCoords(e);
-                const snapped = snapPoint(raw.u, raw.v);
+                const snapped = snapPoint(raw.u, raw.v, isTouch);
 
                 if (currentTool === 'draw') {
                     isDragging = true;
@@ -1041,16 +1136,17 @@
                     renderBlueprintSVG();
                 } else if (currentTool === 'move') {
                     if (snapped.snappedNodeId) {
-                        saveUndoState();
-                        isDragging = true;
-                        draggingNodeId = snapped.snappedNodeId;
+                        startMovingNode(snapped.snappedNodeId);
+                    } else {
+                        showToast("請按住藍色或橙色圓點（節點）不放再拖曳移動");
                     }
                 }
             };
 
             const onPointerMove = (e) => {
-                if (pinchState && e.touches && e.touches.length === 2) {
-                    e.preventDefault();
+                const isTouch = Boolean(e.touches);
+                if (pinchState && isTouch && e.touches.length === 2) {
+                    if (e.cancelable) e.preventDefault();
                     const t1 = e.touches[0], t2 = e.touches[1];
                     const curDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
                     const curMidX = (t1.clientX + t2.clientX) / 2;
@@ -1083,8 +1179,8 @@
 
                 if (isPanningSvg && panStartClient && panStartViewBox) {
                     if (e.cancelable) e.preventDefault();
-                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
-                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    const cx = isTouch ? e.touches[0].clientX : e.clientX;
+                    const cy = isTouch ? e.touches[0].clientY : e.clientY;
                     const rect = svg.getBoundingClientRect();
                     const scaleX = panStartViewBox.w / Math.max(1, rect.width);
                     const scaleY = panStartViewBox.h / Math.max(1, rect.height);
@@ -1095,8 +1191,9 @@
                     return;
                 }
 
+                if (!isDragging && isTouch) return;
                 const raw = getSvgCoords(e);
-                const snapped = snapPoint(raw.u, raw.v);
+                const snapped = snapPoint(raw.u, raw.v, isTouch);
                 document.getElementById('cursorCoord').innerText = `座標: (${snapped.u}, ${snapped.v}) mm`;
 
                 if (!isDragging) return;
@@ -1118,6 +1215,23 @@
                         node.x = pos3D.x;
                         node.y = pos3D.y;
                         node.z = pos3D.z;
+
+                        if (draggingMirrorNodeId) {
+                            const opp = getOppositePlane(currentPlane);
+                            const mNode = model.nodes.find(m => m.id === draggingMirrorNodeId);
+                            if (mNode && opp) {
+                                const mPos3D = planeTo3D(snapped.u, snapped.v, opp);
+                                mNode.x = mPos3D.x;
+                                mNode.y = mPos3D.y;
+                                mNode.z = mPos3D.z;
+                            }
+                        }
+
+                        const infoEl = document.getElementById('cursorStickInfo');
+                        if (infoEl) {
+                            infoEl.classList.remove('hidden');
+                            infoEl.innerText = `移動至 (${snapped.u}, ${snapped.v}) mm`;
+                        }
                         renderBlueprintSVG();
                         rebuild3DModel();
                     }
@@ -1153,11 +1267,18 @@
                         }
                         refreshAll();
                     }
+                } else if (currentTool === 'move' && draggingNodeId) {
+                    weldOverlappingNode(draggingNodeId);
+                    if (draggingMirrorNodeId) {
+                        weldOverlappingNode(draggingMirrorNodeId);
+                    }
+                    refreshAll();
                 }
                 isDragging = false;
                 dragStartSnap = null;
                 dragCurrentSnap = null;
                 draggingNodeId = null;
+                draggingMirrorNodeId = null;
                 document.getElementById('cursorStickInfo').classList.add('hidden');
                 renderBlueprintSVG();
             };
@@ -1265,9 +1386,10 @@
                 else if (s.stress > 0.5) strokeColor = '#34d399';
 
                 const strokeW = s.layers === 2 ? 8.5 : 5.5;
+                const stickInteractive = (currentTool === 'erase' || currentTool === 'double');
                 html += `<line x1="${p1.u}" y1="${p1.v}" x2="${p2.u}" y2="${p2.v}"
                     stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linecap="round"
-                    style="cursor:pointer" onclick="handleStickClick(${s.id}, evt)" />`;
+                    ${stickInteractive ? `style="cursor:pointer" onclick="handleStickClick(${s.id}, evt)"` : 'pointer-events="none"'} />`;
 
                 if (s.layers === 2) {
                     html += `<line x1="${p1.u}" y1="${p1.v}" x2="${p2.u}" y2="${p2.v}"
@@ -1286,17 +1408,38 @@
                 }
             });
 
-            // 5. Render Nodes (Joints) in current plane
+            // 5. Render Nodes (Joints) in current plane with touch-friendly handles
+            const hitR = Math.max(14, Math.min(30, 26 * getScreenUnitsPerPx()));
             model.nodes.forEach(n => {
                 const p = nodeInPlane(n);
                 if (!p) return;
                 const isJoint = (nodeDegree[n.id] || 0) >= 2;
-                const r = isPlan ? 3.5 : (isJoint ? 5.8 : 4.8);
+                const isBeingDragged = (draggingNodeId === n.id);
+                const r = isPlan ? 3.8 : (isJoint ? 6.2 : 5.5);
+
+                if (currentTool === 'move') {
+                    // Visible grab ring so iPad users immediately see movable handles
+                    html += `<circle cx="${p.u}" cy="${p.v}" r="${r + (isBeingDragged ? 9 : 5.5)}"
+                        fill="${isBeingDragged ? 'rgba(56, 189, 248, 0.35)' : 'rgba(56, 189, 248, 0.14)'}"
+                        stroke="${isBeingDragged ? '#38bdf8' : '#7dd3fc'}"
+                        stroke-width="${isBeingDragged ? 2 : 1.1}"
+                        stroke-dasharray="${isBeingDragged ? 'none' : '3,2'}"
+                        pointer-events="none" />`;
+                }
+
                 if (isJoint) {
                     html += `<circle cx="${p.u}" cy="${p.v}" r="${r + 2.2}" fill="rgba(56, 189, 248, 0.25)" pointer-events="none" />`;
                     html += `<circle cx="${p.u}" cy="${p.v}" r="${r}" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" pointer-events="none" />`;
                 } else {
-                    html += `<circle cx="${p.u}" cy="${p.v}" r="${r}" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5" pointer-events="none" />`;
+                    html += `<circle cx="${p.u}" cy="${p.v}" r="${r}" fill="${isBeingDragged ? '#38bdf8' : '#f59e0b'}" stroke="#0f172a" stroke-width="1.5" pointer-events="none" />`;
+                }
+
+                if (currentTool === 'move') {
+                    // Large invisible touch target directly on the node
+                    html += `<circle cx="${p.u}" cy="${p.v}" r="${hitR.toFixed(1)}" fill="transparent"
+                        style="cursor:grab"
+                        onmousedown="if(event.button===0){event.stopPropagation();startMovingNode(${n.id});}"
+                        ontouchstart="if(event.touches.length===1){event.preventDefault();event.stopPropagation();startMovingNode(${n.id});}" />`;
                 }
             });
 
@@ -1717,12 +1860,13 @@
 
             const onDown = (e) => {
                 if (e.touches && e.touches.length === 2) {
-                    e.preventDefault();
+                    if (e.cancelable) e.preventDefault();
                     const t1 = e.touches[0], t2 = e.touches[1];
                     camOrbit.pinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
                     camOrbit.isDragging = false;
                     return;
                 }
+                if (e.touches && e.cancelable) e.preventDefault();
                 camOrbit.isDragging = true;
                 camOrbit.lastX = e.touches ? e.touches[0].clientX : e.clientX;
                 camOrbit.lastY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -1731,7 +1875,7 @@
 
             const onMove = (e) => {
                 if (e.touches && e.touches.length === 2 && camOrbit.pinchDist) {
-                    e.preventDefault();
+                    if (e.cancelable) e.preventDefault();
                     const t1 = e.touches[0], t2 = e.touches[1];
                     const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
                     if (dist > 5) {
