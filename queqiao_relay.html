@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>嫦娥四號 × 鵲橋：太空中繼通訊實驗室</title>
+<style>
+/* =========================================================
+   老師可調參數（喺下面 CONFIG 物件）：
+   - hitTolerance：擊中容差（SVG 座標單位），愈大愈易成功
+   - earth / moon / relay：天體位置
+   - tasks[n].landerAngleDeg：着陸點極角（0°＝月背正右，正數向下）
+   - tasks[n].earthDefault / relayDefault：預設滑桿
+   - pulseSpeed：脈衝動畫速度
+   畫面：場景用 SVG（viewBox 0 0 960 560）繪製，會隨闊度縮放，圓形保持圓形。
+   ========================================================= */
+:root{--bg:#070b16;--panel:#0f1628;--panel-2:#141e35;--border:#24304d;--text:#e8eefc;--muted:#9aa8c7;--blue:#3aa0ff;--cyan:#4de0ff;--green:#3dd68c;--yellow:#ffd36b;--red:#ff5d6c}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:radial-gradient(1200px 700px at 20% 0%,#121a33 0%,var(--bg) 55%);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:hidden}
+.app{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;padding:12px 14px 18px;gap:10px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(180deg,#121a30,#0d1426);border:1px solid var(--border);border-radius:14px;padding:10px 14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:240px;flex:1}
+.brand .icon{width:34px;height:34px;flex:none;border-radius:10px;background:linear-gradient(135deg,#2f7bff,#55d0ff);display:grid;place-items:center;font-weight:800;color:#041018}
+.brand h1{margin:0;font-size:16px;font-weight:700}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--border);background:#10182c;color:var(--muted);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:13px}
+.tab.active{background:#1a3f78;color:#fff;border-color:#3a6fbf}
+.tab.done{border-color:#2f8a5a;color:#b7f0d0}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.9fr);gap:12px;align-items:start}
+.stage{background:linear-gradient(180deg,#0c1324,#090e1a);border:1px solid var(--border);border-radius:16px;overflow:hidden;position:relative;min-width:0}
+/* SVG 圖：闊度跟容器，高度按 viewBox 比例自動，圓形唔會變橢圓 */
+svg#sim{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.banner{position:absolute;left:14px;top:14px;z-index:3;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;display:none;max-width:min(420px,80%)}
+.banner.warn{display:block;background:rgba(120,30,45,.88);color:#ffd0d6;border:1px solid #ff6a7a}
+.banner.ok{display:block;background:rgba(18,90,55,.9);color:#d7ffe9;border:1px solid #3dd68c}
+/* 提示放喺圖下面，唔會遮住圖入面嘅嘢 */
+.hint-float{background:rgba(20,26,42,.92);border-top:1px solid #3a4666;padding:8px 12px;font-size:13px;line-height:1.5;color:#d7def2;white-space:normal;overflow-wrap:anywhere}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.card h2{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.mission{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:8px}
+.mission strong{color:var(--cyan)}
+.slider-row{margin:12px 0}
+.slider-row label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px}
+.slider-row label span.val{font-variant-numeric:tabular-nums;color:var(--yellow);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue);height:28px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button{border:0;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit}
+.btn-primary{background:linear-gradient(180deg,#3a8dff,#2a6fdb);color:#fff}
+.btn-secondary{background:#24314f;color:#dce6ff;border:1px solid #35507a}
+.btn-success{background:linear-gradient(180deg,#2fbf7a,#1f9a5e);color:#04140c}
+.btn-success:disabled{opacity:.45;cursor:not-allowed}
+.status-box{display:grid;gap:6px;font-size:13px}
+.status-row{display:flex;justify-content:space-between;gap:8px;background:#0c1426;border:1px solid #24304d;border-radius:10px;padding:8px 10px}
+.status-row .k{color:var(--muted)}
+.status-row .v{font-weight:700;text-align:right}
+.v.bad{color:var(--red)}.v.mid{color:var(--yellow)}.v.good{color:var(--green)}
+.layers label{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0;color:#d5def5}
+.layers input{width:16px;height:16px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.note{background:#0d1528;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.55}
+.note b{color:#dbe7ff}
+.note .num{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;background:#1c2b4d;color:#9ec5ff;font-weight:800;margin-right:6px}
+.foot{font-size:11px;color:#7f8eae;text-align:center;padding-top:2px}
+/* SVG 入面文字樣式 */
+svg text{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;paint-order:stroke;stroke:#070b16;stroke-width:5px;stroke-linejoin:round}
+svg .lbl-bg{fill:rgba(7,11,22,.72)}
+
+/* 平板／手機：控制台排喺圖下面 */
+@media (max-width:980px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .notes{grid-template-columns:minmax(0,1fr)}
+}
+/* 手機：減少邊距、加大掣同滑桿，方便撳 */
+@media (max-width:600px){
+  .app{padding:8px 4px 14px;gap:8px}
+  header.top{padding:8px 10px}
+  .brand{min-width:0}
+  .brand h1{font-size:15px}
+  .tabs{width:100%}
+  .tab{flex:1 1 auto;min-height:40px;padding:8px 8px;font-size:13px}
+  .banner{left:8px;top:8px;font-size:12px;padding:6px 9px;max-width:calc(100% - 16px)}
+  .btns button{flex:1 1 auto;min-height:44px;font-size:14px}
+  input[type=range]{height:40px}
+  .layers label{min-height:36px;font-size:14px;margin:2px 0}
+  .layers input{width:20px;height:20px}
+  .mission{font-size:14px}
+  /* 手機：狀態橫額放喺圖上面，唔遮住鵲橋標籤 */
+  .stage{display:flex;flex-direction:column}
+  .banner{position:static;max-width:none;margin:8px 8px 0;border-radius:8px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand">
+    <div class="icon">橋</div>
+    <div>
+      <h1>嫦娥四號 × 鵲橋：太空中繼通訊實驗室</h1>
+      <p>學習目標：明白月背無法直連地球，必須靠中繼衛星轉發訊號</p>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-task="1">任務 1 · 發現盲區</button>
+    <button class="tab" data-task="2">任務 2 · 對準轉發</button>
+    <button class="tab" data-task="3">任務 3 · 自由探索</button>
+  </div>
+</header>
+<div class="main">
+  <section class="stage">
+    <div id="banner" class="banner warn"></div>
+    <!-- 場景：全部用 SVG 元素 -->
+    <svg id="sim" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="地球、月球、鵲橋中繼衛星同嫦娥四號嘅通訊示意圖">
+      <defs>
+        <radialGradient id="gEarth" cx="35%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#7fe8ff"/><stop offset="0.45" stop-color="#2f8dff"/><stop offset="1" stop-color="#0b3a7a"/>
+        </radialGradient>
+        <radialGradient id="gMoon" cx="38%" cy="36%" r="70%">
+          <stop offset="0" stop-color="#c5c9d4"/><stop offset="0.6" stop-color="#8b91a1"/><stop offset="1" stop-color="#4a5160"/>
+        </radialGradient>
+        <linearGradient id="gShadow" x1="470" y1="0" x2="960" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="rgb(90,40,140)" stop-opacity="0"/>
+          <stop offset="0.25" stop-color="rgb(90,40,140)" stop-opacity="0.18"/>
+          <stop offset="1" stop-color="rgb(90,40,140)" stop-opacity="0.28"/>
+        </linearGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <rect x="0" y="0" width="960" height="560" fill="#070b16"/>
+      <g id="stars"></g>
+      <g id="grid"></g>
+      <polygon id="shadow" points="470,174 960,40 960,530 470,426" fill="url(#gShadow)"/>
+      <g id="direct"></g>
+      <g id="beams"></g>
+      <g id="earth"></g>
+      <g id="moon"></g>
+      <g id="lander"></g>
+      <g id="relay"></g>
+      <g id="handles"></g>
+      <g id="pulses"></g>
+      <g id="labels"></g>
+    </svg>
+    <div class="hint-float" id="hintFloat">提示：可拖曳滑桿，或喺圖上拖曳地球／鵲橋附近嘅方向把手。</div>
+  </section>
+  <aside class="side">
+    <div class="card">
+      <h2><span class="dot"></span><span id="taskTitle">任務 1：發現通訊盲區</span></h2>
+      <div class="mission" id="taskBrief"></div>
+      <div class="slider-row">
+        <label><span>地球發射角度</span><span class="val" id="earthVal">-8.0°</span></label>
+        <input id="earthAngle" type="range" min="-55" max="45" step="0.5" value="-8" />
+      </div>
+      <div class="slider-row">
+        <label><span>鵲橋轉發方向</span><span class="val" id="relayVal">90.0°</span></label>
+        <input id="relayAim" type="range" min="-160" max="160" step="0.5" value="90" />
+        <div style="font-size:11px;color:#8ea0c4;margin-top:4px">角度約定：0° 向右，90° 向下，−90° 向上（鵲橋要轉發返月球方向，通常約 110°–140°）</div>
+      </div>
+      <div class="btns">
+        <button class="btn-primary" id="btnPulse" type="button">發射測試脈衝</button>
+        <button class="btn-secondary" id="btnReset" type="button">重置本任務</button>
+        <button class="btn-success" id="btnPass" type="button" disabled>通過任務</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="dot" style="background:#3dd68c"></span>中繼狀態</h2>
+      <div class="status-box">
+        <div class="status-row"><span class="k">地球 → 鵲橋</span><span class="v bad" id="stEarth">未對準</span></div>
+        <div class="status-row"><span class="k">鵲橋接收</span><span class="v bad" id="stRecv">未收到</span></div>
+        <div class="status-row"><span class="k">鵲橋 → 嫦娥四號</span><span class="v bad" id="stFwd">未轉發到位</span></div>
+        <div class="status-row"><span class="k">嫦娥四號</span><span class="v bad" id="stLand">未收到</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="dot" style="background:#ffd36b"></span>顯示選項</h2>
+      <div class="layers">
+        <label><input type="checkbox" id="chkBeam" checked /> 連續波束預覽</label>
+        <label><input type="checkbox" id="chkGrid" checked /> 太空座標格</label>
+        <label><input type="checkbox" id="chkShadow" checked /> 月背通訊盲區陰影</label>
+        <label><input type="checkbox" id="chkDirect" checked /> 顯示直射嘗試線（被擋住）</label>
+        <label><input type="checkbox" id="chkLabels" checked /> 名稱標籤</label>
+      </div>
+    </div>
+  </aside>
+</div>
+<div class="notes">
+  <div class="note"><span class="num">01</span><b>點解要中繼？</b><br>月球自轉周期同公轉相同，地球永遠睇唔到月背。直射電波會被月球擋住，所以月背探測器要靠中繼衛星。</div>
+  <div class="note"><span class="num">02</span><b>鵲橋喺邊？</b><br>為嫦娥四號服務嘅係 2018 年發射嘅「鵲橋」，運行喺地月 L2 附近，同時睇到地球同月背。距離月球最近約 6.5 萬公里。</div>
+  <div class="note"><span class="num">03</span><b>鵲橋二號係接班人</b><br>鵲橋二號（約 2024）係後來接班衛星，環月大橢圓軌道，最近約 300 公里，設計壽命更長。本實驗模擬嘅係嫦娥四號同「鵲橋」中繼。</div>
+</div>
+<div class="foot">課堂互動程式 · 單檔 HTML（SVG） · 唔使安裝軟件 · 交畀老師試用後先部署</div>
+</div>
+<script>
+const CONFIG = {
+  hitTolerance: 16,
+  pulseSpeed: 220,
+  earth: { x: 120, y: 300, r: 56 },
+  moon:  { x: 470, y: 300, r: 96 },
+  // 鵲橋放喺月背之外、偏上：地球有直線可達，亦可睇到月背着陸點
+  relay: { x: 735, y: 95 },
+  tasks: {
+    1: {
+      title: "任務 1：發現通訊盲區",
+      brief: "直射月背會被月球擋住。請將地球訊號瞄準<strong>鵲橋中繼衛星</strong>，再調校<strong>轉發方向</strong>，令嫦娥四號收到訊號。",
+      landerAngleDeg: 28,
+      earthDefault: -8,
+      relayDefault: 90,
+      hint: "先令地球波束向上避開月球，擊中鵲橋；再將轉發方向對準月背着陸點。"
+    },
+    2: {
+      title: "任務 2：着陸點改變，重新對準",
+      brief: "嫦娥四號位置改變咗。同樣先對準鵲橋，再調轉發方向到新着陸點。記住：鵲橋係<strong>接收再轉發</strong>，唔係鏡子反射。",
+      landerAngleDeg: -18,
+      earthDefault: -10,
+      relayDefault: 90,
+      hint: "着陸點移咗向上。地球仍然瞄準鵲橋，轉發方向要跟住新位置調。"
+    },
+    3: {
+      title: "任務 3：自由探索",
+      brief: "試吓將地球訊號直接射向月背（會被擋住），再改用鵲橋中繼。可以關閉圖層，觀察盲區同波束。",
+      landerAngleDeg: 12,
+      earthDefault: 5,
+      relayDefault: 90,
+      hint: "自由探索：可先試直射，觀察「訊號被擋」；再用中繼完成通訊。"
+    }
+  }
+};
+
+const VIEW_W = 960, VIEW_H = 560;
+const SVGNS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("sim");
+const $ = (id) => document.getElementById(id);
+// 小工具：建立 SVG 元素
+function el(name, attrs, parent) {
+  const n = document.createElementNS(SVGNS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+function f1(v) { return Math.round(v * 10) / 10; }
+
+let task = 1;
+let earthAngle = CONFIG.tasks[1].earthDefault;
+let relayAim = CONFIG.tasks[1].relayDefault;
+let completed = { 1: false, 2: false, 3: false };
+let pulses = [];
+let dragMode = null;
+// 手機上圖縮細，標籤字要放大先睇得清楚（以 SVG 座標單位計）
+let labelSize = 22;
+
+function landerPos(angleDeg) {
+  const a = angleDeg * Math.PI / 180;
+  const m = CONFIG.moon;
+  return { x: m.x + m.r * Math.cos(a), y: m.y + m.r * Math.sin(a) };
+}
+function earthStation() {
+  const e = CONFIG.earth;
+  return { x: e.x + e.r, y: e.y };
+}
+function deg2rad(d) { return d * Math.PI / 180; }
+function rad2deg(r) { return r * 180 / Math.PI; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function norm(v) {
+  const L = Math.hypot(v.x, v.y) || 1;
+  return { x: v.x / L, y: v.y / L };
+}
+function rayCircleHit(origin, dir, circle) {
+  const ox = origin.x - circle.x;
+  const oy = origin.y - circle.y;
+  const b = ox * dir.x + oy * dir.y;
+  const c = ox * ox + oy * oy - circle.r * circle.r;
+  const disc = b * b - c;
+  if (disc < 0) return null;
+  const s = Math.sqrt(disc);
+  const t1 = -b - s;
+  const t2 = -b + s;
+  if (t1 > 0.5) return t1;
+  if (t2 > 0.5) return t2;
+  return null;
+}
+function earthDir() { const a = deg2rad(earthAngle); return { x: Math.cos(a), y: Math.sin(a) }; }
+function relayDir() { const a = deg2rad(relayAim); return { x: Math.cos(a), y: Math.sin(a) }; }
+
+function evaluate() {
+  const station = earthStation();
+  const relay = CONFIG.relay;
+  const lander = landerPos(CONFIG.tasks[task].landerAngleDeg);
+  const moon = CONFIG.moon;
+  const tol = CONFIG.hitTolerance;
+
+  const eDir = earthDir();
+  const moonHit = rayCircleHit(station, eDir, moon);
+  const toRelay = dist(station, relay);
+  const along = (relay.x - station.x) * eDir.x + (relay.y - station.y) * eDir.y;
+  const closest = { x: station.x + eDir.x * Math.max(0, along), y: station.y + eDir.y * Math.max(0, along) };
+  const miss = dist(closest, relay);
+  const blockedByMoon = moonHit !== null && moonHit < toRelay - 8;
+  const earthHitsRelay = !blockedByMoon && miss <= tol && along > 0;
+
+  let earthHint = null;
+  if (!earthHitsRelay) {
+    const angToRelay = rad2deg(Math.atan2(relay.y - station.y, relay.x - station.x));
+    if (blockedByMoon) {
+      if (earthAngle > angToRelay + 1) earthHint = "請將地球發射角度調向上（滑桿數值變細／更負）。";
+      else if (earthAngle < angToRelay - 1) earthHint = "請將地球發射角度調向下（滑桿數值變大／更正）。";
+      else earthHint = "訊號被月球擋住，請微調角度令波束擦過月球邊緣到達鵲橋。";
+    } else if (miss > tol) {
+      const delta = earthAngle - angToRelay;
+      if (Math.abs(delta) < 8) earthHint = "接近鵲橋目標，請微調地球發射角度。";
+      else if (delta > 0) earthHint = "波束偏下，請將地球發射角度調向上（數值變細）。";
+      else earthHint = "波束偏上，請將地球發射角度調向下（數值變大）。";
+    }
+  }
+
+  const rDir = relayDir();
+  const moonHit2 = rayCircleHit(relay, rDir, moon);
+  const toLander = dist(relay, lander);
+  const along2 = (lander.x - relay.x) * rDir.x + (lander.y - relay.y) * rDir.y;
+  const closest2 = { x: relay.x + rDir.x * Math.max(0, along2), y: relay.y + rDir.y * Math.max(0, along2) };
+  const miss2 = dist(closest2, lander);
+  const blocked2 = moonHit2 !== null && moonHit2 < toLander - tol;
+  const relayHitsLander = !blocked2 && miss2 <= tol && along2 > 0;
+
+  let relayHint = null;
+  if (earthHitsRelay && !relayHitsLander) {
+    const angToLander = rad2deg(Math.atan2(lander.y - relay.y, lander.x - relay.x));
+    const delta = relayAim - angToLander;
+    if (Math.abs(delta) < 10) relayHint = "接近嫦娥四號，請微調鵲橋轉發方向。";
+    else if (delta > 0) relayHint = "轉發偏下，請將轉發方向調向上（數值變細）。";
+    else relayHint = "轉發偏上，請將轉發方向調向下（數值變大）。";
+  }
+
+  const success = earthHitsRelay && relayHitsLander;
+  const dirDirect = norm({ x: lander.x - station.x, y: lander.y - station.y });
+  const directMoonHit = rayCircleHit(station, dirDirect, moon);
+  const directDist = dist(station, lander);
+
+  return {
+    station: station, relay: relay, lander: lander, eDir: eDir, rDir: rDir,
+    earthHitsRelay: earthHitsRelay, relayHitsLander: relayHitsLander, success: success,
+    blockedByMoon: blockedByMoon, miss: miss, miss2: miss2,
+    earthHint: earthHint, relayHint: relayHint,
+    moonHit: moonHit, moonHit2: moonHit2,
+    dirDirect: dirDirect, directMoonHit: directMoonHit, directDist: directDist,
+    angToRelay: rad2deg(Math.atan2(relay.y - station.y, relay.x - station.x)),
+    angToLander: rad2deg(Math.atan2(lander.y - relay.y, lander.x - relay.x))
+  };
+}
+
+function setStatusUI(ev) {
+  const banner = $("banner");
+  function paint(elx, text, cls) { elx.textContent = text; elx.className = "v " + cls; }
+  if (ev.earthHitsRelay) {
+    paint($("stEarth"), "已對準", "good");
+    paint($("stRecv"), "收到地球訊號", "good");
+  } else if (ev.blockedByMoon) {
+    paint($("stEarth"), "被月球擋住", "bad");
+    paint($("stRecv"), "未收到", "bad");
+  } else if (ev.miss < 40) {
+    paint($("stEarth"), "接近鵲橋", "mid");
+    paint($("stRecv"), "未收到", "bad");
+  } else {
+    paint($("stEarth"), "未對準", "bad");
+    paint($("stRecv"), "未收到", "bad");
+  }
+  if (ev.success) {
+    paint($("stFwd"), "已轉發到位", "good");
+    paint($("stLand"), "已收到訊號", "good");
+    banner.className = "banner ok";
+    banner.textContent = "通訊建立成功！鵲橋已轉發，嫦娥四號收到訊號。";
+    $("btnPass").disabled = false;
+  } else if (ev.earthHitsRelay) {
+    paint($("stFwd"), ev.miss2 < 40 ? "接近着陸點" : "轉發未到位", ev.miss2 < 40 ? "mid" : "bad");
+    paint($("stLand"), "未收到", "bad");
+    banner.className = "banner warn";
+    banner.textContent = "鵲橋已收到訊號，請調校轉發方向對準嫦娥四號。";
+    $("btnPass").disabled = true;
+  } else {
+    paint($("stFwd"), "等待接收", "bad");
+    paint($("stLand"), "未收到", "bad");
+    banner.className = "banner warn";
+    banner.textContent = ev.blockedByMoon ? "訊號被月球擋住！無法直達月背／鵲橋。" : "尚未建立中繼通訊。請先令地球訊號到達鵲橋。";
+    $("btnPass").disabled = true;
+  }
+  let hint = CONFIG.tasks[task].hint;
+  if (ev.success) hint = "成功：地球 → 鵲橋 → 嫦娥四號。可按「通過任務」。";
+  else if (ev.relayHint) hint = ev.relayHint;
+  else if (ev.earthHint) hint = ev.earthHint;
+  $("hintFloat").textContent = "提示：" + hint;
+}
+
+/* ---------- SVG 繪圖 ---------- */
+// 星空同座標格只建立一次
+function buildStatic() {
+  const stars = $("stars");
+  let s = 1;
+  for (let i = 0; i < 120; i++) {
+    s = (s * 16807) % 2147483647; const x = s % 960;
+    s = (s * 16807) % 2147483647; const y = s % 560;
+    s = (s * 16807) % 2147483647; const a = 0.25 + (s % 100) / 200;
+    const sz = (s % 3 === 0) ? 2 : 1;
+    el("rect", { x: x, y: y, width: sz, height: sz, fill: "rgba(220,230,255," + a + ")" }, stars);
+  }
+  const grid = $("grid");
+  for (let x = 0; x < VIEW_W; x += 40) el("line", { x1: x, y1: 0, x2: x, y2: VIEW_H, stroke: "rgba(80,100,150,0.18)" }, grid);
+  for (let y = 0; y < VIEW_H; y += 40) el("line", { x1: 0, y1: y, x2: VIEW_W, y2: y, stroke: "rgba(80,100,150,0.18)" }, grid);
+
+  const e = CONFIG.earth, m = CONFIG.moon;
+  const ge = $("earth");
+  el("circle", { cx: e.x, cy: e.y, r: e.r, fill: "url(#gEarth)", stroke: "rgba(150,210,255,0.7)", "stroke-width": 2 }, ge);
+  const st = earthStation();
+  el("circle", { cx: st.x, cy: st.y, r: 4, fill: "#fff" }, ge);
+
+  const gm = $("moon");
+  el("circle", { cx: m.x, cy: m.y, r: m.r, fill: "url(#gMoon)" }, gm);
+  el("line", { x1: m.x, y1: m.y - m.r - 8, x2: m.x, y2: m.y + m.r + 8, stroke: "rgba(255,255,255,0.45)", "stroke-dasharray": "5 5" }, gm);
+  [[-30, -20, 10], [25, 15, 8], [-10, 35, 7], [40, -35, 6]].forEach(function (a) {
+    el("circle", { cx: m.x + a[0], cy: m.y + a[1], r: a[2], fill: "rgba(60,65,80,0.35)" }, gm);
+  });
+}
+
+function drawLander(p) {
+  const g = $("lander");
+  clear(g);
+  const t = el("g", { transform: "translate(" + f1(p.x) + " " + f1(p.y) + ")" }, g);
+  el("rect", { x: -7, y: -5, width: 14, height: 10, fill: "#9aa3b5" }, t);
+  el("line", { x1: 0, y1: -5, x2: 0, y2: -16, stroke: "#ffd36b", "stroke-width": 2 }, t);
+  el("circle", { cx: 0, cy: -18, r: 3, fill: "#3dd68c" }, t);
+  el("circle", { cx: 0, cy: 0, r: 16, fill: "none", stroke: "rgba(61,214,140,0.7)", "stroke-width": 1.5 }, t);
+}
+
+function drawRelay(p, aimDir) {
+  const g = $("relay");
+  clear(g);
+  const body = el("g", { transform: "translate(" + p.x + " " + p.y + ")" }, g);
+  el("rect", { x: -8, y: -10, width: 16, height: 20, rx: 3, fill: "#e8eef8", stroke: "#ffd36b", "stroke-width": 2 }, body);
+  const ang = rad2deg(Math.atan2(aimDir.y, aimDir.x));
+  const panel = el("g", { transform: "rotate(" + f1(ang) + ")" }, body);
+  el("rect", { x: 6, y: -4, width: 22, height: 8, fill: "#ffd36b" }, panel);
+  const hx = p.x + aimDir.x * 48, hy = p.y + aimDir.y * 48;
+  el("line", { x1: p.x, y1: p.y, x2: f1(hx), y2: f1(hy), stroke: "rgba(255,211,107,0.7)", "stroke-width": 2 }, g);
+  el("circle", { cx: f1(hx), cy: f1(hy), r: 8, fill: "#ffd36b", stroke: "#fff", "stroke-width": 1.5 }, g);
+  // 透明大圓，方便手指撳
+  el("circle", { cx: f1(hx), cy: f1(hy), r: 22, fill: "transparent" }, g);
+}
+
+function drawHandles(ev) {
+  const g = $("handles");
+  clear(g);
+  const st = ev.station;
+  const hx = st.x + ev.eDir.x * 70, hy = st.y + ev.eDir.y * 70;
+  el("line", { x1: st.x, y1: st.y, x2: f1(hx), y2: f1(hy), stroke: "rgba(58,160,255,0.35)", "stroke-width": 2, "stroke-dasharray": "3 4" }, g);
+  el("circle", { cx: f1(hx), cy: f1(hy), r: 8, fill: "#3aa0ff", stroke: "#fff", "stroke-width": 1.5 }, g);
+  el("circle", { cx: f1(hx), cy: f1(hy), r: 22, fill: "transparent" }, g);
+}
+
+// 畫一條波束，撞月球就停
+// 記錄畫咗嘅線段，標籤要避開
+let drawnSegs = [];
+function beam(g, from, dir, color, maxLen, stopAtMoon, dash) {
+  let len = maxLen;
+  if (stopAtMoon) {
+    const hit = rayCircleHit(from, dir, CONFIG.moon);
+    if (hit !== null) len = Math.min(len, hit);
+  }
+  const attrs = {
+    x1: f1(from.x), y1: f1(from.y), x2: f1(from.x + dir.x * len), y2: f1(from.y + dir.y * len),
+    stroke: color, "stroke-width": 3.5, "stroke-linecap": "round", filter: "url(#glow)"
+  };
+  if (dash) { attrs["stroke-dasharray"] = dash; delete attrs.filter; }
+  el("line", attrs, g);
+  drawnSegs.push({ a: { x: from.x, y: from.y }, b: { x: from.x + dir.x * len, y: from.y + dir.y * len } });
+}
+
+function drawBeams(ev) {
+  const g = $("beams");
+  clear(g);
+  if (!$("chkBeam").checked) return;
+  if (ev.earthHitsRelay) {
+    beam(g, ev.station, ev.eDir, "rgba(58,160,255,0.95)", dist(ev.station, ev.relay), false);
+    if (ev.relayHitsLander) beam(g, ev.relay, ev.rDir, "rgba(61,214,140,0.95)", dist(ev.relay, ev.lander), false);
+    else beam(g, ev.relay, ev.rDir, "rgba(255,211,107,0.85)", 360, true);
+  } else {
+    beam(g, ev.station, ev.eDir, "rgba(255,93,108,0.9)", 520, true);
+    beam(g, ev.relay, ev.rDir, "rgba(255,211,107,0.35)", 220, true, "4 5");
+  }
+}
+
+/* ---------- 標籤：避開天體同其他標籤 ---------- */
+const labelBoxes = [];
+function textWidth(text) {
+  // 中文字闊度約等於字級，其他字元約 0.6
+  let w = 0;
+  for (const ch of text) w += (ch.charCodeAt(0) > 255 ? 1 : 0.6) * labelSize;
+  return w;
+}
+function textBox(text, x, y) {
+  const w = textWidth(text);
+  return { x: x - 3, y: y - labelSize, w: w + 6, h: labelSize * 1.35 };
+}
+function overlaps(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+function hitsCircle(box, c, pad) {
+  const nx = clamp(c.x, box.x, box.x + box.w), ny = clamp(c.y, box.y, box.y + box.h);
+  return Math.hypot(c.x - nx, c.y - ny) < c.r + pad;
+}
+// 線段有冇穿過長方形（加少少邊距）
+function segHitsBox(seg, box, pad) {
+  const bx = { x: box.x - pad, y: box.y - pad, w: box.w + pad * 2, h: box.h + pad * 2 };
+  const inside = (p) => p.x >= bx.x && p.x <= bx.x + bx.w && p.y >= bx.y && p.y <= bx.y + bx.h;
+  if (inside(seg.a) || inside(seg.b)) return true;
+  const edges = [
+    [{ x: bx.x, y: bx.y }, { x: bx.x + bx.w, y: bx.y }],
+    [{ x: bx.x + bx.w, y: bx.y }, { x: bx.x + bx.w, y: bx.y + bx.h }],
+    [{ x: bx.x + bx.w, y: bx.y + bx.h }, { x: bx.x, y: bx.y + bx.h }],
+    [{ x: bx.x, y: bx.y + bx.h }, { x: bx.x, y: bx.y }]
+  ];
+  const cross = (o, p, q) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+  for (const ed of edges) {
+    const c = ed[0], d = ed[1];
+    const d1 = cross(seg.a, seg.b, c), d2 = cross(seg.a, seg.b, d);
+    const d3 = cross(c, d, seg.a), d4 = cross(c, d, seg.b);
+    if (((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0))) return true;
+  }
+  return false;
+}
+// 目前顯示範圍（viewBox），標籤唔可以走出範圍
+let vb = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
+function boxFree(box, bodies) {
+  if (drawnSegs.some(function (s) { return segHitsBox(s, box, 3); })) return false;
+  if (box.x < vb.x + 4 || box.y < vb.y + 4 || box.x + box.w > vb.x + vb.w - 4 || box.y + box.h > vb.y + vb.h - 4) return false;
+  if (bodies.some(function (c) { return hitsCircle(box, c, 4); })) return false;
+  return !labelBoxes.some(function (b) { return overlaps(box, b); });
+}
+function placeLabel(text, candidates, color, bodies) {
+  let chosen = candidates[0];
+  for (const c of candidates) {
+    if (boxFree(textBox(text, c[0], c[1]), bodies)) { chosen = c; break; }
+  }
+  const box = textBox(text, chosen[0], chosen[1]);
+  labelBoxes.push(box);
+  const g = $("labels");
+  el("rect", { x: f1(box.x), y: f1(box.y), width: f1(box.w), height: f1(box.h), rx: 4, "class": "lbl-bg" }, g);
+  const t = el("text", { x: f1(chosen[0]), y: f1(chosen[1]), fill: color, "font-size": labelSize, "font-weight": 600 }, g);
+  t.textContent = text;
+  return box;
+}
+
+function bodiesFor(ev) {
+  const e = CONFIG.earth, m = CONFIG.moon, r = CONFIG.relay, L = ev.lander;
+  const st = ev.station;
+  return [
+    { x: e.x, y: e.y, r: e.r },
+    { x: m.x, y: m.y, r: m.r },
+    { x: L.x, y: L.y, r: 20 },
+    { x: r.x, y: r.y, r: 30 },
+    // 方向把手都要避開
+    { x: st.x + ev.eDir.x * 70, y: st.y + ev.eDir.y * 70, r: 10 },
+    { x: r.x + ev.rDir.x * 48, y: r.y + ev.rDir.y * 48, r: 10 }
+  ];
+}
+
+function drawLabels(ev) {
+  clear($("labels"));
+  labelBoxes.length = 0;
+  if (!$("chkLabels").checked) return;
+  const e = CONFIG.earth, m = CONFIG.moon, r = CONFIG.relay, L = ev.lander;
+  const bodies = bodiesFor(ev);
+  const s = labelSize;
+  placeLabel("地球（發射站）", [[e.x - 2.6 * s, e.y + e.r + s + 8], [e.x - 2.6 * s, e.y + e.r + 2 * s + 16], [e.x - 3.2 * s, e.y + e.r + 2 * s + 16]], "#dce6ff", bodies);
+  placeLabel("月球", [[m.x - s, m.y - m.r - 14]], "#dce6ff", bodies);
+  // 正面／背面標籤放喺月球下面，離開月球邊緣
+  const belowY = m.y + m.r + s + 14;
+  placeLabel("月球正面", [[m.x - 4.3 * s, belowY], [m.x - 4.3 * s, belowY + s + 6], [m.x - 5.4 * s, belowY]], "#dce6ff", bodies);
+  placeLabel("月球背面", [[m.x + 0.4 * s, belowY], [m.x + 0.4 * s, belowY + s + 6], [m.x + 1.4 * s, belowY]], "#dce6ff", bodies);
+  placeLabel("鵲橋中繼衛星", [[r.x - 6.6 * s, r.y + 6], [r.x - 6.6 * s, r.y - 16], [r.x - 3 * s, r.y - 30], [r.x + 36, r.y - 14], [r.x - 3 * s, r.y + 52]], "#ffd36b", bodies);
+  // 嫦娥四號：沿着陸點向外放，再試上下
+  const a = Math.atan2(L.y - m.y, L.x - m.x);
+  const ox = L.x + Math.cos(a) * 26, oy = L.y + Math.sin(a) * 26 + s * 0.4;
+  placeLabel("嫦娥四號", [[ox, oy], [ox, oy - s - 10], [ox, oy + s + 10], [L.x + 24, L.y + 34], [ox - 4 * s, oy + s + 14]], "#3dd68c", bodies);
+}
+
+function drawDirectAttempt(ev) {
+  const g = $("direct");
+  clear(g);
+  if (!$("chkDirect").checked) return;
+  const st = ev.station, dir = ev.dirDirect;
+  const hitLen = ev.directMoonHit || 40;
+  const to = { x: st.x + dir.x * hitLen, y: st.y + dir.y * hitLen };
+  el("line", { x1: f1(st.x), y1: f1(st.y), x2: f1(to.x), y2: f1(to.y), stroke: "rgba(255,93,108,0.75)", "stroke-width": 2, "stroke-dasharray": "6 6" }, g);
+  drawnSegs.push({ a: { x: st.x, y: st.y }, b: { x: to.x, y: to.y } });
+  el("path", { d: "M" + f1(to.x - 6) + " " + f1(to.y - 6) + "L" + f1(to.x + 6) + " " + f1(to.y + 6) + "M" + f1(to.x + 6) + " " + f1(to.y - 6) + "L" + f1(to.x - 6) + " " + f1(to.y + 6), stroke: "#ff5d6c", "stroke-width": 2.5 }, g);
+  if ($("chkLabels").checked) {
+    const bodies = bodiesFor(ev);
+    const mx = (st.x + to.x) / 2, my = (st.y + to.y) / 2;
+    const w = textWidth("直射被擋");
+    const s = labelSize;
+    // 候選位置：虛線下面、上面，同埋靠地球一邊；會避開所有線條
+    placeLabel("直射被擋", [
+      [mx - w / 2, my + s + 22],
+      [mx - w / 2 - 20, my + s + 40],
+      [st.x + 10, my + s + 30],
+      [mx - w / 2, my - 26],
+      [mx - w / 2, my + s + 64],
+      [to.x - w - 20, to.y + s + 30]
+    ], "rgba(255,180,190,0.98)", bodies);
+  }
+}
+
+function drawPulses(dt) {
+  const g = $("pulses");
+  clear(g);
+  const keep = [];
+  for (let i = 0; i < pulses.length; i++) {
+    const p = pulses[i];
+    p.t += (dt / 1000) * p.speed;
+    const pathLen = p.segs.reduce(function (a, s) { return a + s.len; }, 0);
+    if (p.t > pathLen + 20) continue;
+    let remain = p.t;
+    for (let j = 0; j < p.segs.length; j++) {
+      const seg = p.segs[j];
+      if (remain < 0) break;
+      const t = clamp(remain, 0, seg.len);
+      el("circle", { cx: f1(seg.from.x + seg.dir.x * t), cy: f1(seg.from.y + seg.dir.y * t), r: 5, fill: p.color, filter: "url(#glow)" }, g);
+      for (let k = 1; k <= 4; k++) {
+        const tt = t - k * 10;
+        if (tt < 0) break;
+        el("circle", { cx: f1(seg.from.x + seg.dir.x * tt), cy: f1(seg.from.y + seg.dir.y * tt), r: f1(Math.max(1, 3.5 - k * 0.4)), fill: p.color, opacity: f1(Math.max(0.05, 0.5 - k * 0.08)) * 1 }, g);
+      }
+      remain -= seg.len;
+      if (remain > 0 && seg.blocked) break;
+    }
+    keep.push(p);
+  }
+  pulses = keep;
+}
+
+// 按顯示闊度決定標籤字級：手機上放大，令縮細後仍睇得清
+// 手機：收窄 viewBox 左右空白，令場景喺窄螢幕上大啲；桌面保持原本範圍
+const VB_DESKTOP = { x: 0, y: 0, w: 960, h: 560 };
+const VB_PHONE = { x: 16, y: 36, w: 764, h: 494 };
+function updateViewBox() {
+  const phone = window.innerWidth <= 600;
+  const next = phone ? VB_PHONE : VB_DESKTOP;
+  if (next !== vb) {
+    vb = next;
+    svg.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h);
+  }
+}
+function updateLabelSize() {
+  updateViewBox();
+  const w = svg.getBoundingClientRect().width || VIEW_W;
+  const scale = w / vb.w;
+  // 目標：畫面上字大約 13–15px
+  labelSize = clamp(Math.round(13.5 / scale), 20, 34);
+}
+
+function render(dt) {
+  const ev = evaluate();
+  updateLabelSize();
+  drawnSegs = [];
+  $("grid").style.display = $("chkGrid").checked ? "" : "none";
+  $("shadow").style.display = $("chkShadow").checked ? "" : "none";
+  drawDirectAttempt(ev); // 先畫，標籤稍後會避開
+  // direct 標籤需要 labels 先建立，所以次序：清 labels → 畫其餘 → labels → direct 標籤
+  drawBeams(ev);
+  drawLander(ev.lander);
+  drawRelay(ev.relay, ev.rDir);
+  drawHandles(ev);
+  drawPulses(dt || 16);
+  drawLabels(ev);
+  // 重新畫直射線（標籤部分依賴 labelBoxes）
+  drawDirectAttempt(ev);
+  setStatusUI(ev);
+}
+
+function launchPulse() {
+  const ev = evaluate();
+  const segs = [];
+  if (ev.earthHitsRelay) {
+    segs.push({ from: ev.station, dir: ev.eDir, len: dist(ev.station, ev.relay), blocked: false });
+    if (ev.relayHitsLander) segs.push({ from: ev.relay, dir: ev.rDir, len: dist(ev.relay, ev.lander), blocked: false });
+    else { const hit = ev.moonHit2; segs.push({ from: ev.relay, dir: ev.rDir, len: hit !== null ? hit : 320, blocked: hit !== null }); }
+    pulses.push({ t: 0, speed: CONFIG.pulseSpeed, segs: segs, color: "#4de0ff" });
+  } else {
+    const hit = ev.moonHit;
+    segs.push({ from: ev.station, dir: ev.eDir, len: hit !== null ? hit : 420, blocked: true });
+    pulses.push({ t: 0, speed: CONFIG.pulseSpeed, segs: segs, color: "#ff5d6c" });
+  }
+}
+
+function loadTask(n) {
+  task = n;
+  const t = CONFIG.tasks[n];
+  earthAngle = t.earthDefault;
+  relayAim = t.relayDefault;
+  $("earthAngle").value = earthAngle;
+  $("relayAim").value = relayAim;
+  $("earthVal").textContent = earthAngle.toFixed(1) + "°";
+  $("relayVal").textContent = relayAim.toFixed(1) + "°";
+  $("taskTitle").textContent = t.title;
+  $("taskBrief").innerHTML = t.brief;
+  $("hintFloat").textContent = "提示：" + t.hint;
+  pulses = [];
+  document.querySelectorAll(".tab").forEach(function (btn) {
+    btn.classList.toggle("active", Number(btn.dataset.task) === n);
+    btn.classList.toggle("done", completed[Number(btn.dataset.task)]);
+  });
+  $("btnPass").disabled = true;
+}
+
+function syncSliders() {
+  earthAngle = Number($("earthAngle").value);
+  relayAim = Number($("relayAim").value);
+  $("earthVal").textContent = earthAngle.toFixed(1) + "°";
+  $("relayVal").textContent = relayAim.toFixed(1) + "°";
+}
+
+$("earthAngle").addEventListener("input", syncSliders);
+$("relayAim").addEventListener("input", syncSliders);
+$("btnPulse").addEventListener("click", launchPulse);
+$("btnReset").addEventListener("click", function () { loadTask(task); });
+$("btnPass").addEventListener("click", function () {
+  const ev = evaluate();
+  if (!ev.success) return;
+  completed[task] = true;
+  document.querySelectorAll(".tab").forEach(function (btn) {
+    btn.classList.toggle("done", completed[Number(btn.dataset.task)]);
+  });
+  if (task < 3) loadTask(task + 1);
+  else alert("三個任務都完成！你已經明白鵲橋中繼嘅重要性：月背無法直連地球，必須接收再轉發。");
+});
+document.querySelectorAll(".tab").forEach(function (btn) {
+  btn.addEventListener("click", function () { loadTask(Number(btn.dataset.task)); });
+});
+
+/* ---------- 拖曳方向把手（滑鼠同觸控都用 pointer 事件） ---------- */
+function svgPos(evt) {
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const m = svg.getScreenCTM();
+  if (!m) return { x: 0, y: 0 };
+  const p = pt.matrixTransform(m.inverse());
+  return { x: p.x, y: p.y };
+}
+svg.addEventListener("pointerdown", function (evt) {
+  const p = svgPos(evt);
+  const st = earthStation();
+  const ev = evaluate();
+  const earthHandle = { x: st.x + ev.eDir.x * 70, y: st.y + ev.eDir.y * 70 };
+  const relayHandle = { x: ev.relay.x + ev.rDir.x * 48, y: ev.relay.y + ev.rDir.y * 48 };
+  // 手機上圖縮細，容差按比例放大，手指都撳得中
+  const scale = (svg.getBoundingClientRect().width || VIEW_W) / VIEW_W;
+  const grab = Math.max(20, 22 / scale);
+  if (dist(p, earthHandle) < grab || dist(p, st) < 30) dragMode = "earth";
+  else if (dist(p, relayHandle) < grab || dist(p, ev.relay) < 26) dragMode = "relay";
+  else dragMode = null;
+  if (dragMode) {
+    evt.preventDefault();
+    try { svg.setPointerCapture(evt.pointerId); } catch (e) {}
+  }
+});
+svg.addEventListener("pointermove", function (evt) {
+  if (!dragMode) return;
+  evt.preventDefault();
+  const p = svgPos(evt);
+  if (dragMode === "earth") {
+    const st = earthStation();
+    let ang = rad2deg(Math.atan2(p.y - st.y, p.x - st.x));
+    ang = clamp(ang, -55, 45);
+    earthAngle = Math.round(ang * 2) / 2;
+    $("earthAngle").value = earthAngle;
+    $("earthVal").textContent = earthAngle.toFixed(1) + "°";
+  } else if (dragMode === "relay") {
+    const r = CONFIG.relay;
+    let ang = rad2deg(Math.atan2(p.y - r.y, p.x - r.x));
+    ang = clamp(ang, -160, 160);
+    relayAim = Math.round(ang * 2) / 2;
+    $("relayAim").value = relayAim;
+    $("relayVal").textContent = relayAim.toFixed(1) + "°";
+  }
+});
+function endDrag() { dragMode = null; }
+svg.addEventListener("pointerup", endDrag);
+svg.addEventListener("pointercancel", endDrag);
+
+let last = performance.now();
+function loop(now) {
+  const dt = now - last;
+  last = now;
+  render(dt);
+  requestAnimationFrame(loop);
+}
+
+buildStatic();
+loadTask(1);
+requestAnimationFrame(loop);
+
+// 供自動化測試用
+window.__queqiao = {
+  evaluate: evaluate,
+  loadTask: loadTask,
+  setAngles: function (e, r) {
+    earthAngle = e; relayAim = r;
+    $("earthAngle").value = e; $("relayAim").value = r;
+    $("earthVal").textContent = Number(e).toFixed(1) + "°";
+    $("relayVal").textContent = Number(r).toFixed(1) + "°";
+  },
+  getState: function () {
+    const ev = evaluate();
+    return {
+      task: task, earthAngle: earthAngle, relayAim: relayAim,
+      success: ev.success, earthHitsRelay: ev.earthHitsRelay, relayHitsLander: ev.relayHitsLander,
+      angToRelay: ev.angToRelay, angToLander: ev.angToLander,
+      labelSize: labelSize,
+      completed: Object.assign({}, completed)
+    };
+  }
+};
+</script>
+</body>
+</html>
