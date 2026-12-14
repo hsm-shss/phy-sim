@@ -1,699 +1,1727 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>中三光學 第25題：折射定律與視深｜逐步解題</title>
-<style>
-  /* ---------- 版面樣式 ---------- */
-  :root{
-    --ink:#1f2937; --muted:#5b6472; --line:#d8dee8;
-    --accent:#0f5fa8; --accent2:#e8f1fb;
-    --sol:#c2185b;          /* 題解（與課本題解相同的桃紅色） */
-    --water:#fbe3ef;        /* 水 */
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    font-family:"Noto Sans CJK HK","Noto Sans HK","PingFang HK","Microsoft JhengHei","Heiti TC",sans-serif;
-    color:var(--ink); background:#f4f7fb; line-height:1.55;
-  }
-  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px}
-  .tag{display:inline-block;font-size:.85rem;color:var(--accent);background:var(--accent2);
-       border-radius:999px;padding:2px 10px;margin-bottom:4px}
-  h1{font-size:1.35rem;margin:2px 0 0}
-  main{max-width:1280px;margin:0 auto;padding:14px}
-  .question{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
-  .question p{margin:4px 0}
-  .question .sub{padding-left:1.6em}
-  .qno{font-weight:700}
-
-  /* 桌面：左圖右解題；窄屏幕：上下排列 */
-  .layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
-  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
-  .diagram-card{position:sticky;top:8px}
-  svg#diagram{display:block;width:100%;height:auto}
-
-  /* 控制列 */
-  .controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px}
-  button{font:inherit;font-size:1.05rem;min-height:46px;min-width:104px;padding:8px 16px;border-radius:10px;
-         border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
-  button.secondary{background:#fff;color:var(--accent)}
-  button:disabled{opacity:.4;cursor:default}
-  button:focus-visible{outline:3px solid #f6b400;outline-offset:2px}
-  .indicator{font-weight:700;min-width:96px;text-align:center}
-  .dots{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
-  .dots button{min-width:34px;min-height:34px;padding:0;border-radius:50%;font-size:.9rem;
-               background:#fff;color:var(--accent);border-width:1.5px}
-  .dots button.done{background:var(--accent2)}
-  .dots button.current{background:var(--accent);color:#fff}
-
-  /* 解題步驟 */
-  .steps{list-style:none;margin:0;padding:0}
-  .steps li{border-left:4px solid transparent;padding:8px 10px;border-radius:8px;margin-bottom:6px}
-  .steps li.current{border-left-color:var(--sol);background:#fdf2f7}
-  .steps li.future{color:#9aa3af}
-  .steps h2{font-size:1.05rem;margin:0 0 4px}
-  .steps li.future h2{color:#9aa3af}
-  .work{color:var(--sol);font-size:1.08rem}
-  .work p{margin:3px 0}
-  .note{color:var(--muted);font-size:.95rem;margin:4px 0}
-  .concl{font-weight:700}
-  /* 分數 */
-  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.15}
-  .frac>span{padding:0 4px}
-  .frac>span:first-child{border-bottom:1.5px solid currentColor}
-  .eq{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding-left:1.2em}
-  .hint{font-size:.9rem;color:var(--muted);text-align:center;margin-top:6px}
-
-  /* 動畫控制 */
-  .anim{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
-  .anim-title{font-weight:700;text-align:center;color:#9a3412;font-size:.98rem}
-  .anim-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:6px}
-  .anim-controls button{background:#c2410c;border-color:#c2410c;min-width:0;padding:8px 14px}
-  .anim-controls button.pause{background:#fff;color:#c2410c}
-  .anim-status{margin:8px 4px 0;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;
-               color:#7c2d12;font-size:.98rem;min-height:2.6em}
-  .anim-status:empty{display:none}
-  footer{max-width:1280px;margin:0 auto;padding:4px 14px 18px;color:var(--muted);font-size:.9rem}
-
-  @media (max-width:860px){
-    .layout{grid-template-columns:1fr}
-    .diagram-card{position:static}
-    h1{font-size:1.15rem}
-    main{padding:10px}
-  }
-  @media (max-width:420px){
-    button{min-width:92px;padding:8px 12px}
-    .work{font-size:1.02rem}
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中三光學 第25題：折射定律與視深｜全步驟互動動畫</title>
+  <!-- 載入 Tailwind CSS 以建立現代化響應式版面 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* 基礎字體與數學分式、SVG 關鍵幀動畫 */
+    body {
+      font-family: "Inter", "Noto Sans TC", "Noto Sans CJK HK", "PingFang HK", "Microsoft JhengHei", sans-serif;
+    }
+    /* 直式數學分數（離線及任何瀏覽器皆穩定顯示） */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      margin: 0 4px;
+      line-height: 1.15;
+      font-size: 0.95em;
+    }
+    .frac > span {
+      padding: 0 5px;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.6px solid currentColor;
+    }
+    /* SVG 虛像脈衝光環動畫 */
+    @keyframes pulseRing {
+      0%   { r: 9;  opacity: 0.95; stroke-width: 3.5; }
+      100% { r: 26; opacity: 0;    stroke-width: 1; }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.35s ease-out infinite;
+    }
+    /* 自訂進度條外觀 */
+    input[type="range"] {
+      accent-color: #0284c7;
+    }
+  </style>
 </head>
-<body>
-<header>
-  <span class="tag">中三光學　2.1 折射定律</span>
-  <h1>第 25 題：彈珠的視深｜逐步解題</h1>
-</header>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
 
-<main>
-  <!-- 題目 -->
-  <section class="question" aria-label="題目">
-    <p><span class="qno">25.</span> 水面下 10 cm 處有一枚彈珠。浩輝從水面上望向彈珠。來自彈珠的光線從水中出射至空氣並進入浩輝眼中，折射角為 11°。</p>
-    <p class="sub">(a) 計算光線在水中的入射角。（已知：水的折射率 = 1.33）</p>
-    <p class="sub">(b) 估算彈珠的視深。假設彈珠可視為點物體，且它的像在物的正上方形成。</p>
-  </section>
-
-  <div class="layout">
-    <!-- 左：SVG 圖 + 控制 -->
-    <section class="card diagram-card" aria-label="光路圖">
-      <svg id="diagram" viewBox="0 -24 640 684" role="img" aria-labelledby="svgTitle">
-        <title id="svgTitle">彈珠視深的光路圖</title>
-        <defs>
-          <!-- 光線箭頭 -->
-          <marker id="arrowRay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill="#c2185b"/>
-          </marker>
-          <!-- 尺寸線兩端箭頭 -->
-          <marker id="dimA" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M10,0 L0,5 L10,10 z" fill="#c2185b"/>
-          </marker>
-          <marker id="dimB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#c2185b"/>
-          </marker>
-        </defs>
-        <!-- 圖形由 JavaScript 按計算出的角度繪製 -->
-        <g id="scene"></g>
-        <!-- 動畫圖層：光點、反向延長線（由 JavaScript 控制） -->
-        <g id="animLayer" pointer-events="none"></g>
-      </svg>
-
-      <div class="controls">
-        <button id="prev" class="secondary" type="button">◀ 上一步</button>
-        <span class="indicator" id="indicator" aria-live="polite">步驟 1 / 8</span>
-        <button id="next" type="button">下一步 ▶</button>
-        <button id="reset" class="secondary" type="button">重設</button>
+  <!-- 頂部標題列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+      <div class="min-w-0">
+        <span class="inline-block text-xs font-bold tracking-wide text-sky-700 bg-sky-100 rounded-full px-3 py-0.5 mb-1">
+          中三光學　2.1 折射定律
+        </span>
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+          第 25 題：彈珠的視深｜全步驟互動動畫與模擬
+        </h1>
       </div>
-      <div class="dots" id="dots" aria-label="跳到某一步"></div>
-      <p class="hint">提示：可用鍵盤 ← → 方向鍵切換步驟。</p>
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-xl border-2 border-sky-600 text-sky-700 bg-white hover:bg-sky-50 font-bold text-sm transition whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-amber-400">
+          ← 返回主頁
+        </a>
+      </div>
+    </div>
+  </header>
 
-      <div class="anim" aria-label="動畫">
-        <div class="anim-title">動畫：光線方向與虛像的反向延長</div>
-        <div class="anim-controls">
-          <button id="playRay" type="button">▶ 播放光線</button>
-          <button id="playBack" type="button">▶ 播放反向延長</button>
-          <button id="playAll" type="button">▶▶ 播放全部</button>
-          <button id="pauseAnim" class="pause" type="button" disabled>⏸ 暫停</button>
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 flex-1">
+    <!-- 模式切換列 -->
+    <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+      <div class="inline-flex bg-slate-200/80 p-1 rounded-xl gap-1" role="tablist" aria-label="功能模式">
+        <button id="tabStep" type="button" role="tab" aria-selected="true"
+                class="min-h-[38px] px-4 py-1.5 rounded-lg text-sm font-bold transition bg-white text-sky-700 shadow-sm">
+          📖 逐步解題動畫（第 25 題）
+        </button>
+        <button id="tabExplore" type="button" role="tab" aria-selected="false"
+                class="min-h-[38px] px-4 py-1.5 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">
+          🔬 自由探索實驗
+        </button>
+      </div>
+      <div class="text-xs text-slate-500 hidden sm:block">
+        快捷鍵：<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">→</kbd> 切換步驟，
+        <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">Space</kbd> 暫停／播放動畫
+      </div>
+    </div>
+
+    <!-- 題目區（逐步解題模式顯示） -->
+    <section id="questionBox" class="bg-white border border-slate-200 rounded-2xl px-4 py-3 mb-4 shadow-sm text-sm sm:text-base" aria-label="題目">
+      <p class="my-0.5"><span class="font-extrabold text-sky-700">25.</span> 水面下 10 cm 處有一枚彈珠。浩輝從水面上望向彈珠。來自彈珠的光線從水中出射至空氣並進入浩輝眼中，折射角為 11°。</p>
+      <p class="my-0.5 pl-6 text-slate-700">(a) 計算光線在水中的入射角。（已知：水的折射率 = 1.33）</p>
+      <p class="my-0.5 pl-6 text-slate-700">(b) 估算彈珠的視深。假設彈珠可視為點物體，且它的像在物的正上方形成。</p>
+    </section>
+
+    <!-- 主雙欄版面：左圖右文字 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- 左欄：互動 SVG 光路圖 + 步驟與動畫控制台 -->
+      <section class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm lg:sticky lg:top-20" aria-label="光路圖與動畫控制">
+        <!-- 圖例與比例切換 -->
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+          <div class="flex items-center gap-3 flex-wrap text-xs font-semibold text-slate-600" aria-label="圖例">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-0.5 bg-red-600 rounded inline-block"></span>實際光線
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 border-t-2 border-dashed border-blue-600 inline-block"></span>反向延長線（虛像）
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 border-t-2 border-dashed border-slate-500 inline-block"></span>法線／豎直線
+            </span>
+          </div>
+          <div id="scaleToggle" class="inline-flex border border-slate-200 rounded-full overflow-hidden bg-slate-50" aria-label="圖形比例切換">
+            <button type="button" data-scale="schematic" class="px-3 py-1 text-xs font-bold transition bg-sky-600 text-white">
+              示意放大角
+            </button>
+            <button type="button" data-scale="true" class="px-3 py-1 text-xs font-bold transition text-slate-600 hover:bg-slate-100">
+              真實 1:1 比例
+            </button>
+          </div>
         </div>
-        <p class="anim-status" id="animStatus" aria-live="polite"></p>
+
+        <!-- SVG 畫布容器 -->
+        <div class="relative border border-slate-200 rounded-xl overflow-hidden bg-white">
+          <span id="scaleBadge" class="absolute right-2.5 top-2.5 z-10 bg-white/90 backdrop-blur border border-slate-200 rounded-lg px-2.5 py-0.5 text-[11px] font-bold text-slate-600 pointer-events-none shadow-sm">
+            示意放大角（水平拉闊，幾何關係不變）
+          </span>
+          <svg id="diagram" viewBox="0 0 640 520" class="block w-full h-auto select-none" role="img" aria-labelledby="svgTitle">
+            <title id="svgTitle">彈珠視深的光路圖</title>
+            <defs>
+              <!-- 淺藍水體漸層 -->
+              <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="100%" stop-color="#bae6fd"/>
+              </linearGradient>
+              <!-- 空氣背景漸層 -->
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#ffffff"/>
+              </linearGradient>
+              <!-- 實際光線箭頭（鮮紅） -->
+              <marker id="arrowRay" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="#dc2626"/>
+              </marker>
+              <!-- 垂直輔助光線箭頭（橙） -->
+              <marker id="arrowVertRay" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="#ea580c"/>
+              </marker>
+              <!-- 浮起指示箭頭（靛藍） -->
+              <marker id="arrowLift" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L10,5 L0,9 z" fill="#4f46e5"/>
+              </marker>
+              <!-- 灰色尺寸線箭頭 -->
+              <marker id="dimS" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M10,1 L0,5 L10,9 z" fill="#475569"/>
+              </marker>
+              <marker id="dimE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L10,5 L0,9 z" fill="#475569"/>
+              </marker>
+              <!-- 藍色視深尺寸箭頭 -->
+              <marker id="dimVirtS" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M10,1 L0,5 L10,9 z" fill="#2563eb"/>
+              </marker>
+              <marker id="dimVirtE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L10,5 L0,9 z" fill="#2563eb"/>
+              </marker>
+              <!-- 琥珀金 x 尺寸箭頭 -->
+              <marker id="dimGoldS" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M10,1 L0,5 L10,9 z" fill="#b45309"/>
+              </marker>
+              <marker id="dimGoldE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L10,5 L0,9 z" fill="#b45309"/>
+              </marker>
+              <!-- 翠綠 x 尺寸箭頭 -->
+              <marker id="dimGreenS" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M10,1 L0,5 L10,9 z" fill="#047857"/>
+              </marker>
+              <marker id="dimGreenE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L10,5 L0,9 z" fill="#047857"/>
+              </marker>
+            </defs>
+            <!-- 靜態幾何底層 -->
+            <g id="scene"></g>
+            <!-- 動態教學動畫疊層（每步皆有專屬動畫） -->
+            <g id="animLayer" pointer-events="none"></g>
+          </svg>
+        </div>
+
+        <!-- 步驟切換與全步驟動畫控制區（逐步解題模式） -->
+        <div id="stepControlsWrap" class="mt-3">
+          <!-- 上一步 / 下一步 -->
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button id="prev" type="button" class="min-h-[40px] px-4 py-1.5 rounded-xl border-2 border-sky-600 bg-white text-sky-700 hover:bg-sky-50 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+              ◀ 上一步
+            </button>
+            <span id="indicator" class="font-extrabold text-sm text-slate-800 min-w-[88px] text-center" aria-live="polite">
+              步驟 1 / 8
+            </span>
+            <button id="next" type="button" class="min-h-[40px] px-4 py-1.5 rounded-xl border-2 border-sky-600 bg-sky-600 text-white hover:bg-sky-700 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+              下一步 ▶
+            </button>
+            <button id="reset" type="button" class="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-200 font-bold text-sm transition">
+              重設
+            </button>
+          </div>
+
+          <!-- 步驟圓點列 -->
+          <div id="dots" class="flex gap-1.5 justify-center mt-2.5 flex-wrap" aria-label="跳到指定步驟"></div>
+
+          <!-- 全步驟通用動畫控制台（步驟 1–8 自動播放並可隨時重播／拖曳） -->
+          <div id="animPanel" class="mt-3 pt-3 border-t border-dashed border-slate-200" aria-label="本步教學動畫控制">
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+              <span id="animPanelTitle" class="font-extrabold text-xs sm:text-sm text-blue-900">
+                🎬 步驟動畫演示
+              </span>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
+                切換步驟時自動播放
+              </span>
+            </div>
+
+            <!-- 通用動畫按鈕列 -->
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              <button id="btnReplay" type="button" class="min-h-[36px] px-3.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition">
+                ↻ 重播本步動畫
+              </button>
+              <button id="btnPause" type="button" class="min-h-[36px] px-3.5 py-1 rounded-lg border border-blue-300 bg-white hover:bg-blue-50 text-blue-700 font-bold text-xs sm:text-sm transition disabled:opacity-40">
+                ⏸ 暫停
+              </button>
+              <!-- 步驟 5 專屬分段按鈕 -->
+              <span id="step5ExtraBtns" class="inline-flex items-center gap-1.5 flex-wrap" hidden>
+                <button id="playRayOnly" type="button" class="min-h-[36px] px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs transition">
+                  ▶ 只看光線行進
+                </button>
+                <button id="playBackOnly" type="button" class="min-h-[36px] px-3 py-1 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs transition">
+                  ▶ 只看視線反向延長
+                </button>
+              </span>
+            </div>
+
+            <!-- 進度拖曳條（Scrubber） -->
+            <div class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 mt-2.5 text-xs font-bold text-slate-500">
+              <label for="animScrub">進度</label>
+              <input id="animScrub" type="range" min="0" max="1000" value="0" class="w-full cursor-pointer">
+              <span id="animPct" class="font-mono min-w-[36px] text-right">0%</span>
+            </div>
+
+            <!-- 步驟 5 專屬選項：第二條垂直光線 -->
+            <label id="vertRayWrap" class="inline-flex items-center gap-2 mt-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer" hidden>
+              <input type="checkbox" id="chkVertRay" class="rounded border-slate-300 w-4 h-4">
+              顯示第二條垂直光線（0° 不偏折，說明為何虛像在彈珠正上方）
+            </label>
+
+            <!-- 步驟 7 專屬焦點拆解按鈕 -->
+            <div id="triPanel" class="mt-2.5 pt-2.5 border-t border-slate-100" hidden>
+              <div class="text-xs font-bold text-slate-600 mb-1.5 text-center">📐 手動拆解兩個直角三角形與對頂角：</div>
+              <div id="triControls" class="flex gap-1.5 flex-wrap justify-center">
+                <button type="button" data-tri="both" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-900 bg-slate-900 text-white transition">同時比較</button>
+                <button type="button" data-tri="gold" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-amber-50 transition">只看黃色（實深 10 cm）</button>
+                <button type="button" data-tri="green" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-emerald-50 transition">只看綠色（視深）</button>
+                <button type="button" data-tri="vert" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-blue-50 transition">強調對頂角 11°</button>
+              </div>
+            </div>
+
+            <!-- 即時動畫字幕 -->
+            <p id="animStatus" class="mt-2.5 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-950 text-xs sm:text-sm leading-relaxed min-h-[2.6rem]" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右欄 A：逐步解題清單 -->
+      <section id="stepsCard" class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm" aria-label="解題步驟">
+        <ol id="steps" class="space-y-2 list-none m-0 p-0"></ol>
+      </section>
+
+      <!-- 右欄 B：自由探索實驗面板 -->
+      <section id="exploreCard" class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm" aria-label="自由探索實驗" hidden>
+        <h2 class="text-base sm:text-lg font-extrabold text-sky-800 mb-1">🔬 自由探索：角度與介質如何影響視深？</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mb-3">拖動滑桿改變浩輝望向彈珠的角度或液體折射率，觀察光線偏折與虛像位置的即時變化（此模式採真實 1:1 比例）。</p>
+
+        <div class="space-y-3">
+          <!-- 觀察角度 -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between items-center text-sm font-bold mb-1.5">
+              <label for="expAngle">空氣中的折射角 <i>θ</i><sub>空氣</sub>（觀察斜度）</label>
+              <span id="expAngleVal" class="font-mono text-sky-700">11°</span>
+            </div>
+            <input id="expAngle" type="range" min="5" max="65" step="1" value="11" class="w-full cursor-pointer">
+          </div>
+
+          <!-- 折射率 -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between items-center text-sm font-bold mb-1.5">
+              <label for="expN">介質折射率 <i>n</i></label>
+              <span id="expNVal" class="font-mono text-sky-700">1.33（水）</span>
+            </div>
+            <input id="expN" type="range" min="1.10" max="2.45" step="0.01" value="1.33" class="w-full cursor-pointer">
+            <div id="mediumPresets" class="flex gap-1.5 flex-wrap mt-2">
+              <button type="button" data-n="1.33" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-600 bg-sky-600 text-white transition">水 (1.33)</button>
+              <button type="button" data-n="1.50" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">玻璃 (1.50)</button>
+              <button type="button" data-n="1.62" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">重玻璃 (1.62)</button>
+              <button type="button" data-n="2.42" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">鑽石 (2.42)</button>
+            </div>
+          </div>
+
+          <!-- 實深 -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between items-center text-sm font-bold mb-1.5">
+              <label for="expDepth">實深 <i>d</i></label>
+              <span id="expDepthVal" class="font-mono text-sky-700">10.0 cm</span>
+            </div>
+            <input id="expDepth" type="range" min="5" max="15" step="0.5" value="10" class="w-full cursor-pointer">
+          </div>
+        </div>
+
+        <!-- 數據卡片 -->
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500">介質中入射角 <i>θ</i><sub>介質</sub></div>
+            <div id="outThetaW" class="font-mono text-lg font-extrabold text-slate-800 mt-0.5">8.25°</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500">水平距離 <i>x</i></div>
+            <div id="outX" class="font-mono text-lg font-extrabold text-slate-800 mt-0.5">1.45 cm</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-300">
+            <div class="text-[11px] font-bold text-blue-700">精確視深（<i>x</i> / tan <i>θ</i>）</div>
+            <div id="outAD" class="font-mono text-lg font-extrabold text-blue-700 mt-0.5">7.46 cm</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500">小角近似（<i>d</i> / <i>n</i>）</div>
+            <div id="outApprox" class="font-mono text-lg font-extrabold text-slate-800 mt-0.5">7.52 cm</div>
+          </div>
+        </div>
+
+        <div id="expInsight" class="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm leading-relaxed"></div>
+
+        <div class="mt-3 text-right">
+          <button id="btnExpReset" type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+            重設回第 25 題數值
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 延伸思考摺疊框（已徹底改為純 HTML 數學排版，無任何原始 LaTeX 語法） -->
+    <details class="mt-4 bg-white border border-slate-200 rounded-2xl px-4 py-2 shadow-sm group" open>
+      <summary class="cursor-pointer font-extrabold text-sky-800 py-2 text-sm sm:text-base select-none list-none flex items-center justify-between">
+        <span>💡 延伸思考：為甚麼直接用「視深 = 實深 ÷ <i>n</i>」算出來是 7.52 cm，而不是 7.46 cm？</span>
+        <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full group-open:hidden">展開閱讀</span>
+        <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full hidden group-open:inline">收起</span>
+      </summary>
+      <div class="pb-3 pt-1 text-sm text-slate-700 space-y-2.5 border-t border-slate-100">
+        <p class="leading-relaxed">
+          公式
+          <span class="inline-flex items-center font-bold text-sky-900 bg-sky-50 px-2 py-0.5 rounded-lg mx-1">
+            視深 ≈ <span class="frac"><span>實深</span><span><i>n</i></span></span>
+          </span>
+          是基於<strong>近垂直觀察（極小角度近似：sin <i>θ</i> ≈ tan <i>θ</i>）</strong>推導出來的。
+          在本題中，空氣折射角為 <strong>11°</strong>，屬於較小角度，所以小角近似值
+          <span class="font-mono font-bold text-slate-900">10 ÷ 1.33 = 7.52 cm</span>
+          與精確三角計算結果
+          <span class="font-mono font-bold text-blue-700">7.46 cm</span>
+          非常接近（相差不足 1%）。
+        </p>
+
+        <!-- 清晰角度誤差對照表 -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse bg-slate-50 rounded-xl overflow-hidden border border-slate-200">
+            <thead>
+              <tr class="bg-sky-50 text-sky-900 text-left">
+                <th class="px-3 py-2 font-bold border-b border-slate-200">觀察角度 <i>θ</i><sub>空氣</sub></th>
+                <th class="px-3 py-2 font-bold border-b border-slate-200">精確視深（三角計算）</th>
+                <th class="px-3 py-2 font-bold border-b border-slate-200">小角近似（<i>d</i> ÷ <i>n</i>）</th>
+                <th class="px-3 py-2 font-bold border-b border-slate-200">視覺現象</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-white">
+                <td class="px-3 py-2 font-mono font-bold">11°（本題）</td>
+                <td class="px-3 py-2 font-mono font-bold text-blue-700">7.46 cm</td>
+                <td class="px-3 py-2 font-mono text-slate-600">7.52 cm</td>
+                <td class="px-3 py-2 text-slate-600">極接近（誤差約 0.8%）</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-bold">30°</td>
+                <td class="px-3 py-2 font-mono font-bold text-blue-700">7.01 cm</td>
+                <td class="px-3 py-2 font-mono text-slate-600">7.52 cm</td>
+                <td class="px-3 py-2 text-slate-600">開始明顯變淺（誤差約 7%）</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="px-3 py-2 font-mono font-bold">60°（斜望）</td>
+                <td class="px-3 py-2 font-mono font-bold text-blue-700">4.95 cm</td>
+                <td class="px-3 py-2 font-mono text-slate-600">7.52 cm</td>
+                <td class="px-3 py-2 text-amber-800 font-semibold">虛像大幅浮起，深度不到一半！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-slate-600">
+          你可以點擊上方的<strong>「🔬 自由探索實驗」</strong>，親手把觀察角度拉大至 <strong>50° ~ 60°</strong>，即時觀察斜望時虛像如何大幅向上浮起，視深比 <i>d</i> / <i>n</i> 淺得多！
+        </p>
       </div>
-    </section>
+    </details>
+  </main>
 
-    <!-- 右：逐步解題 -->
-    <section class="card" aria-label="解題步驟">
-      <ol class="steps" id="steps"></ol>
-    </section>
-  </div>
-</main>
-
-<footer>
-  學習重點：運用斯涅耳定律 n<sub>水</sub> sin θ<sub>水</sub> = n<sub>空氣</sub> sin θ<sub>空氣</sub>；光由水進入空氣時偏離法線；像在物的正上方，折射光線的反向延長線與物的豎直線相交處就是像的位置。
-</footer>
+  <footer class="max-w-7xl w-full mx-auto px-4 py-4 text-xs text-slate-500 border-t border-slate-200 mt-4">
+    學習重點：斯涅耳定律 <i>n</i><sub>水</sub> sin <i>θ</i><sub>水</sub> = <i>n</i><sub>空氣</sub> sin <i>θ</i><sub>空氣</sub>；光由光密介質（水）進入光疏介質（空氣）時速率增加並偏離法線；大腦沿折射光線直線反向追溯，與垂直光線相交處即為虛像（視深位置）。
+  </footer>
 
 <script>
-/* =====================================================================
-   中三光學 第25題 逐步解題
-   幾何全部由計算出的角度產生：
-     θ水 = 8.2484°（由斯涅耳定律），折射角 = 11°，79° = 90° − 11°
-   ===================================================================== */
-(function(){
+/* ============================================================================
+   中三光學 第 25 題：折射定律與視深 — 全步驟互動動畫與自由模擬引擎
+   特色：
+   1. 淺藍水體 + 語意分色光路（紅：實際光線、藍：反向延長/虛像、灰：法線）
+   2. 步驟 1 至 8 每一步均有專屬教學動畫，進入該步驟即自動播放，並可暫停/重播/拖曳進度條
+   3. 步驟 5 支援「真實光路（水氣 1:1.33 光速比）+ 眼睛反向延長」自動完整播放與分段重播
+   4. 步驟 7 提供三角形與對頂角 11° 動態拆解與手動聚焦按鈕
+   5. 自由探索模式即時繪製 1:1 物理光路並對比精確視深與小角近似 d/n
+   ============================================================================ */
+(() => {
   "use strict";
 
-  // ---------- 物理數據（與課本題解一致） ----------
-  const DEPTH_CM   = 10;        // 實深
-  const THETA_AIR  = 11;        // 空氣中的折射角
-  const THETA_WATER= 8.2484;    // 水中的入射角（課本數值）
-  const ANGLE_SURF = 90 - THETA_AIR; // 79°
-  const rad = d => d * Math.PI / 180;
+  try {
+    const NS = "http://www.w3.org/2000/svg";
+    const rad = d => d * Math.PI / 180;
+    const deg = r => r * 180 / Math.PI;
+    const f = n => Math.round(n * 100) / 100;
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 2);
+    const easeInOut = t => {
+      t = clamp(t, 0, 1);
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    };
 
-  // ---------- 圖形比例與位置 ----------
-  const S  = 38;                         // 每 cm 的像素數
-  const SURF_Y = 215;                    // 水面的 y 座標
-  const MX = 262;                        // 彈珠（及其像）所在豎直線的 x 座標
-  const D  = DEPTH_CM * S;               // 實深（像素）
-  const X  = D * Math.tan(rad(THETA_WATER));            // x（像素）
-  const AD = X * Math.tan(rad(ANGLE_SURF));             // 視深（像素）
-  const PX = MX + X;                     // 入射點的 x 座標
-  const MY = SURF_Y + D;                 // 彈珠的 y 座標
-  const IY = SURF_Y + AD;                // 視深位置的 y 座標
+    // 語意化配色
+    const COL = {
+      ray: "#dc2626",       // 實際光線（鮮紅）
+      virt: "#2563eb",      // 反向延長線／虛像（亮藍）
+      norm: "#64748b",      // 法線（中性灰）
+      waterEdge: "#0284c7", // 水面線（天藍）
+      gold: "#b45309",      // 實深三角形（琥珀金）
+      goldFill: "#facc15",
+      green: "#047857",     // 視深三角形（翠綠）
+      greenFill: "#10b981",
+      ink: "#1e293b",
+      muted: "#475569",
+      lift: "#4f46e5"
+    };
 
-  const SOL = "#c2185b";
-  const NS = "http://www.w3.org/2000/svg";
+    // 全域狀態
+    const state = {
+      mode: "step",            // "step" | "explore"
+      step: 1,                 // 1..8
+      scaleMode: "schematic",  // "schematic" | "true"
+      triFocus: "both",        // "both" | "gold" | "green" | "vert"
+      showVertRay: false,      // 步驟 5 顯示 0° 垂直光線
+      step5SubMode: "all",     // "all" | "ray" | "back"
+      // 自由探索模式參數
+      expAngle: 11,
+      expN: 1.33,
+      expDepth: 10
+    };
 
-  // ---------- 小工具：建立 SVG 元素 ----------
-  function el(tag, attrs, parent){
-    const e = document.createElementNS(NS, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function text(parent, x, y, str, opt){
-    opt = opt || {};
-    const t = el("text", {
-      x: x, y: y,
-      "font-size": opt.size || 23,
-      fill: opt.fill || SOL,
-      "text-anchor": opt.anchor || "start",
-      "font-weight": opt.weight || "normal",
-      "font-family": '"Noto Sans CJK HK","Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif'
-    }, parent);
-    if (opt.rotate) t.setAttribute("transform", "rotate(" + opt.rotate + " " + x + " " + y + ")");
-    // 支援 <tspan> 下標：用陣列 ["n", {sub:"水"}, " sin ", ...]
-    if (Array.isArray(str)) {
-      str.forEach(p => {
-        if (typeof p === "string") { const s = el("tspan", {}, t); s.textContent = p; }
-        else { const s = el("tspan", {dy: 5, "font-size": (opt.size || 21) * 0.72}, t); s.textContent = p.sub;
-               const r = el("tspan", {dy: -5}, t); r.textContent = ""; }
+    const scene = document.getElementById("scene");
+    const animLayer = document.getElementById("animLayer");
+
+    // ---------- SVG 繪圖輔助函式 ----------
+    function el(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+
+    function addLine(parent, x1, y1, x2, y2, opt = {}) {
+      const a = {
+        x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2),
+        stroke: opt.stroke || COL.ink,
+        "stroke-width": opt.w || 2.4
+      };
+      if (opt.dash) a["stroke-dasharray"] = opt.dash;
+      if (opt.arrow) a["marker-end"] = typeof opt.arrow === "string" ? `url(#${opt.arrow})` : "url(#arrowRay)";
+      if (opt.cap) a["stroke-linecap"] = opt.cap;
+      if (opt.opacity !== undefined) a.opacity = f(opt.opacity);
+      return el("line", a, parent);
+    }
+
+    function addDim(parent, x1, y1, x2, y2, opt = {}) {
+      const map = {
+        gray:  { s: "#475569", m1: "url(#dimS)",      m2: "url(#dimE)" },
+        virt:  { s: "#2563eb", m1: "url(#dimVirtS)",  m2: "url(#dimVirtE)" },
+        gold:  { s: "#b45309", m1: "url(#dimGoldS)",  m2: "url(#dimGoldE)" },
+        green: { s: "#047857", m1: "url(#dimGreenS)", m2: "url(#dimGreenE)" }
+      }[opt.theme || "gray"];
+      return el("line", {
+        x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2),
+        stroke: map.s, "stroke-width": opt.w || 2,
+        "marker-start": map.m1, "marker-end": map.m2,
+        opacity: opt.opacity !== undefined ? f(opt.opacity) : 1
+      }, parent);
+    }
+
+    // 繪製圓弧（數學角：0° 向右，逆時針為正；SVG y 軸向下）
+    function addArc(parent, cx, cy, r, a1, a2, opt = {}) {
+      if (Math.abs(a2 - a1) < 0.05) return null;
+      const pt = a => [cx + r * Math.cos(rad(a)), cy - r * Math.sin(rad(a))];
+      const [x1, y1] = pt(a1), [x2, y2] = pt(a2);
+      const large = Math.abs(a2 - a1) > 180 ? 1 : 0;
+      const sweep = a2 < a1 ? 1 : 0;
+      return el("path", {
+        d: `M${f(x1)},${f(y1)} A${f(r)},${f(r)} 0 ${large} ${sweep} ${f(x2)},${f(y2)}`,
+        fill: opt.fill || "none",
+        stroke: opt.stroke || COL.ink,
+        "stroke-width": opt.w || 2.2,
+        opacity: opt.opacity !== undefined ? f(opt.opacity) : 1
+      }, parent);
+    }
+
+    // 繪製填色角度扇形（用於動畫高亮角弧）
+    function addSector(parent, cx, cy, r, a1, a2, opt = {}) {
+      if (Math.abs(a2 - a1) < 0.05) return null;
+      const pt = a => [cx + r * Math.cos(rad(a)), cy - r * Math.sin(rad(a))];
+      const [x1, y1] = pt(a1), [x2, y2] = pt(a2);
+      const large = Math.abs(a2 - a1) > 180 ? 1 : 0;
+      const sweep = a2 < a1 ? 1 : 0;
+      return el("path", {
+        d: `M${f(cx)},${f(cy)} L${f(x1)},${f(y1)} A${f(r)},${f(r)} 0 ${large} ${sweep} ${f(x2)},${f(y2)} Z`,
+        fill: opt.fill || "#3b82f6",
+        "fill-opacity": opt.fillOp !== undefined ? f(opt.fillOp) : 0.22,
+        stroke: opt.stroke || "none",
+        "stroke-width": opt.w || 0
+      }, parent);
+    }
+
+    function addText(parent, x, y, content, opt = {}) {
+      const t = el("text", {
+        x: f(x), y: f(y),
+        "font-size": opt.size || 19,
+        fill: opt.fill || COL.ink,
+        "text-anchor": opt.anchor || "start",
+        "font-weight": opt.weight || "700",
+        "font-family": '"Inter","Noto Sans TC","Noto Sans CJK HK","PingFang HK","Microsoft JhengHei",sans-serif'
+      }, parent);
+      if (opt.opacity !== undefined) t.setAttribute("opacity", f(opt.opacity));
+      if (opt.halo) {
+        t.setAttribute("paint-order", "stroke");
+        t.setAttribute("stroke", opt.halo === true ? "#ffffff" : opt.halo);
+        t.setAttribute("stroke-width", opt.haloW || 4);
+        t.setAttribute("stroke-linejoin", "round");
+      }
+      if (Array.isArray(content)) {
+        content.forEach(part => {
+          if (typeof part === "string") {
+            const s = el("tspan", {}, t);
+            s.textContent = part;
+          } else if (part.sub) {
+            const s = el("tspan", { dy: 4, "font-size": Math.round((opt.size || 19) * 0.72) }, t);
+            s.textContent = part.sub;
+            const r = el("tspan", { dy: -4 }, t);
+            r.textContent = "";
+          }
+        });
+      } else {
+        t.textContent = content;
+      }
+      return t;
+    }
+
+    // 繪製水分子折射波紋
+    function addRipple(parent, cx, cy, u, color = COL.waterEdge) {
+      const r = 6 + u * 28;
+      const op = clamp(1 - u, 0, 1);
+      el("circle", {
+        cx: f(cx), cy: f(cy), r: f(r),
+        fill: "none", stroke: color, "stroke-width": 2.4, opacity: f(op)
+      }, parent);
+    }
+
+    // ---------- 幾何座標計算（保證折射光線與反向延長線嚴格共線） ----------
+    function computeGeom() {
+      const isExplore = state.mode === "explore";
+      const depthCm = isExplore ? state.expDepth : 10;
+      const nMed = isExplore ? state.expN : 1.33;
+      const thetaAir = isExplore ? state.expAngle : 11;
+      const sinW = clamp(Math.sin(rad(thetaAir)) / nMed, 0, 0.999);
+      const thetaWater = deg(Math.asin(sinW));
+      const xCm = depthCm * Math.tan(rad(thetaWater));
+      const adCm = xCm / Math.tan(rad(thetaAir));
+      const approxCm = depthCm / nMed;
+
+      const SURF_Y = 165;
+      let S = 28;
+      let hScale = (!isExplore && state.scaleMode === "schematic") ? 2.85 : 1.0;
+
+      if (isExplore) {
+        const maxH = 290;
+        const S_y = maxH / depthCm;
+        const neededX = xCm + (115 / S_y) * Math.tan(rad(thetaAir));
+        const S_x = neededX > 0.1 ? 300 / neededX : 28;
+        S = Math.min(28, S_y, S_x);
+        hScale = 1.0;
+      }
+
+      const D = depthCm * S;
+      const AD = adCm * S;
+      const X = xCm * S * hScale;
+
+      const rayDy = 112;
+      const slopeAirVis = X / Math.max(AD, 1e-6);
+      const rayDx = Math.min(200, rayDy * slopeAirVis);
+      const actualRayDy = rayDx / Math.max(slopeAirVis, 1e-6);
+
+      // 保持左右標註皆有寬裕留白
+      const MX = isExplore ? clamp(220 - (X + rayDx - 180) * 0.35, 120, 255) : (hScale > 1 ? 248 : 268);
+      const PX = MX + X;
+      const MY = SURF_Y + D;
+      const IY = SURF_Y + AD;
+      const EX = PX + rayDx;
+      const EY = SURF_Y - actualRayDy;
+
+      const visThetaAir = deg(Math.atan2(X, AD));
+      const visThetaWater = deg(Math.atan2(X, D));
+
+      const seg1 = Math.hypot(PX - MX, SURF_Y - MY);
+      const seg2 = Math.hypot(EX - PX, EY - SURF_Y);
+
+      return {
+        depthCm, nMed, thetaAir, thetaWater, xCm, adCm, approxCm,
+        SURF_Y, S, hScale, D, AD, X, MX, PX, MY, IY, EX, EY,
+        visThetaAir, visThetaWater, seg1, seg2, rayLen: seg1 + seg2
+      };
+    }
+
+    let G = computeGeom();
+
+    // ---------- 繪製靜態基礎場景 ----------
+    function renderScene() {
+      G = computeGeom();
+      while (scene.firstChild) scene.removeChild(scene.firstChild);
+
+      const isExplore = state.mode === "explore";
+      const step = isExplore ? 99 : state.step;
+      const tri = state.triFocus;
+
+      // 背景：空氣與淺藍水體
+      el("rect", { x: 0, y: 0, width: 640, height: G.SURF_Y, fill: "url(#skyGrad)" }, scene);
+      el("rect", { x: 18, y: G.SURF_Y, width: 604, height: 502 - G.SURF_Y, rx: 8, fill: "url(#waterGrad)" }, scene);
+
+      // 水面線與介質文字
+      addLine(scene, 18, G.SURF_Y, 622, G.SURF_Y, { stroke: COL.waterEdge, w: 3 });
+      addText(scene, 30, G.SURF_Y - 12, "空氣 (n = 1.00)", { size: 15, fill: "#475569" });
+      const waterLabel = isExplore ? `介質 (n = ${G.nMed.toFixed(2)})` : "水 (n = 1.33)";
+      addText(scene, 30, G.SURF_Y + 25, waterLabel, { size: 15, fill: "#0369a1" });
+
+      // ---------- 彩色直角三角形（位於光線之下） ----------
+      const showGold = (!isExplore && (step === 6 || step === 7));
+      const showGreen = (!isExplore && (step === 7 || step === 8));
+
+      if (showGold) {
+        let goldOp = 0.25, goldStrokeOp = 0.88;
+        if (step === 7) {
+          if (tri === "green" || tri === "vert") { goldOp = 0.05; goldStrokeOp = 0.22; }
+          else if (tri === "gold") { goldOp = 0.35; goldStrokeOp = 1; }
+          else { goldOp = 0.18; goldStrokeOp = 0.8; }
+        }
+        el("polygon", {
+          id: "staticGoldTri",
+          points: `${f(G.PX)},${f(G.SURF_Y)} ${f(G.MX)},${f(G.MY)} ${f(G.PX)},${f(G.MY)}`,
+          fill: COL.goldFill, "fill-opacity": goldOp,
+          stroke: COL.gold, "stroke-width": 2.4, "stroke-opacity": goldStrokeOp,
+          "stroke-linejoin": "round"
+        }, scene);
+        const rSq = 11;
+        el("polyline", {
+          id: "staticGoldSq",
+          points: `${f(G.PX - rSq)},${f(G.MY)} ${f(G.PX - rSq)},${f(G.MY - rSq)} ${f(G.PX)},${f(G.MY - rSq)}`,
+          fill: "none", stroke: COL.gold, "stroke-width": 1.8, opacity: goldStrokeOp
+        }, scene);
+      }
+
+      if (showGreen) {
+        let greenOp = 0.22, greenStrokeOp = 0.92;
+        if (step === 7) {
+          if (tri === "gold") { greenOp = 0.05; greenStrokeOp = 0.22; }
+          else if (tri === "green") { greenOp = 0.34; greenStrokeOp = 1; }
+          else if (tri === "vert") { greenOp = 0.14; greenStrokeOp = 0.6; }
+          else { greenOp = 0.2; greenStrokeOp = 0.88; }
+        } else if (step === 8) {
+          greenOp = 0.24;
+        }
+        el("polygon", {
+          id: "staticGreenTri",
+          points: `${f(G.PX)},${f(G.SURF_Y)} ${f(G.MX)},${f(G.IY)} ${f(G.PX)},${f(G.IY)}`,
+          fill: COL.greenFill, "fill-opacity": greenOp,
+          stroke: COL.green, "stroke-width": 2.5, "stroke-opacity": greenStrokeOp,
+          "stroke-linejoin": "round"
+        }, scene);
+        const rSq = 10;
+        el("polyline", {
+          id: "staticGreenSq",
+          points: `${f(G.PX - rSq)},${f(G.IY)} ${f(G.PX - rSq)},${f(G.IY - rSq)} ${f(G.PX)},${f(G.IY - rSq)}`,
+          fill: "none", stroke: COL.green, "stroke-width": 1.8, opacity: greenStrokeOp
+        }, scene);
+      }
+
+      // ---------- 法線與豎直線 ----------
+      const normHigh = (!isExplore && step === 7 && tri === "vert");
+      addLine(scene, G.PX, G.SURF_Y, G.PX, 24, {
+        stroke: normHigh ? COL.virt : COL.norm,
+        w: normHigh ? 3 : 2,
+        dash: "7 6"
       });
-    } else t.textContent = str;
-    return t;
-  }
-  function line(parent, x1, y1, x2, y2, opt){
-    opt = opt || {};
-    const a = {x1, y1, x2, y2, stroke: opt.stroke || SOL, "stroke-width": opt.w || 2.5};
-    if (opt.dash) a["stroke-dasharray"] = opt.dash;
-    if (opt.arrow) a["marker-end"] = "url(#arrowRay)";
-    return el("line", a, parent);
-  }
-  // 尺寸線（兩端箭頭）
-  function dim(parent, x1, y1, x2, y2){
-    return el("line", {x1, y1, x2, y2, stroke: SOL, "stroke-width": 2,
-      "marker-start": "url(#dimA)", "marker-end": "url(#dimB)"}, parent);
-  }
-  // 以 (cx,cy) 為圓心，由方向角 a1 至 a2（度，數學角：0° 向右，逆時針為正，但 SVG y 向下，所以用 -sin）
-  function arc(parent, cx, cy, r, a1, a2, opt){
-    opt = opt || {};
-    const p = a => [cx + r * Math.cos(rad(a)), cy - r * Math.sin(rad(a))];
-    const [x1, y1] = p(a1), [x2, y2] = p(a2);
-    const large = Math.abs(a2 - a1) > 180 ? 1 : 0;
-    const sweep = a2 < a1 ? 1 : 0; // SVG 座標 y 向下
-    const at = {d: "M" + x1 + "," + y1 + " A" + r + "," + r + " 0 " + large + " " + sweep + " " + x2 + "," + y2,
-                fill: "none", stroke: opt.stroke || SOL, "stroke-width": opt.w || 2};
-    return el("path", at, parent);
-  }
-  const f = n => Math.round(n * 100) / 100;
+      addText(scene, G.PX - 8, 36, "法線", { size: 14, fill: normHigh ? COL.virt : COL.norm, anchor: "end" });
 
-  // ---------- 建立分步圖層 ----------
-  const scene = document.getElementById("scene");
-  const layers = {};
-  function layer(step){
-    const g = el("g", {"data-step": step, "class": "layer"}, scene);
-    (layers[step] = layers[step] || []).push(g);
-    return g;
-  }
+      if (step >= 2) {
+        const lowerNorm = addLine(scene, G.PX, G.SURF_Y, G.PX, G.MY + 24, {
+          stroke: normHigh ? COL.virt : COL.norm,
+          w: normHigh ? 3 : 2,
+          dash: "7 6"
+        });
+        lowerNorm.setAttribute("id", "staticLowerNorm");
+      }
 
-  // ===== 步驟 1：情境 =====
-  {
-    const g = layer(1);
-    // 水
-    el("rect", {x: 30, y: SURF_Y, width: 580, height: MY + 62 - SURF_Y, fill: "#fbe3ef"}, g);
-    // 水面
-    line(g, 30, SURF_Y, 610, SURF_Y, {w: 3});
-    text(g, 44, SURF_Y - 10, "空氣", {size: 24});
-    text(g, 44, SURF_Y + 30, "水", {size: 24});
+      if (step >= 5) {
+        addLine(scene, G.MX, 34, G.MX, G.MY, { stroke: "#94a3b8", w: 1.8, dash: "6 6" });
+      }
 
-    // 水中入射光線：由彈珠至入射點（與法線成 8.2484°）
-    const inLen = Math.hypot(PX - MX, D);
-    const ux = (PX - MX) / inLen, uy = (SURF_Y - MY) / inLen;   // 向上的單位向量
-    line(g, MX, MY, MX + ux * inLen * 0.55, MY + uy * inLen * 0.55, {w: 3});
-    line(g, MX + ux * inLen * 0.55, MY + uy * inLen * 0.55, PX, SURF_Y, {w: 3, arrow: true});
+      // 步驟 5 選配：第二條垂直射出光線（0° 不偏折）
+      if (!isExplore && step === 5 && state.showVertRay) {
+        const vg = el("g", { opacity: 0.9 }, scene);
+        addLine(vg, G.MX, G.MY, G.MX, (G.MY + G.SURF_Y) / 2, { stroke: "#ea580c", w: 2.3, arrow: "arrowVertRay" });
+        addLine(vg, G.MX, (G.MY + G.SURF_Y) / 2, G.MX, 64, { stroke: "#ea580c", w: 2.3 });
+        addLine(vg, G.MX, G.SURF_Y, G.MX, 98, { stroke: "#ea580c", w: 2.3, arrow: "arrowVertRay" });
+        addText(vg, G.MX - 10, 92, "垂直光線 (0° 不偏折)", { size: 13, fill: "#c2410c", anchor: "end", halo: true });
+      }
 
-    // 空氣中折射光線：由入射點向右上方，與法線成 11°
-    const L = 175;   // 折射光線長度
-    const ex = PX + L * Math.sin(rad(THETA_AIR)), ey = SURF_Y - L * Math.cos(rad(THETA_AIR));
-    // 箭頭放在折射光線中段，避免與「11°」標示重疊
-    line(g, PX, SURF_Y, PX + L * 0.5 * Math.sin(rad(THETA_AIR)), SURF_Y - L * 0.5 * Math.cos(rad(THETA_AIR)), {w: 3, arrow: true});
-    line(g, PX + L * 0.5 * Math.sin(rad(THETA_AIR)), SURF_Y - L * 0.5 * Math.cos(rad(THETA_AIR)), ex, ey, {w: 3});
+      // ---------- 實際光線（鮮紅） ----------
+      const m1x = (G.MX + G.PX) / 2, m1y = (G.MY + G.SURF_Y) / 2;
+      addLine(scene, G.MX, G.MY, m1x, m1y, { stroke: COL.ray, w: 3, arrow: "arrowRay" });
+      addLine(scene, m1x, m1y, G.PX, G.SURF_Y, { stroke: COL.ray, w: 3 });
 
-    // 眼睛（沿折射光線方向傾斜）
-    const eye = el("g", {transform: "translate(" + f(ex) + "," + f(ey) + ") rotate(" + THETA_AIR + ") translate(0,-22)"}, g);
-    el("path", {d: "M-22,0 Q0,-20 22,0 Q0,20 -22,0 Z", fill: "#fff", stroke: SOL, "stroke-width": 2.5}, eye);
-    el("circle", {cx: 0, cy: 0, r: 8, fill: SOL}, eye);
-    el("path", {d: "M-14,-17 Q0,-27 14,-17", fill: "none", stroke: SOL, "stroke-width": 2.5}, eye);
-    text(g, ex + 32, ey - 12, "浩輝", {size: 24});
+      const m2x = (G.PX + G.EX) / 2, m2y = (G.SURF_Y + G.EY) / 2;
+      addLine(scene, G.PX, G.SURF_Y, m2x, m2y, { stroke: COL.ray, w: 3, arrow: "arrowRay" });
+      addLine(scene, m2x, m2y, G.EX, G.EY, { stroke: COL.ray, w: 3 });
 
-    // 彈珠
-    el("circle", {cx: MX, cy: MY, r: 9, fill: SOL}, g);
-    el("circle", {cx: MX - 3, cy: MY - 3, r: 2.5, fill: "#fff"}, g);
-    text(g, MX - 16, MY + 8, "彈珠", {size: 24, anchor: "end"});
+      // ---------- 反向延長線（步驟 5 起） ----------
+      if (step >= 5) {
+        const backStatic = addLine(scene, G.PX, G.SURF_Y, G.MX, G.IY, {
+          stroke: COL.virt, w: normHigh ? 3.4 : 2.6, dash: "8 6"
+        });
+        backStatic.setAttribute("id", "backStatic");
+        if (normHigh) {
+          addLine(scene, G.PX, G.SURF_Y, G.EX, G.EY, { stroke: COL.virt, w: 5.5, opacity: 0.25 });
+        }
+      }
 
-    // 實深 10 cm（右側尺寸線）
-    const dx = 548;
-    line(g, PX + 8, SURF_Y, dx + 8, SURF_Y, {w: 1.2, dash: "4 4"});
-    line(g, PX + 60, MY, dx + 8, MY, {w: 1.2, dash: "4 4"});
-    dim(g, dx, SURF_Y, dx, MY);
-    text(g, dx + 10, (SURF_Y + MY) / 2 + 8, "10 cm", {size: 24});
-  }
+      // ---------- 角度弧與標示 ----------
+      // 1. 空氣折射角 11°
+      const rAir = 66;
+      const airHigh = (!isExplore && (step === 3 || (step === 7 && tri === "vert")));
+      addArc(scene, G.PX, G.SURF_Y, rAir, 90, 90 - G.visThetaAir, {
+        stroke: airHigh ? COL.virt : COL.ray,
+        w: airHigh ? 3.4 : 2.2
+      });
+      const airLx = G.PX + (rAir + 16) * Math.sin(rad(G.visThetaAir * 0.55)) + 16;
+      const airLy = G.SURF_Y - (rAir + 10) * Math.cos(rad(G.visThetaAir * 0.55));
+      addText(scene, airLx, airLy, `${G.thetaAir}°`, {
+        size: 18, fill: airHigh ? COL.virt : COL.ray, halo: true
+      });
 
-  // ===== 步驟 1：空氣中的法線及 11°（題目已知折射角） =====
-  {
-    const g = layer(1);
-    line(g, PX, SURF_Y, PX, 22, {w: 2.2, dash: "9 7"});       // 水面以上的法線
-    arc(g, PX, SURF_Y, 118, 90, 90 - THETA_AIR, {w: 2});
-    text(g, PX + 42, SURF_Y - 112, "11°", {size: 24});   // 放在折射光線右方，動畫光點到達眼睛時也不會遮住   // 放在折射光線右方，避免壓線
-  }
+      // 2. 水中入射角 θ水（步驟 2 起）
+      if (step >= 2) {
+        const incGroup = el("g", { id: "staticIncGroup" }, scene);
+        const rInc = 132;
+        const incHigh = (!isExplore && (step === 3 || step === 4 || (step === 7 && tri === "gold")));
+        const incColor = incHigh ? COL.gold : COL.ray;
+        const incOp = (!isExplore && step === 7 && (tri === "green" || tri === "vert")) ? 0.22 : 1;
+        addArc(incGroup, G.PX, G.SURF_Y, rInc, -90, -90 - G.visThetaWater, {
+          stroke: incColor, w: incHigh ? 3.2 : 2.1, opacity: incOp
+        });
+        const midW = rad(-90 - G.visThetaWater * 0.5);
+        const ax = G.PX + rInc * Math.cos(midW);
+        const ay = G.SURF_Y - rInc * Math.sin(midW);
+        const lx = G.PX + 22;
+        const ly = ay + 6;
+        addLine(incGroup, ax + 2, ay, lx - 4, ly - 5, { stroke: incColor, w: 1.3, opacity: incOp * 0.75 });
+        const incContent = (!isExplore && step < 4)
+          ? ["θ", { sub: "水" }, " = ?"]
+          : (isExplore ? `${G.thetaWater.toFixed(2)}°` : "8.2484°");
+        addText(incGroup, lx, ly, incContent, { size: 18, fill: incColor, halo: true, opacity: incOp });
+      }
 
-  // ===== 步驟 2：水中的法線及未知入射角 =====
-  {
-    const g = layer(2);
-    line(g, PX, SURF_Y, PX, MY + 34, {w: 2.2, dash: "9 7"});   // 水面以下的法線
-    // 入射角：由向下的法線（−90°）至入射光線方向
-    const dirInc = -90 - THETA_WATER;                          // 由入射點指向彈珠的方向
-    arc(g, PX, SURF_Y, 215, -90, dirInc, {w: 2});
-    // 角度標示放在法線右側，以短指示線指向角弧
-    const mid = rad(-90 - THETA_WATER / 2);
-    const ax = PX + 215 * Math.cos(mid), ay = SURF_Y - 215 * Math.sin(mid);
-    line(g, ax + 3, ay - 2, PX + 62, ay - 26, {w: 1.4});
-    const lab = text(g, PX + 66, ay - 22, "", {size: 24});
-    lab.setAttribute("id", "incLabel");
-  }
+      // 3. 綠色三角形頂角（對頂角 11°，步驟 7 起）
+      if (step >= 7) {
+        const rVert = 68;
+        const vertOp = (!isExplore && step === 7 && tri === "gold") ? 0.2 : 1;
+        const vertCol = (step === 7 && tri === "vert") ? COL.virt : COL.green;
+        addArc(scene, G.PX, G.SURF_Y, rVert, -90, -90 - G.visThetaAir, {
+          stroke: vertCol,
+          w: (step === 7 && tri === "vert") ? 3.6 : 2.5,
+          opacity: vertOp
+        });
+        const midV = rad(-90 - G.visThetaAir * 0.5);
+        const vx = G.PX + rVert * Math.cos(midV);
+        const vy = G.SURF_Y - rVert * Math.sin(midV);
+        const tx = G.MX - 14;
+        const ty = G.SURF_Y + 62;
+        addLine(scene, tx + 4, ty - 5, vx - 3, vy + 1, { stroke: vertCol, w: 1.4, opacity: vertOp * 0.85 });
+        addText(scene, tx, ty, `${G.thetaAir}°`, {
+          size: 19, fill: vertCol, anchor: "end", halo: true, opacity: vertOp
+        });
+      }
 
-  // ===== 步驟 5：物的豎直線、視深位置、反向延長線 =====
-  {
-    const g = layer(5);
-    line(g, MX, 40, MX, MY + 34, {w: 2.2, dash: "9 7"});       // 經過彈珠及其像的豎直線
-    const backStatic = line(g, PX, SURF_Y, MX, IY, {w: 2.5, dash: "9 7"});   // 折射光線的反向延長線
-    backStatic.setAttribute("id", "backStatic");
-    const imgStatic = el("circle", {cx: MX, cy: IY, r: 8, fill: "#fff", stroke: SOL, "stroke-width": 3}, g);
-    imgStatic.setAttribute("id", "imgStatic");
-    const imgLabel = text(g, MX - 18, IY + 40, "彈珠的視深位置", {size: 23, anchor: "end"});
-    imgLabel.setAttribute("id", "imgLabel");
-    // 把標籤放到左方，避免與豎直線重疊：改為置於豎直線左邊
-  }
+      // ---------- 尺寸標註 ----------
+      // 右側實深
+      const dimRightX = 536;
+      addLine(scene, G.PX + 10, G.SURF_Y, dimRightX + 8, G.SURF_Y, { stroke: "#94a3b8", w: 1.2, dash: "4 4" });
+      addLine(scene, G.PX + 6, G.MY, dimRightX + 8, G.MY, { stroke: "#94a3b8", w: 1.2, dash: "4 4" });
+      addDim(scene, dimRightX, G.SURF_Y, dimRightX, G.MY, { theme: "gray" });
+      addText(scene, dimRightX + 10, (G.SURF_Y + G.MY) / 2 + 4, `${G.depthCm} cm`, { size: 17, fill: COL.muted });
+      addText(scene, dimRightX + 10, (G.SURF_Y + G.MY) / 2 + 23, "(實深)", { size: 13, fill: "#64748b", weight: "600" });
 
-  // ===== 步驟 6：x =====
-  {
-    const g = layer(6);
-    // 上方：水面以上，兩條豎直虛線之間
-    dim(g, MX, SURF_Y - 22, PX, SURF_Y - 22);
-    text(g, (MX + PX) / 2, SURF_Y - 32, "x", {size: 25, anchor: "middle"});
-    // 下方：彈珠深度，彈珠豎直線至法線
-    const yb = MY + 26;
-    line(g, MX, MY + 10, MX, yb + 8, {w: 1.5});
-    dim(g, MX, yb, PX, yb);
-    line(g, PX - 12, yb, PX - 12, yb - 12, {w: 1.5});          // 直角記號
-    line(g, PX - 12, yb - 12, PX, yb - 12, {w: 1.5});
-    text(g, (MX + PX) / 2, yb + 26, "x", {size: 25, anchor: "middle"});
-  }
+      // 水平距離 x（步驟 6 起）
+      if (step >= 6) {
+        addDim(scene, G.MX, G.SURF_Y - 18, G.PX, G.SURF_Y - 18, { theme: "gray", w: 1.8 });
+        addText(scene, (G.MX + G.PX) / 2, G.SURF_Y - 26, "x", { size: 18, fill: COL.ink, anchor: "middle", halo: true });
 
-  // ===== 步驟 7：79° =====
-  {
-    const g = layer(7);
-    // 由向左的水面方向（180°）向下轉至反向延長線（−90° − 11° = −101°，即 259°）
-    // 半徑取 36，令角弧留在兩條豎直虛線之間（x ≈ 55 px），不會穿過物的豎直線
-    arc(g, PX, SURF_Y, 36, 180, 180 + ANGLE_SURF, {w: 2});
-    const mid = rad(180 + ANGLE_SURF / 2);
-    // 「79°」放在物的豎直虛線左方、角弧的左下方，並以幼指示線指向角弧
-    const ex = PX + 36 * Math.cos(mid), ey = SURF_Y - 36 * Math.sin(mid);
-    line(g, MX - 8, SURF_Y + 58, ex - 2, ey + 3, {w: 1.3});
-    text(g, MX - 12, SURF_Y + 66, "79°", {size: 24, anchor: "end"});
-  }
+        if (step === 6 || step === 7) {
+          const gDimOp = (!isExplore && step === 7 && (tri === "green" || tri === "vert")) ? 0.2 : 1;
+          const yb = G.MY + 24;
+          const gDim = el("g", { id: "staticGoldX", opacity: gDimOp }, scene);
+          addLine(gDim, G.MX, G.MY + 10, G.MX, yb + 4, { stroke: COL.gold, w: 1.2 });
+          addDim(gDim, G.MX, yb, G.PX, yb, { theme: "gold", w: 2 });
+          addText(gDim, (G.MX + G.PX) / 2, yb + 20, "x = 1.4496 cm", { size: 15, fill: COL.gold, anchor: "middle", halo: true });
+        }
 
-  // ===== 步驟 8：視深 =====
-  {
-    const g = layer(8);
-    const vx = 118;
-    line(g, vx - 8, SURF_Y, MX, SURF_Y, {w: 1.2, dash: "4 4"});
-    line(g, vx - 8, IY, MX - 9, IY, {w: 1.2, dash: "4 4"});
-    dim(g, vx, SURF_Y, vx, IY);
-    text(g, vx - 10, (SURF_Y + IY) / 2 + 8, "視深", {size: 24, anchor: "end"});
-  }
+        if (step >= 7 && !isExplore) {
+          const grDimOp = (step === 7 && (tri === "gold" || tri === "vert")) ? 0.2 : 1;
+          addDim(scene, G.MX, G.IY, G.PX, G.IY, { theme: "green", w: 2.2, opacity: grDimOp });
+          addText(scene, (G.MX + G.PX) / 2, G.IY + 20, "x", {
+            size: 18, fill: COL.green, anchor: "middle", halo: true, opacity: grDimOp
+          });
+        }
+      }
 
-  // ---------- 解題文字（按課本題解次序） ----------
-  const FR = (a, b) => '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>';
-  const STEPS = [
-    { title: "步驟 1　了解題目情境",
-      html: '<p class="note">水面下 10 cm 處有一枚彈珠。來自彈珠的光線由水中射至水面，折射入空氣後進入浩輝眼中，折射角為 11°。</p>' +
-            '<p class="note">留意：光線由水（光密介質）進入空氣（光疏介質），會<b>偏離法線</b>，所以折射角（11°）比入射角大。</p>' },
-    { title: "步驟 2　畫法線，標示水中的入射角",
-      html: '<p class="note">在入射點畫垂直於水面的法線（虛線）。法線與水中入射光線之間的角，就是要求的入射角 θ<sub>水</sub>。</p>' },
-    { title: "步驟 3　(a) 根據斯涅耳定律",
-      html: '<div class="work"><p>25.　(a)　根據斯涅耳定律，</p>' +
-            '<p class="eq">n<sub>水</sub> sin θ<sub>水</sub> = n<sub>空氣</sub> sin θ<sub>空氣</sub></p></div>' },
-    { title: "步驟 4　代入數值，求入射角",
-      html: '<div class="work">' +
-            '<p class="eq">sin θ<sub>水</sub> = ' + FR('1.00 sin 11°', '1.33') + '</p>' +
-            '<p class="eq">θ<sub>水</sub> = 8.2484°</p>' +
-            '<p class="eq">≈ 8.25°</p>' +
-            '<p class="concl">光線在水中的入射角是 8.25°。</p></div>' },
-    { title: "步驟 5　(b) 找出彈珠的視深位置",
-      html: '<p class="note">(b)　假設彈珠可視為點物體，且它的像在物的正上方形成。</p>' +
-            '<p class="note">因此經過彈珠畫一條豎直虛線；再把空氣中的折射光線沿直線反向延長（虛線）。反向延長線與豎直虛線的交點，就是彈珠的視深位置。</p>' },
-    { title: "步驟 6　求水平距離 x",
-      html: '<p class="note">x 是彈珠的豎直線與入射點之間的水平距離。在彈珠、水面和入射光線組成的直角三角形中：</p>' +
-            '<div class="work">' +
-            '<p class="eq">' + FR('x', '10 cm') + ' = tan 8.2484°</p>' +
-            '<p class="eq">x = 1.4496 cm</p></div>' },
-    { title: "步驟 7　求折射光線與水面的夾角 79°",
-      html: '<p class="note">折射角 11° 是折射光線與<b>法線</b>的夾角。法線垂直於水面，所以折射光線與<b>水面</b>的夾角是：</p>' +
-            '<div class="work"><p class="eq">90° − 11° = 79°</p></div>' +
-            '<p class="note">反向延長線與折射光線在同一直線上，所以它與水面的夾角同樣是 79°。</p>' },
-    { title: "步驟 8　求視深",
-      html: '<p class="note">視深位置、水面和入射點組成另一個直角三角形，x 是底邊，視深是豎直高度：</p>'.replace("竖直", "豎直") +
-            '<div class="work">' +
-            '<p class="eq">' + FR('視深', 'x') + ' = tan 79°</p>' +
-            '<p class="eq">視深 = 1.4496 cm × tan 79°</p>' +
-            '<p class="eq">= 7.46 cm</p>' +
-            '<p class="concl">彈珠的視深是 7.46 cm。</p></div>' }
-  ];
+      // 左側視深（步驟 8 及探索模式）
+      if (step >= 8 || isExplore) {
+        const dimLeftX = 96;
+        const vdGroup = el("g", { id: "staticVirtDim" }, scene);
+        addLine(vdGroup, dimLeftX - 6, G.SURF_Y, G.MX, G.SURF_Y, { stroke: "#93c5fd", w: 1.3, dash: "4 4" });
+        addLine(vdGroup, dimLeftX - 6, G.IY, G.MX - 10, G.IY, { stroke: "#93c5fd", w: 1.3, dash: "4 4" });
+        addDim(vdGroup, dimLeftX, G.SURF_Y, dimLeftX, G.IY, { theme: "virt", w: 2.2 });
+        addText(vdGroup, dimLeftX - 10, (G.SURF_Y + G.IY) / 2, "視深", { size: 17, fill: COL.virt, anchor: "end" });
+        addText(vdGroup, dimLeftX - 10, (G.SURF_Y + G.IY) / 2 + 21, `${G.adCm.toFixed(2)} cm`, { size: 14, fill: COL.virt, anchor: "end" });
+      }
 
-  // ---------- 建立步驟列表及圓點按鈕 ----------
-  const stepsOl = document.getElementById("steps");
-  const dots = document.getElementById("dots");
-  STEPS.forEach((s, i) => {
-    const li = document.createElement("li");
-    li.innerHTML = "<h2>" + s.title + "</h2><div class='body'>" + s.html + "</div>";
-    stepsOl.appendChild(li);
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = i + 1;
-    b.setAttribute("aria-label", "第 " + (i + 1) + " 步");
-    b.addEventListener("click", () => show(i + 1));
-    dots.appendChild(b);
-  });
+      // ---------- 頂層物件：眼睛、彈珠、虛像 ----------
+      const eyeG = el("g", {
+        transform: `translate(${f(G.EX)},${f(G.EY)}) rotate(${f(G.visThetaAir)}) translate(0,-14)`
+      }, scene);
+      el("path", { d: "M-20,0 Q0,-16 20,0 Q0,16 -20,0 Z", fill: "#ffffff", stroke: COL.ink, "stroke-width": 2.3 }, eyeG);
+      el("circle", { cx: 0, cy: 0, r: 6.5, fill: COL.ink }, eyeG);
+      el("circle", { cx: -2, cy: -2, r: 2, fill: "#ffffff" }, eyeG);
+      el("path", { d: "M-13,-14 Q0,-22 13,-14", fill: "none", stroke: COL.ink, "stroke-width": 2.2, "stroke-linecap": "round" }, eyeG);
+      addText(scene, G.EX + 25, G.EY - 6, "浩輝", { size: 18, fill: COL.ink, halo: true });
 
-  // ---------- 顯示某一步 ----------
-  let current = 1;
-  let animReady = false;   // 動畫程式初始化完成後才設為 true
-  const N = STEPS.length;
-  function show(n, keepAnim){
-    if (!keepAnim && animReady) stopAnim(true);
-    current = Math.max(1, Math.min(N, n));
-    // 圖層：步驟編號 ≤ 目前步驟才顯示
-    scene.querySelectorAll(".layer").forEach(g => {
-      g.style.display = (+g.getAttribute("data-step") <= current) ? "" : "none";
+      // 實物彈珠（精簡雙行標籤，永不與左側尺寸線重疊）
+      el("circle", { cx: f(G.MX), cy: f(G.MY), r: 8.5, fill: COL.ray, stroke: "#7f1d1d", "stroke-width": 1.8 }, scene);
+      el("circle", { cx: f(G.MX - 2.5), cy: f(G.MY - 2.5), r: 2.3, fill: "#ffffff" }, scene);
+      addText(scene, G.MX - 14, G.MY - 1, "彈珠", { size: 16, fill: COL.ray, anchor: "end", halo: true });
+      addText(scene, G.MX - 14, G.MY + 15, "(實物)", { size: 12, fill: "#991b1b", anchor: "end", halo: true });
+
+      // 虛像（步驟 5 起）
+      if (step >= 5) {
+        const imgStatic = el("g", { id: "imgStatic" }, scene);
+        el("circle", { cx: f(G.MX), cy: f(G.IY), r: 8, fill: "#ffffff", stroke: COL.virt, "stroke-width": 3 }, imgStatic);
+        el("circle", { cx: f(G.MX), cy: f(G.IY), r: 3, fill: COL.virt }, imgStatic);
+        addText(imgStatic, G.MX - 14, G.IY - 1, "虛像", { size: 16, fill: COL.virt, anchor: "end", halo: true });
+        addText(imgStatic, G.MX - 14, G.IY + 15, "(視深位置)", { size: 12, fill: "#1d4ed8", anchor: "end", halo: true });
+      }
+
+      // 更新比例標籤
+      const badge = document.getElementById("scaleBadge");
+      if (isExplore) {
+        badge.textContent = "自由探索（真實 1:1 比例）";
+      } else {
+        badge.textContent = state.scaleMode === "schematic"
+          ? "示意放大角（水平拉闊，幾何關係不變）"
+          : "真實 1:1 比例（11° 與 8.25° 實際極窄）";
+      }
+    }
+
+    // ---------- 8 個步驟文字內容 ----------
+    const FR = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+    const STEPS = [
+      {
+        title: "步驟 1　了解題目情境",
+        animTitle: "🎬 步驟 1 動畫：光由水入空氣偏離法線",
+        duration: 2800,
+        html: `<p class="text-slate-600 text-sm my-1">水面下 10 cm 處有一枚彈珠。來自彈珠的<strong>實際光線（紅線）</strong>從水中射向水面，折射入空氣後進入浩輝眼中，折射角為 11°。</p>
+               <p class="text-slate-600 text-sm my-1">光由水（光密介質）進入空氣（光疏介質）時速率加快，會<strong>偏離法線</strong>，因此折射角（11°）必定大於水中的入射角。</p>`
+      },
+      {
+        title: "步驟 2　延續法線，標示水中的入射角",
+        animTitle: "🎬 步驟 2 動畫：向下延伸法線並標出入射角 θ水",
+        duration: 2400,
+        html: `<p class="text-slate-600 text-sm my-1">把垂直於水面的法線（灰虛線）向下延伸入水中。水中入射光線與法線之間的夾角，就是題目要求的入射角 <i>θ</i><sub>水</sub>。</p>`
+      },
+      {
+        title: "步驟 3　(a) 寫出斯涅耳定律",
+        animTitle: "🎬 步驟 3 動畫：對應空氣側與水側的折射定律兩端",
+        duration: 2800,
+        html: `<div class="text-rose-700 font-semibold text-sm sm:text-base space-y-1 my-1">
+                 <p>25. (a) 根據斯涅耳定律，</p>
+                 <p class="pl-4"><i>n</i><sub>水</sub> sin <i>θ</i><sub>水</sub> = <i>n</i><sub>空氣</sub> sin <i>θ</i><sub>空氣</sub></p>
+               </div>
+               <p class="text-slate-600 text-sm my-1">對照動畫高亮的兩個夾角：空氣側為 11°（<i>n</i> = 1.00），水側為 <i>θ</i><sub>水</sub>（<i>n</i> = 1.33）。</p>`
+      },
+      {
+        title: "步驟 4　代入數值，求出水中的入射角",
+        animTitle: "🎬 步驟 4 動畫：掃角展開求得 θ水 = 8.25°",
+        duration: 2500,
+        html: `<div class="text-rose-700 font-semibold text-sm sm:text-base space-y-1 my-1">
+                 <p class="pl-4">1.33 sin <i>θ</i><sub>水</sub> = 1.00 sin 11°</p>
+                 <p class="pl-4 flex items-center flex-wrap">sin <i>θ</i><sub>水</sub> = ${FR("1.00 sin 11°", "1.33")}</p>
+                 <p class="pl-4"><i>θ</i><sub>水</sub> = 8.2484° ≈ 8.25°</p>
+                 <p class="font-extrabold text-rose-800 pt-1">光線在水中的入射角是 8.25°。</p>
+               </div>`
+      },
+      {
+        title: "步驟 5　(b) 反向延長線與虛像位置",
+        animTitle: "🎬 步驟 5 動畫：真實光路（水中較慢）與大腦反向延長",
+        duration: 6400,
+        html: `<p class="text-slate-600 text-sm my-1">(b) 人眼與大腦假設光沿直線傳播，因此會把進入眼中的折射光線向水中<strong>直線反向延長（藍虛線）</strong>。</p>
+               <p class="text-slate-600 text-sm my-1">題目假設像在物的正上方形成（即與垂直射出水面的 0° 光線相交），交點便是<strong>虛像（彈珠的視深位置）</strong>。</p>
+               <div class="mt-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs sm:text-sm">
+                 ✨ <strong>已自動播放完整演示</strong>：你亦可隨時拖動進度條定格講解，或點選只看「光線行進」／「視線反向延長」。
+               </div>`
+      },
+      {
+        title: "步驟 6　利用黃色直角三角形求水平距離 x",
+        animTitle: "🎬 步驟 6 動畫：描繪黃色實深直角三角形求 x",
+        duration: 2800,
+        html: `<p class="text-slate-600 text-sm my-1">設 <i>x</i> 為彈珠與法線（入射點）之間的水平距離。留意由<strong>入射光線、法線與底邊 <i>x</i></strong> 組成的<b class="text-amber-700">黃色直角三角形</b>（豎直高為實深 10 cm，頂角為 8.2484°）：</p>
+               <div class="text-rose-700 font-semibold text-sm sm:text-base space-y-1 my-1">
+                 <p class="pl-4 flex items-center flex-wrap">tan 8.2484° = ${FR("<i>x</i>", "10 cm")}</p>
+                 <p class="pl-4"><i>x</i> = 10 × tan 8.2484° = 1.4496 cm</p>
+               </div>
+               <p class="text-slate-500 text-xs mt-1">小貼士：中間計算保留未四捨五入的 8.2484°，可減少最後答案的捨入誤差。</p>`
+      },
+      {
+        title: "步驟 7　比較兩個直角三角形與對頂角 11°",
+        animTitle: "🎬 步驟 7 動畫：證明對頂角 11° 並輪流拆解黃綠三角形",
+        duration: 3800,
+        html: `<p class="text-slate-600 text-sm my-1">兩個直角三角形共用同一條法線及相同的水平寬度 <i>x</i>：</p>
+               <p class="text-slate-600 text-sm my-1"><b class="text-amber-700">■ 黃色三角形（實深）</b>：斜邊為入射光線，頂角 8.2484°，高 10 cm。</p>
+               <p class="text-slate-600 text-sm my-1"><b class="text-emerald-700">■ 綠色三角形（視深）</b>：斜邊為藍色反向延長線，高為「視深」。</p>
+               <p class="text-slate-600 text-sm my-1">由於折射光線與反向延長線屬同一直線，法線也是直線，綠色三角形的頂角與空氣折射角 11° 互為<strong>對頂角</strong>，故同為 <b class="text-emerald-700">11°</b>。</p>`
+      },
+      {
+        title: "步驟 8　利用綠色直角三角形求視深",
+        animTitle: "🎬 步驟 8 動畫：由綠色三角形量度視深 7.46 cm 與虛像上浮",
+        duration: 3000,
+        html: `<p class="text-slate-600 text-sm my-1">在<b class="text-emerald-700">綠色直角三角形</b>中，對邊為水平距離 <i>x</i>，鄰邊為視深，頂角為 11°：</p>
+               <div class="text-rose-700 font-semibold text-sm sm:text-base space-y-1 my-1">
+                 <p class="pl-4 flex items-center flex-wrap">tan 11° = ${FR("<i>x</i>", "視深")}</p>
+                 <p class="pl-4 flex items-center flex-wrap">視深 = ${FR("<i>x</i>", "tan 11°")} = ${FR("1.4496 cm", "tan 11°")}</p>
+                 <p class="pl-4">= 7.46 cm</p>
+                 <p class="font-extrabold text-rose-800 pt-1">彈珠的視深是 7.46 cm（比實際深度 10 cm 淺了 2.54 cm）。</p>
+               </div>`
+      }
+    ];
+
+    // 建立右側步驟清單與下方圓點
+    const stepsOl = document.getElementById("steps");
+    const dotsWrap = document.getElementById("dots");
+    STEPS.forEach((s, i) => {
+      const li = document.createElement("li");
+      li.className = "border-l-4 border-transparent px-3 py-2.5 rounded-xl transition-colors";
+      li.innerHTML = `<h2 class="text-sm sm:text-base font-extrabold mb-1">${s.title}</h2><div class="body">${s.html}</div>`;
+      stepsOl.appendChild(li);
+
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = i + 1;
+      b.setAttribute("aria-label", `第 ${i + 1} 步`);
+      b.className = "w-8 h-8 rounded-full text-xs font-extrabold border-2 transition";
+      b.addEventListener("click", () => goStep(i + 1));
+      dotsWrap.appendChild(b);
     });
-    // 入射角標示：步驟 2–3 顯示 θ水 = ?，步驟 4 起顯示 8.2484°
-    const lab = document.getElementById("incLabel");
-    while (lab.firstChild) lab.removeChild(lab.firstChild);
-    if (current < 4) {
-      lab.textContent = "θ";
-      const sub = el("tspan", {dy: 5, "font-size": 15}, lab); sub.textContent = "水";
-      const q = el("tspan", {dy: -5}, lab); q.textContent = " = ?";
-    } else {
-      lab.textContent = "8.2484°";
+
+    // =========================================================================
+    // 全步驟統一動畫引擎（步驟 1 至 8 各自有專屬動態視覺效果）
+    // =========================================================================
+    const anim = {
+      playing: false,
+      paused: false,
+      progress: 0, // 0..1
+      raf: null,
+      lastTs: null
+    };
+
+    const animPanelTitle = document.getElementById("animPanelTitle");
+    const animStatus = document.getElementById("animStatus");
+    const animScrub = document.getElementById("animScrub");
+    const animPct = document.getElementById("animPct");
+    const btnReplay = document.getElementById("btnReplay");
+    const btnPause = document.getElementById("btnPause");
+    const playRayOnly = document.getElementById("playRayOnly");
+    const playBackOnly = document.getElementById("playBackOnly");
+
+    function clearAnimLayer() {
+      while (animLayer.firstChild) animLayer.removeChild(animLayer.firstChild);
+      // 還原動畫期間可能暫時隱藏的靜態元素
+      ["backStatic", "imgStatic", "staticLowerNorm", "staticIncGroup", "staticGoldTri", "staticGoldSq", "staticGoldX", "staticVirtDim"].forEach(id => {
+        const node = document.getElementById(id);
+        if (node) node.style.visibility = "";
+      });
     }
-    // 文字
-    [...stepsOl.children].forEach((li, i) => {
-      const k = i + 1;
-      li.classList.toggle("current", k === current);
-      li.classList.toggle("future", k > current);
-      li.querySelector(".body").style.display = (k <= current) ? "" : "none";
-      li.style.display = (k <= current + 1) ? "" : "none";   // 只預告下一步的標題
+
+    // 依水氣 1:1.33 光速比回傳光子位置
+    function rayPointPhysics(p) {
+      p = clamp(p, 0, 1);
+      const wTime = G.seg1 * 1.33;
+      const aTime = G.seg2 * 1.00;
+      const tSplit = wTime / (wTime + aTime);
+      if (p <= tSplit) {
+        const u = p / tSplit;
+        return { x: lerp(G.MX, G.PX, u), y: lerp(G.MY, G.SURF_Y, u), seg: 1, u, tSplit };
+      } else {
+        const u = (p - tSplit) / (1 - tSplit);
+        return { x: lerp(G.PX, G.EX, u), y: lerp(G.SURF_Y, G.EY, u), seg: 2, u, tSplit };
+      }
+    }
+
+    // 繪製發光光子與拖尾（供步驟 1 與步驟 5 共用）
+    function drawPhoton(p, showRipple = true) {
+      const head = rayPointPhysics(p);
+      const p0 = Math.max(0, p - 0.09);
+      const tail = rayPointPhysics(p0);
+      const pts = [tail];
+      if (tail.seg === 1 && head.seg === 2) pts.push({ x: G.PX, y: G.SURF_Y });
+      pts.push(head);
+
+      el("polyline", {
+        points: pts.map(q => `${f(q.x)},${f(q.y)}`).join(" "),
+        fill: "none", stroke: "#f59e0b", "stroke-width": 8,
+        "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.72
+      }, animLayer);
+
+      if (showRipple && head.seg === 2 && head.u < 0.5) {
+        addRipple(animLayer, G.PX, G.SURF_Y, head.u / 0.5);
+      }
+
+      el("circle", {
+        cx: f(head.x), cy: f(head.y), r: 7.5,
+        fill: "#fbbf24", stroke: "#b45309", "stroke-width": 2.4
+      }, animLayer);
+
+      if (p < 0.995) {
+        const ahead = rayPointPhysics(Math.min(1, p + 0.006));
+        const ang = deg(Math.atan2(ahead.y - head.y, ahead.x - head.x));
+        el("path", {
+          d: "M0,-6 L13,0 L0,6 Z",
+          fill: "#b45309", stroke: "#fff", "stroke-width": 1,
+          transform: `translate(${f(head.x)},${f(head.y)}) rotate(${f(ang)}) translate(9,0)`
+        }, animLayer);
+      }
+      return head;
+    }
+
+    function currentAnimDuration() {
+      if (state.step === 5) {
+        if (state.step5SubMode === "ray") return 3000;
+        if (state.step5SubMode === "back") return 3000;
+        return 6400;
+      }
+      return STEPS[state.step - 1].duration;
+    }
+
+    // ---------- 依據目前步驟與進度 p (0..1) 渲染動畫影格 ----------
+    function renderAnimFrame(p) {
+      clearAnimLayer();
+      if (state.mode !== "step") return;
+      p = clamp(p, 0, 1);
+
+      const s = state.step;
+
+      /* ----- 步驟 1：光由水入空氣偏離法線 ----- */
+      if (s === 1) {
+        if (p < 0.76) {
+          const pr = p / 0.76;
+          const head = drawPhoton(pr, true);
+          // 穿過水面後，淡出顯示「若不偏折的原直線方向」作對比
+          if (head.seg === 2) {
+            const straightLen = 95 * easeOut(head.u);
+            const sx = G.PX + straightLen * Math.sin(rad(G.visThetaWater));
+            const sy = G.SURF_Y - straightLen * Math.cos(rad(G.visThetaWater));
+            addLine(animLayer, G.PX, G.SURF_Y, sx, sy, { stroke: "#94a3b8", w: 2, dash: "4 4", opacity: 0.7 });
+            if (head.u > 0.45) {
+              addText(animLayer, sx - 6, sy - 6, "原方向", { size: 12, fill: "#64748b", anchor: "end", halo: true });
+            }
+          }
+          animStatus.textContent = head.seg === 1
+            ? "光線由水面下 10 cm 的彈珠出發，向上射向水面……"
+            : "光線由水進入空氣時偏離法線（向外彎折），折射角為 11°。";
+        } else {
+          const u = easeOut((p - 0.76) / 0.24);
+          addSector(animLayer, G.PX, G.SURF_Y, 66, 90, 90 - G.visThetaAir * u, { fill: COL.ray, fillOp: 0.22, stroke: COL.ray, w: 2 });
+          el("circle", { cx: f(G.EX), cy: f(G.EY), r: f(8 + u * 10), fill: "none", stroke: COL.ray, "stroke-width": 2, opacity: f(1 - u * 0.7) }, animLayer);
+          animStatus.textContent = "折射光線進入浩輝眼中，與法線夾角（折射角）為 11°。";
+        }
+      }
+
+      /* ----- 步驟 2：延續法線入水中並展開入射角 θ水 ----- */
+      else if (s === 2) {
+        const lowerNorm = document.getElementById("staticLowerNorm");
+        const incGrp = document.getElementById("staticIncGroup");
+        if (lowerNorm) lowerNorm.style.visibility = "hidden";
+        if (incGrp) incGrp.style.visibility = "hidden";
+
+        if (p < 0.55) {
+          const u = easeInOut(p / 0.55);
+          const yEnd = lerp(G.SURF_Y, G.MY + 24, u);
+          addLine(animLayer, G.PX, G.SURF_Y, G.PX, yEnd, { stroke: COL.norm, w: 2.6, dash: "7 6" });
+          el("circle", { cx: f(G.PX), cy: f(yEnd), r: 5, fill: COL.waterEdge, stroke: "#fff", "stroke-width": 2 }, animLayer);
+          // 水面垂直記號 90°
+          const sq = 10;
+          el("polyline", {
+            points: `${f(G.PX + sq)},${f(G.SURF_Y)} ${f(G.PX + sq)},${f(G.SURF_Y + sq)} ${f(G.PX)},${f(G.SURF_Y + sq)}`,
+            fill: "none", stroke: COL.waterEdge, "stroke-width": 2
+          }, animLayer);
+          animStatus.textContent = "在入射點把垂直於水面的法線（虛線）向下延伸至水中……";
+        } else {
+          if (lowerNorm) lowerNorm.style.visibility = "";
+          const u = easeOut((p - 0.55) / 0.45);
+          const ang = G.visThetaWater * u;
+          addSector(animLayer, G.PX, G.SURF_Y, 132, -90, -90 - ang, { fill: COL.ray, fillOp: 0.22, stroke: COL.ray, w: 2.2 });
+          if (u > 0.65 && incGrp) incGrp.style.visibility = "";
+          animStatus.textContent = "法線與水中入射光線之間的夾角，就是未知的入射角 θ水。";
+        }
+      }
+
+      /* ----- 步驟 3：對應斯涅耳定律兩側 ----- */
+      else if (s === 3) {
+        if (p < 0.48) {
+          const u = easeOut(p / 0.48);
+          // 空氣側扇形高亮
+          addSector(animLayer, G.PX, G.SURF_Y, 66, 90, 90 - G.visThetaAir * u, { fill: COL.virt, fillOp: 0.26, stroke: COL.virt, w: 2.5 });
+          addText(animLayer, G.PX + 18, G.SURF_Y - 122, "空氣：n = 1.00，θ = 11°", {
+            size: 14, fill: COL.virt, halo: true, opacity: u
+          });
+          animStatus.textContent = "先看空氣側：折射率 n空氣 = 1.00，折射角 θ空氣 = 11°。";
+        } else if (p < 0.9) {
+          const u = easeOut((p - 0.48) / 0.42);
+          addSector(animLayer, G.PX, G.SURF_Y, 66, 90, 90 - G.visThetaAir, { fill: COL.virt, fillOp: 0.16, stroke: COL.virt, w: 2 });
+          addSector(animLayer, G.PX, G.SURF_Y, 132, -90, -90 - G.visThetaWater * u, { fill: COL.goldFill, fillOp: 0.34, stroke: COL.gold, w: 2.5 });
+          addText(animLayer, G.PX + 18, G.SURF_Y + 95, "水：n = 1.33，θ水 = ?", {
+            size: 14, fill: COL.gold, halo: true, opacity: u
+          });
+          animStatus.textContent = "再看水側：折射率 n水 = 1.33，入射角為 θ水。";
+        } else {
+          addSector(animLayer, G.PX, G.SURF_Y, 66, 90, 90 - G.visThetaAir, { fill: COL.virt, fillOp: 0.22, stroke: COL.virt, w: 2.4 });
+          addSector(animLayer, G.PX, G.SURF_Y, 132, -90, -90 - G.visThetaWater, { fill: COL.goldFill, fillOp: 0.32, stroke: COL.gold, w: 2.4 });
+          animStatus.textContent = "寫出斯涅耳定律：n水 sin θ水 = n空氣 sin θ空氣，連結界面兩側！";
+        }
+      }
+
+      /* ----- 步驟 4：動態掃角計算 θ水 = 8.2484° ----- */
+      else if (s === 4) {
+        const incGrp = document.getElementById("staticIncGroup");
+        if (p < 0.75) {
+          if (incGrp) incGrp.style.visibility = "hidden";
+          const u = easeOut(p / 0.75);
+          const curDeg = 8.2484 * u;
+          const curVis = G.visThetaWater * u;
+          addSector(animLayer, G.PX, G.SURF_Y, 132, -90, -90 - curVis, { fill: COL.goldFill, fillOp: 0.35, stroke: COL.gold, w: 2.6 });
+          const midW = rad(-90 - curVis * 0.5);
+          const ay = G.SURF_Y - 132 * Math.sin(midW);
+          addText(animLayer, G.PX + 22, ay + 6, `${curDeg.toFixed(4)}°`, { size: 18, fill: COL.gold, halo: true });
+          animStatus.textContent = `代入 n水 = 1.33 與 θ空氣 = 11° 計算：θ水 = ${curDeg.toFixed(4)}°……`;
+        } else {
+          if (incGrp) incGrp.style.visibility = "";
+          const u = easeOut((p - 0.75) / 0.25);
+          addSector(animLayer, G.PX, G.SURF_Y, 132, -90, -90 - G.visThetaWater, { fill: COL.goldFill, fillOp: 0.26, stroke: COL.gold, w: 2.4 });
+          addSector(animLayer, G.PX, G.SURF_Y, 66, 90, 90 - G.visThetaAir, { fill: COL.ray, fillOp: 0.14 * u });
+          animStatus.textContent = "求得 θ水 = 8.2484° ≈ 8.25°，確實小於空氣中的折射角 11°！";
+        }
+      }
+
+      /* ----- 步驟 5：真實光路（水中較慢）+ 大腦反向延長（自動播放） ----- */
+      else if (s === 5) {
+        const sub = state.step5SubMode;
+        const DUR_RAY = 3000, DUR_GAP = 650, DUR_BACK = 2750;
+        let phase = sub;
+        let pLocal = p;
+
+        if (sub === "all") {
+          const tMs = p * (DUR_RAY + DUR_GAP + DUR_BACK);
+          if (tMs <= DUR_RAY) {
+            phase = "ray";
+            pLocal = tMs / DUR_RAY;
+          } else if (tMs <= DUR_RAY + DUR_GAP) {
+            phase = "gap";
+            pLocal = (tMs - DUR_RAY) / DUR_GAP;
+          } else {
+            phase = "back";
+            pLocal = (tMs - DUR_RAY - DUR_GAP) / DUR_BACK;
+          }
+        }
+
+        const backStatic = document.getElementById("backStatic");
+        const imgStatic = document.getElementById("imgStatic");
+
+        if (phase === "ray" || phase === "gap") {
+          // 播放光線階段，先淡化虛像讓學生專注實際光線
+          if (backStatic) backStatic.style.visibility = sub === "all" ? "hidden" : "";
+          if (imgStatic) imgStatic.style.visibility = sub === "all" ? "hidden" : "";
+
+          const head = drawPhoton(phase === "gap" ? 1 : pLocal, true);
+          if (phase === "gap") {
+            el("circle", {
+              cx: f(G.EX), cy: f(G.EY), r: f(10 + pLocal * 14),
+              fill: "none", stroke: COL.virt, "stroke-width": 2.6, opacity: f(1 - pLocal * 0.7)
+            }, animLayer);
+            animStatus.textContent = "光線已進入浩輝眼中！大腦假設光沿直線傳播，即將沿視線「反向延長」定位彈珠……";
+          } else if (head.seg === 1) {
+            animStatus.textContent = "1. 實際光線由彈珠出發，在水中以較慢速率（v / 1.33）向上射向水面。";
+          } else {
+            animStatus.textContent = "2. 光線穿過水面進入空氣，速率加快並「偏離法線」進入浩輝眼中。";
+          }
+        } else {
+          // 反向延長階段（從眼睛沿視線出發，穿過水面成為藍色虛線）
+          if (backStatic) backStatic.style.visibility = "hidden";
+          if (imgStatic) imgStatic.style.visibility = "hidden";
+
+          const split = 0.32;
+          if (pLocal <= split) {
+            const u = pLocal / split;
+            const cx = lerp(G.EX, G.PX, u);
+            const cy = lerp(G.EY, G.SURF_Y, u);
+            addLine(animLayer, G.EX, G.EY, cx, cy, { stroke: COL.virt, w: 4, dash: "7 5", cap: "round" });
+            el("circle", { cx: f(cx), cy: f(cy), r: 6, fill: "#fff", stroke: COL.virt, "stroke-width": 3 }, animLayer);
+            animStatus.textContent = "3. 大腦由眼睛出發，沿著接收到的折射光線直線向後追溯……";
+          } else {
+            const u = (pLocal - split) / (1 - split);
+            const ue = easeOut(u);
+            const cx = lerp(G.PX, G.MX, ue);
+            const cy = lerp(G.SURF_Y, G.IY, ue);
+
+            // 高亮彈珠正上方的豎直虛線
+            addLine(animLayer, G.MX, G.SURF_Y, G.MX, G.MY, { stroke: "#60a5fa", w: 2.2, dash: "6 6", opacity: 0.7 });
+            // 保留空氣段視線微光
+            addLine(animLayer, G.EX, G.EY, G.PX, G.SURF_Y, { stroke: COL.virt, w: 3, dash: "6 5", opacity: 0.42 });
+            // 水中藍色反向延長線
+            addLine(animLayer, G.PX, G.SURF_Y, cx, cy, { stroke: COL.virt, w: 3.6, dash: "8 6", cap: "round" });
+
+            if (u < 0.98) {
+              el("circle", { cx: f(cx), cy: f(cy), r: 6, fill: "#fff", stroke: COL.virt, "stroke-width": 3 }, animLayer);
+              animStatus.textContent = "4. 視線穿過水面繼續直線延伸（藍虛線並非真實光路），尋找與彈珠正上方豎直線的交點……";
+            } else {
+              if (backStatic) backStatic.style.visibility = "";
+              if (imgStatic) imgStatic.style.visibility = "";
+              clearAnimLayer();
+              el("circle", {
+                cx: f(G.MX), cy: f(G.IY), r: 16,
+                fill: "none", stroke: COL.virt, "stroke-width": 3, class: "pulse-ring"
+              }, animLayer);
+              animStatus.textContent = "完成！反向延長線與彈珠正上方豎直線的交點，便是浩輝看到的「虛像（彈珠的視深位置）」。";
+            }
+          }
+        }
+      }
+
+      /* ----- 步驟 6：描繪黃色直角三角形並拉開底邊 x ----- */
+      else if (s === 6) {
+        const gTri = document.getElementById("staticGoldTri");
+        const gSq = document.getElementById("staticGoldSq");
+        const gX = document.getElementById("staticGoldX");
+        if (gTri) gTri.style.visibility = "hidden";
+        if (gSq) gSq.style.visibility = "hidden";
+        if (gX) gX.style.visibility = "hidden";
+
+        if (p < 0.52) {
+          const u = easeInOut(p / 0.52);
+          // 依序畫出三條邊：斜邊 -> 法線高 -> 底邊
+          const e1 = clamp(u * 3, 0, 1);
+          const e2 = clamp(u * 3 - 1, 0, 1);
+          const e3 = clamp(u * 3 - 2, 0, 1);
+          addLine(animLayer, G.PX, G.SURF_Y, lerp(G.PX, G.MX, e1), lerp(G.SURF_Y, G.MY, e1), { stroke: COL.gold, w: 3.8, cap: "round" });
+          if (e2 > 0) addLine(animLayer, G.PX, G.SURF_Y, G.PX, lerp(G.SURF_Y, G.MY, e2), { stroke: COL.gold, w: 3.8, cap: "round" });
+          if (e3 > 0) addLine(animLayer, G.MX, G.MY, lerp(G.MX, G.PX, e3), G.MY, { stroke: COL.gold, w: 3.8, cap: "round" });
+          el("polygon", {
+            points: `${f(G.PX)},${f(G.SURF_Y)} ${f(G.MX)},${f(G.MY)} ${f(G.PX)},${f(G.MY)}`,
+            fill: COL.goldFill, "fill-opacity": f(0.28 * u)
+          }, animLayer);
+          animStatus.textContent = "找出由「入射光線、法線（10 cm）與底邊 x」組成的黃色直角三角形……";
+        } else {
+          if (gTri) gTri.style.visibility = "";
+          if (gSq) gSq.style.visibility = "";
+          const u = easeOut((p - 0.52) / 0.48);
+          // 頂角高亮
+          addSector(animLayer, G.PX, G.SURF_Y, 132, -90, -90 - G.visThetaWater, { fill: COL.goldFill, fillOp: 0.3, stroke: COL.gold, w: 2.2 });
+          // 底邊水平距離 x 動態拉開並遞增數值
+          const yb = G.MY + 24;
+          const xCur = lerp(G.MX, G.PX, u);
+          addLine(animLayer, G.MX, G.MY + 10, G.MX, yb + 4, { stroke: COL.gold, w: 1.4 });
+          if (xCur - G.MX > 8) addDim(animLayer, G.MX, yb, xCur, yb, { theme: "gold", w: 2.4 });
+          addText(animLayer, (G.MX + G.PX) / 2, yb + 20, `x = ${(1.4496 * u).toFixed(4)} cm`, {
+            size: 15, fill: COL.gold, anchor: "middle", halo: true
+          });
+          if (p >= 0.99 && gX) {
+            clearAnimLayer();
+            gX.style.visibility = "";
+          }
+          animStatus.textContent = `由 tan 8.2484° = x / 10 cm，求得水平距離 x = ${(1.4496 * u).toFixed(4)} cm。`;
+        }
+      }
+
+      /* ----- 步驟 7：對頂角 11° 證明 + 輪流拆解黃綠三角形 ----- */
+      else if (s === 7) {
+        if (p < 0.4) {
+          const u = easeOut(p / 0.4);
+          // 兩條相交直線高亮（法線 與 折射+反向延長線）
+          addLine(animLayer, G.PX, 26, G.PX, G.MY + 20, { stroke: COL.virt, w: 4, opacity: 0.35 * u });
+          addLine(animLayer, G.EX, G.EY, G.MX, G.IY, { stroke: COL.virt, w: 5, opacity: 0.32 * u });
+          // 兩個對頂角同步展開填色
+          addSector(animLayer, G.PX, G.SURF_Y, 66, 90, 90 - G.visThetaAir * u, { fill: COL.virt, fillOp: 0.32, stroke: COL.virt, w: 2.6 });
+          addSector(animLayer, G.PX, G.SURF_Y, 68, -90, -90 - G.visThetaAir * u, { fill: COL.greenFill, fillOp: 0.35, stroke: COL.green, w: 2.6 });
+          addText(animLayer, G.PX + 18, G.SURF_Y - 12, "對頂角相等 = 11°", { size: 14, fill: COL.virt, halo: true, opacity: u });
+          animStatus.textContent = "折射光線與反向延長線屬同一直線，與法線相交形成「對頂角」，故綠色三角形頂角 = 11°！";
+        } else if (p < 0.7) {
+          const u = easeOut((p - 0.4) / 0.3);
+          el("polygon", {
+            points: `${f(G.PX)},${f(G.SURF_Y)} ${f(G.MX)},${f(G.MY)} ${f(G.PX)},${f(G.MY)}`,
+            fill: COL.goldFill, "fill-opacity": f(0.32 * u),
+            stroke: COL.gold, "stroke-width": 3.4
+          }, animLayer);
+          animStatus.textContent = "比較 1：黃色直角三角形對應「實深 10 cm」，頂角 8.2484°，底邊為 x。";
+        } else {
+          const u = easeOut((p - 0.7) / 0.3);
+          el("polygon", {
+            points: `${f(G.PX)},${f(G.SURF_Y)} ${f(G.MX)},${f(G.IY)} ${f(G.PX)},${f(G.IY)}`,
+            fill: COL.greenFill, "fill-opacity": f(0.32 * u),
+            stroke: COL.green, "stroke-width": 3.6
+          }, animLayer);
+          addSector(animLayer, G.PX, G.SURF_Y, 68, -90, -90 - G.visThetaAir, { fill: COL.greenFill, fillOp: 0.3, stroke: COL.green, w: 2.4 });
+          animStatus.textContent = "比較 2：綠色直角三角形對應「視深」，共用同一底邊 x，頂角為 11°！（可用上方按鈕自由單獨查看）";
+        }
+      }
+
+      /* ----- 步驟 8：綠色三角形量度視深 7.46 cm 與虛像上浮對比 ----- */
+      else if (s === 8) {
+        const vd = document.getElementById("staticVirtDim");
+        if (vd) vd.style.visibility = "hidden";
+
+        if (p < 0.3) {
+          const u = easeOut(p / 0.3);
+          el("polygon", {
+            points: `${f(G.PX)},${f(G.SURF_Y)} ${f(G.MX)},${f(G.IY)} ${f(G.PX)},${f(G.IY)}`,
+            fill: COL.greenFill, "fill-opacity": f(0.32 * u),
+            stroke: COL.green, "stroke-width": 3.4
+          }, animLayer);
+          addSector(animLayer, G.PX, G.SURF_Y, 68, -90, -90 - G.visThetaAir, { fill: COL.greenFill, fillOp: 0.35, stroke: COL.green, w: 2.4 });
+          animStatus.textContent = "在綠色直角三角形中，已知底邊 x = 1.4496 cm，頂角 = 11°……";
+        } else {
+          const u = easeOut((p - 0.3) / 0.7);
+          const dimLeftX = 96;
+          const curY = lerp(G.SURF_Y, G.IY, u);
+          addLine(animLayer, dimLeftX - 6, G.SURF_Y, G.MX, G.SURF_Y, { stroke: "#93c5fd", w: 1.4, dash: "4 4" });
+          addLine(animLayer, dimLeftX - 6, curY, G.MX - 10, curY, { stroke: "#93c5fd", w: 1.4, dash: "4 4" });
+          if (curY - G.SURF_Y > 10) addDim(animLayer, dimLeftX, G.SURF_Y, dimLeftX, curY, { theme: "virt", w: 2.6 });
+          addText(animLayer, dimLeftX - 10, (G.SURF_Y + curY) / 2, "視深", { size: 17, fill: COL.virt, anchor: "end" });
+          addText(animLayer, dimLeftX - 10, (G.SURF_Y + curY) / 2 + 21, `${(7.46 * u).toFixed(2)} cm`, { size: 15, fill: COL.virt, anchor: "end" });
+
+          // 在實物與虛像之間繪製「看起來變淺了 2.54 cm」向上浮起箭頭
+          if (u > 0.4) {
+            const lu = easeOut((u - 0.4) / 0.6);
+            const lx = 152;
+            const yTop = lerp(G.MY - 6, G.IY + 6, lu);
+            addLine(animLayer, lx, G.MY - 4, lx, yTop, { stroke: COL.lift, w: 2.4, arrow: "arrowLift", dash: "4 3" });
+            addText(animLayer, lx, (G.MY + G.IY) / 2 + 4, "淺 2.54 cm", {
+              size: 13, fill: COL.lift, anchor: "middle", halo: true, opacity: lu
+            });
+          }
+
+          if (p >= 0.99) {
+            if (vd) vd.style.visibility = "";
+            el("circle", {
+              cx: f(G.MX), cy: f(G.IY), r: 15,
+              fill: "none", stroke: COL.virt, "stroke-width": 2.8, class: "pulse-ring"
+            }, animLayer);
+          }
+          animStatus.textContent = `計算得視深 = x / tan 11° = ${(7.46 * u).toFixed(2)} cm（比實深 10 cm 淺了 2.54 cm）！`;
+        }
+      }
+
+      animScrub.value = Math.round(p * 1000);
+      animPct.textContent = `${Math.round(p * 100)}%`;
+    }
+
+    function stopAnim(resetProgress = true) {
+      if (anim.raf) cancelAnimationFrame(anim.raf);
+      anim.raf = null;
+      anim.playing = false;
+      anim.paused = false;
+      anim.lastTs = null;
+      if (resetProgress) {
+        anim.progress = 0;
+        clearAnimLayer();
+        animScrub.value = 0;
+        animPct.textContent = "0%";
+      }
+      syncAnimButtons();
+    }
+
+    function syncAnimButtons() {
+      btnPause.disabled = !anim.playing;
+      btnPause.textContent = anim.paused ? "▶ 繼續" : "⏸ 暫停";
+    }
+
+    function startStepAnim() {
+      if (state.mode !== "step") return;
+      stopAnim(false);
+      anim.progress = 0;
+      anim.playing = true;
+      anim.paused = false;
+      anim.lastTs = null;
+      syncAnimButtons();
+      renderAnimFrame(0);
+      anim.raf = requestAnimationFrame(animTick);
+    }
+
+    function animTick(ts) {
+      if (!anim.playing || anim.paused) return;
+      if (anim.lastTs === null) anim.lastTs = ts;
+      const dt = Math.min(60, ts - anim.lastTs);
+      anim.lastTs = ts;
+      anim.progress += dt / currentAnimDuration();
+      if (anim.progress >= 1) {
+        anim.progress = 1;
+        anim.playing = false;
+        anim.paused = false;
+        anim.raf = null;
+        renderAnimFrame(1);
+        syncAnimButtons();
+        return;
+      }
+      renderAnimFrame(anim.progress);
+      anim.raf = requestAnimationFrame(animTick);
+    }
+
+    // ---------- 切換步驟（自動播放該步專屬動畫！） ----------
+    function goStep(n) {
+      stopAnim(true);
+      state.step = clamp(n, 1, STEPS.length);
+      if (state.step !== 7) state.triFocus = "both";
+      if (state.step === 5) state.step5SubMode = "all";
+
+      renderScene();
+
+      // 更新步驟列表樣式
+      [...stepsOl.children].forEach((li, i) => {
+        const k = i + 1;
+        const isCur = k === state.step;
+        const isFut = k > state.step;
+        li.className = "border-l-4 px-3 py-2.5 rounded-xl transition-colors " + (
+          isCur ? "border-sky-600 bg-sky-50/80" :
+          isFut ? "border-transparent text-slate-400" :
+                  "border-transparent hover:bg-slate-50"
+        );
+        li.querySelector(".body").style.display = k <= state.step ? "" : "none";
+        li.style.display = k <= state.step + 1 ? "" : "none";
+      });
+
+      // 更新圓點樣式
+      [...dotsWrap.children].forEach((b, i) => {
+        const k = i + 1;
+        b.className = "w-8 h-8 rounded-full text-xs font-extrabold border-2 transition " + (
+          k === state.step ? "bg-sky-600 border-sky-600 text-white shadow-sm" :
+          k < state.step   ? "bg-sky-100 border-sky-300 text-sky-800 hover:bg-sky-200" :
+                             "bg-white border-slate-300 text-slate-600 hover:border-sky-400"
+        );
+      });
+
+      document.getElementById("indicator").textContent = `步驟 ${state.step} / ${STEPS.length}`;
+      document.getElementById("prev").disabled = state.step === 1;
+      document.getElementById("next").disabled = state.step === STEPS.length;
+
+      // 更新動畫面板標題與特定步驟專屬元件
+      animPanelTitle.textContent = STEPS[state.step - 1].animTitle;
+      document.getElementById("step5ExtraBtns").hidden = state.step !== 5;
+      document.getElementById("vertRayWrap").hidden = state.step !== 5;
+      document.getElementById("triPanel").hidden = state.step !== 7;
+      updateTriButtons();
+
+      // 進入每一步自動播放其專屬動畫（包括步驟 5，無需用家再按！）
+      startStepAnim();
+    }
+
+    function updateTriButtons() {
+      document.querySelectorAll("#triControls button").forEach(b => {
+        const on = b.dataset.tri === state.triFocus;
+        const base = "px-3 py-1 rounded-lg text-xs font-bold border transition ";
+        if (!on) {
+          b.className = base + "border-slate-300 bg-white text-slate-700 hover:bg-slate-50";
+        } else if (b.dataset.tri === "gold") {
+          b.className = base + "border-amber-700 bg-amber-700 text-white";
+        } else if (b.dataset.tri === "green") {
+          b.className = base + "border-emerald-700 bg-emerald-700 text-white";
+        } else if (b.dataset.tri === "vert") {
+          b.className = base + "border-blue-600 bg-blue-600 text-white";
+        } else {
+          b.className = base + "border-slate-900 bg-slate-900 text-white";
+        }
+      });
+    }
+
+    // ---------- 自由探索模式更新 ----------
+    function updateExplore() {
+      renderScene();
+      const medNames = { "1.33": "水", "1.50": "玻璃", "1.62": "重玻璃", "2.42": "鑽石" };
+      const nStr = state.expN.toFixed(2);
+      const medTag = medNames[nStr] ? `（${medNames[nStr]}）` : "";
+
+      document.getElementById("expAngleVal").textContent = `${state.expAngle}°`;
+      document.getElementById("expNVal").textContent = `${nStr}${medTag}`;
+      document.getElementById("expDepthVal").textContent = `${state.expDepth.toFixed(1)} cm`;
+
+      document.getElementById("outThetaW").textContent = `${G.thetaWater.toFixed(2)}°`;
+      document.getElementById("outX").textContent = `${G.xCm.toFixed(2)} cm`;
+      document.getElementById("outAD").textContent = `${G.adCm.toFixed(2)} cm`;
+      document.getElementById("outApprox").textContent = `${G.approxCm.toFixed(2)} cm`;
+
+      const diffPct = Math.abs((G.approxCm - G.adCm) / G.adCm) * 100;
+      const ratio = (G.adCm / G.depthCm * 100).toFixed(0);
+      let insight = `現時虛像深度只有實深的 <strong>${ratio}%</strong>。`;
+      if (diffPct < 1.5) {
+        insight += `由於觀察角度較小（${state.expAngle}°），小角近似公式 <i>d</i> / <i>n</i> 與精確視深僅相差 <strong>${diffPct.toFixed(1)}%</strong>。`;
+      } else {
+        insight += `當角度增至 ${state.expAngle}°（較斜觀察）時，視深明顯更淺，精確值比 <i>d</i> / <i>n</i> 再淺了 <strong>${diffPct.toFixed(1)}%</strong>！`;
+      }
+      document.getElementById("expInsight").innerHTML = insight;
+
+      document.querySelectorAll("#mediumPresets button").forEach(b => {
+        const on = Math.abs(parseFloat(b.dataset.n) - state.expN) < 0.005;
+        b.className = "px-2.5 py-1 rounded-lg text-xs font-bold border transition " + (
+          on ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+        );
+      });
+    }
+
+    // ---------- 模式切換（逐步解題 ↔ 自由探索） ----------
+    function setMode(mode) {
+      stopAnim(true);
+      state.mode = mode;
+      const isExplore = mode === "explore";
+
+      const tabStep = document.getElementById("tabStep");
+      const tabExplore = document.getElementById("tabExplore");
+      tabStep.setAttribute("aria-selected", String(!isExplore));
+      tabExplore.setAttribute("aria-selected", String(isExplore));
+
+      const onCls = "min-h-[38px] px-4 py-1.5 rounded-lg text-sm font-bold transition bg-white text-sky-700 shadow-sm";
+      const offCls = "min-h-[38px] px-4 py-1.5 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900";
+      tabStep.className = isExplore ? offCls : onCls;
+      tabExplore.className = isExplore ? onCls : offCls;
+
+      document.getElementById("questionBox").hidden = isExplore;
+      document.getElementById("stepControlsWrap").hidden = isExplore;
+      document.getElementById("stepsCard").hidden = isExplore;
+      document.getElementById("exploreCard").hidden = !isExplore;
+      document.getElementById("scaleToggle").style.visibility = isExplore ? "hidden" : "";
+
+      if (isExplore) updateExplore();
+      else goStep(state.step);
+    }
+
+    // ---------- 事件監聽綁定 ----------
+    document.getElementById("tabStep").addEventListener("click", () => setMode("step"));
+    document.getElementById("tabExplore").addEventListener("click", () => setMode("explore"));
+
+    // 比例切換
+    document.getElementById("scaleToggle").addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.scaleMode = b.dataset.scale;
+      document.querySelectorAll("#scaleToggle button").forEach(x => {
+        const on = x === b;
+        x.className = "px-3 py-1 text-xs font-bold transition " + (
+          on ? "bg-sky-600 text-white" : "text-slate-600 hover:bg-slate-100"
+        );
+      });
+      renderScene();
+      if (state.mode === "step") renderAnimFrame(anim.progress);
     });
-    [...dots.children].forEach((b, i) => {
-      b.classList.toggle("current", i + 1 === current);
-      b.classList.toggle("done", i + 1 < current);
+
+    // 步驟切換按鈕
+    document.getElementById("prev").addEventListener("click", () => goStep(state.step - 1));
+    document.getElementById("next").addEventListener("click", () => goStep(state.step + 1));
+    document.getElementById("reset").addEventListener("click", () => goStep(1));
+
+    // 鍵盤操作（不干擾瀏覽器修飾鍵與輸入框）
+    document.addEventListener("keydown", e => {
+      if (state.mode !== "step") return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      if (e.key === "ArrowRight") goStep(state.step + 1);
+      else if (e.key === "ArrowLeft") goStep(state.step - 1);
+      else if (e.key === " " && document.activeElement.tagName !== "BUTTON") {
+        e.preventDefault();
+        if (anim.playing) btnPause.click();
+        else btnReplay.click();
+      }
     });
-    document.getElementById("indicator").textContent = "步驟 " + current + " / " + N;
-    document.getElementById("prev").disabled = current === 1;
-    document.getElementById("next").disabled = current === N;
-    if (animReady) updateAnimButtons();
-  }
 
-  document.getElementById("prev").addEventListener("click", () => show(current - 1));
-  document.getElementById("next").addEventListener("click", () => show(current + 1));
-  document.getElementById("reset").addEventListener("click", () => show(1));
-  document.addEventListener("keydown", e => {
-    if (e.key === "ArrowRight") show(current + 1);
-    if (e.key === "ArrowLeft") show(current - 1);
-  });
-
-  // 方便檢查：網址加上 ?step=5 可直接顯示第 5 步
-  const q = parseInt(new URLSearchParams(location.search).get("step"), 10);
-  show(q >= 1 && q <= N ? q : 1);
-
-
-  /* =====================================================================
-     動畫
-     1) 光線：光點由彈珠出發，沿水中入射光線向上行，在水面折射，
-        再沿折射光線進入浩輝的眼中（方向：彈珠 → 眼睛）
-     2) 反向延長：由入射點沿折射光線的相反方向，向水中畫出虛線，
-        直到與彈珠正上方的豎直線相交 → 虛像（彈珠的視深位置）
-     ===================================================================== */
-  const animLayer = document.getElementById("animLayer");
-  const animStatus = document.getElementById("animStatus");
-  const btnRay = document.getElementById("playRay");
-  const btnBack = document.getElementById("playBack");
-  const btnAll = document.getElementById("playAll");
-  const btnPause = document.getElementById("pauseAnim");
-
-  // 折射光線在空氣中的終點（眼睛位置），與繪圖時相同
-  const RAY_L = 175;
-  const EX = PX + RAY_L * Math.sin(rad(THETA_AIR));
-  const EY = SURF_Y - RAY_L * Math.cos(rad(THETA_AIR));
-
-  // 光線路徑：彈珠 → 入射點 → 眼睛
-  const seg1 = Math.hypot(PX - MX, SURF_Y - MY);
-  const seg2 = Math.hypot(EX - PX, EY - SURF_Y);
-  const rayLen = seg1 + seg2;
-  const T_RAY = 5200;     // 光線動畫時間（毫秒）
-  const T_GAP = 900;      // 「播放全部」時，光線到達眼睛後稍停
-  const T_BACK = 4000;    // 反向延長動畫時間（毫秒）
-  const TRAIL = 46;       // 光點拖尾長度（像素）
-
-  // 沿光線路徑，距離 s 處的位置
-  function rayPoint(s){
-    s = Math.max(0, Math.min(rayLen, s));
-    if (s <= seg1) {
-      const t = s / seg1;
-      return { x: MX + (PX - MX) * t, y: MY + (SURF_Y - MY) * t, seg: 1 };
-    }
-    const t = (s - seg1) / seg2;
-    return { x: PX + (EX - PX) * t, y: SURF_Y + (EY - SURF_Y) * t, seg: 2 };
-  }
-  // 沿反向延長線，比例 u（0 = 入射點，1 = 視深位置）的位置
-  function backPoint(u){
-    return { x: PX + (MX - PX) * u, y: SURF_Y + (IY - SURF_Y) * u };
-  }
-
-  // ---------- 動畫元素 ----------
-  const trailEl = el("polyline", {fill: "none", stroke: "#f59e0b", "stroke-width": 9, "stroke-linecap": "round",
-                                  "stroke-linejoin": "round", opacity: 0.7}, animLayer);
-  const dotEl = el("circle", {r: 8, fill: "#fbbf24", stroke: "#b45309", "stroke-width": 2.5}, animLayer);
-  const dotArrow = el("path", {d: "M0,-7 L14,0 L0,7 Z", fill: "#b45309", stroke: "#fff", "stroke-width": 1}, animLayer);
-  const backLeader = line(animLayer, 0, 0, 0, 0, {w: 1.4, stroke: "#1d4ed8"});
-  const backEl = el("line", {stroke: "#1d4ed8", "stroke-width": 3.5, "stroke-dasharray": "10 7", "stroke-linecap": "round"}, animLayer);
-  const backHead = el("circle", {r: 6, fill: "#fff", stroke: "#1d4ed8", "stroke-width": 3}, animLayer);
-  const backLabel = text(animLayer, 196, SURF_Y + 118, "", {size: 22, fill: "#1d4ed8", weight: "bold", anchor: "middle"});
-  { const a1 = el("tspan", {x: 196, dy: 0}, backLabel); a1.textContent = "反向延長";
-    const a2 = el("tspan", {x: 196, dy: 26}, backLabel); a2.textContent = "（虛線）"; }
-  const imgRing = el("circle", {cx: MX, cy: IY, r: 15, fill: "none", stroke: "#1d4ed8", "stroke-width": 3}, animLayer);
-  const animParts = [trailEl, dotEl, dotArrow, backLeader, backEl, backHead, backLabel, imgRing];
-
-  // 動畫期間暫時隱藏原本的反向延長線／像，改由動畫逐步畫出
-  function setStaticBack(visible){
-    ["backStatic", "imgStatic", "imgLabel"].forEach(id => {
-      const e = document.getElementById(id);
-      if (e) e.style.visibility = visible ? "" : "hidden";
+    // 動畫重播／暫停／進度拖曳
+    btnReplay.addEventListener("click", () => {
+      if (state.step === 5) state.step5SubMode = "all";
+      startStepAnim();
     });
+
+    btnPause.addEventListener("click", () => {
+      if (!anim.playing) return;
+      anim.paused = !anim.paused;
+      if (!anim.paused) {
+        anim.lastTs = null;
+        anim.raf = requestAnimationFrame(animTick);
+      } else if (anim.raf) {
+        cancelAnimationFrame(anim.raf);
+        anim.raf = null;
+      }
+      syncAnimButtons();
+    });
+
+    playRayOnly.addEventListener("click", () => {
+      if (state.step !== 5) return;
+      state.step5SubMode = "ray";
+      startStepAnim();
+    });
+
+    playBackOnly.addEventListener("click", () => {
+      if (state.step !== 5) return;
+      state.step5SubMode = "back";
+      startStepAnim();
+    });
+
+    animScrub.addEventListener("input", () => {
+      if (state.mode !== "step") return;
+      if (anim.raf) cancelAnimationFrame(anim.raf);
+      anim.raf = null;
+      anim.playing = false;
+      anim.paused = false;
+      syncAnimButtons();
+      anim.progress = parseInt(animScrub.value, 10) / 1000;
+      renderAnimFrame(anim.progress);
+    });
+
+    document.getElementById("chkVertRay").addEventListener("change", e => {
+      state.showVertRay = e.target.checked;
+      renderScene();
+      renderAnimFrame(anim.progress);
+    });
+
+    // 步驟 7 手動聚焦三角形按鈕
+    document.getElementById("triControls").addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.triFocus = b.dataset.tri;
+      updateTriButtons();
+      // 切換手動檢視時停止覆蓋動畫，令選定圖形最清晰
+      stopAnim(false);
+      clearAnimLayer();
+      renderScene();
+      const hints = {
+        both:  "同時顯示黃色（實深 10 cm）與綠色（視深）兩個直角三角形，共用同一法線與底邊 x。",
+        gold:  "聚焦黃色直角三角形：斜邊為水中入射光線，高為實深 10 cm，頂角為 8.2484°。",
+        green: "聚焦綠色直角三角形：斜邊為藍色反向延長線，高為視深，頂角為 11°。",
+        vert:  "聚焦對頂角：空氣折射光線與水中反向延長線屬同一直線，與法線相交形成相等對頂角 11°！"
+      };
+      animStatus.textContent = hints[state.triFocus];
+    });
+
+    // 自由探索模式控制
+    document.getElementById("expAngle").addEventListener("input", e => {
+      state.expAngle = parseFloat(e.target.value);
+      updateExplore();
+    });
+    document.getElementById("expN").addEventListener("input", e => {
+      state.expN = parseFloat(e.target.value);
+      updateExplore();
+    });
+    document.getElementById("expDepth").addEventListener("input", e => {
+      state.expDepth = parseFloat(e.target.value);
+      updateExplore();
+    });
+    document.getElementById("mediumPresets").addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      state.expN = parseFloat(b.dataset.n);
+      document.getElementById("expN").value = state.expN;
+      updateExplore();
+    });
+    document.getElementById("btnExpReset").addEventListener("click", () => {
+      state.expAngle = 11;
+      state.expN = 1.33;
+      state.expDepth = 10;
+      document.getElementById("expAngle").value = 11;
+      document.getElementById("expN").value = 1.33;
+      document.getElementById("expDepth").value = 10;
+      updateExplore();
+    });
+
+    // 網址參數初始化（支援 ?step=5 或 ?mode=explore）
+    const qs = new URLSearchParams(location.search);
+    const initStep = parseInt(qs.get("step"), 10);
+    if (initStep >= 1 && initStep <= STEPS.length) state.step = initStep;
+    if (qs.get("mode") === "explore") setMode("explore");
+    else goStep(state.step);
+
+  } catch (err) {
+    console.error("初始化互動光學模擬時發生錯誤：", err);
   }
-  function hideAllAnim(){
-    animParts.forEach(e => e.style.display = "none");
-    setStaticBack(true);
-  }
-
-  // 畫出光線動畫在進度 p（0–1）的畫面
-  function drawRay(p){
-    hideAllAnim();
-    const s = p * rayLen;
-    const head = rayPoint(s);
-    // 拖尾：由 s − TRAIL 至 s；若經過水面則加入入射點，令拖尾沿光線轉折
-    const s0 = Math.max(0, s - TRAIL);
-    const pts = [rayPoint(s0)];
-    if (s0 < seg1 && s > seg1) pts.push({x: PX, y: SURF_Y});
-    pts.push(head);
-    trailEl.setAttribute("points", pts.map(q => f(q.x) + "," + f(q.y)).join(" "));
-    trailEl.style.display = (s - s0 > 1) ? "" : "none";
-    dotEl.setAttribute("cx", f(head.x)); dotEl.setAttribute("cy", f(head.y));
-    dotEl.style.display = "";
-    // 小箭頭指向前進方向
-    const ahead = rayPoint(Math.min(rayLen, s + 0.5)), before = rayPoint(Math.max(0, s - 0.5));
-    const ang = Math.atan2(ahead.y - before.y, ahead.x - before.x);
-    dotArrow.setAttribute("transform", "translate(" + f(head.x + 10 * Math.cos(ang)) + "," +
-      f(head.y + 10 * Math.sin(ang)) + ") rotate(" + f(ang * 180 / Math.PI) + ")");
-    dotArrow.style.display = (p < 1) ? "" : "none";
-
-    if (p >= 1) animStatus.textContent = "光線進入浩輝的眼中。光線的方向是：彈珠 → 水面（折射）→ 眼睛。";
-    else if (head.seg === 1) animStatus.textContent = "光線由彈珠出發，沿水中的入射光線向上行，方向指向水面。";
-    else animStatus.textContent = "光線到達水面，折射入空氣（偏離法線），沿折射光線進入浩輝的眼中。";
-    animState.kind = "ray"; animState.p = p; animState.x = head.x; animState.y = head.y;
-  }
-
-  // 畫出反向延長動畫在進度 u（0–1）的畫面
-  function drawBack(u){
-    hideAllAnim();
-    setStaticBack(false);
-    const q = backPoint(u);
-    backEl.setAttribute("x1", PX); backEl.setAttribute("y1", SURF_Y);
-    backEl.setAttribute("x2", f(q.x)); backEl.setAttribute("y2", f(q.y));
-    backEl.style.display = (u > 0.005) ? "" : "none";
-    backHead.setAttribute("cx", f(q.x)); backHead.setAttribute("cy", f(q.y));
-    backHead.style.display = (u < 1) ? "" : "none";
-    // 標示「反向延長（虛線）」，以幼指示線指向延長線
-    const m = backPoint(0.40);
-    backLeader.setAttribute("x1", 236); backLeader.setAttribute("y1", SURF_Y + 124);
-    backLeader.setAttribute("x2", f(m.x - 3)); backLeader.setAttribute("y2", f(m.y));
-    backLeader.style.display = "";
-    backLabel.style.display = "";
-
-    if (u >= 1) {
-      setStaticBack(true);   // 顯示虛像點及「彈珠的視深位置」
-      imgRing.style.display = "";
-      animStatus.textContent = "反向延長（虛線）與彈珠正上方的豎直線相交，交點就是虛像，即彈珠的視深位置。光線並沒有真的向後走，虛線只是用來找出虛像的位置。";
-    } else {
-      animStatus.textContent = "反向延長（虛線）：由入射點沿折射光線的相反方向，向水中延長。注意：光線不會真的向後傳播，虛線不是實際的光路。";
-    }
-    animState.kind = "back"; animState.p = u; animState.x = q.x; animState.y = q.y;
-  }
-
-  // ---------- 播放狀態 ----------
-  let queue = [], qi = 0, phaseTime = 0, lastTs = null, rafId = null;
-  let playing = false, paused = false;
-  const animState = { kind: null, p: 0, x: 0, y: 0 };
-  function phaseDuration(name){ return name === "ray" ? T_RAY : (name === "gap" ? T_GAP : T_BACK); }
-
-  function renderPhase(){
-    const name = queue[qi];
-    const p = Math.min(1, phaseTime / phaseDuration(name));
-    if (name === "ray") drawRay(p);
-    else if (name === "back") drawBack(p);
-    else {   // gap
-      drawRay(1);
-      if (pendingJump5) { show(5, true); pendingJump5 = false; drawRay(1); }
-      animStatus.textContent = "光線已進入浩輝的眼中。接着看虛像如何由「反向延長」找出。";
-    }
-  }
-
-  function tick(ts){
-    if (!playing || paused) return;
-    if (lastTs === null) lastTs = ts;
-    phaseTime += ts - lastTs;
-    lastTs = ts;
-    while (qi < queue.length && phaseTime >= phaseDuration(queue[qi])) {
-      phaseTime -= phaseDuration(queue[qi]);
-      qi++;
-    }
-    if (qi >= queue.length) { finishAnim(); return; }
-    renderPhase();
-    rafId = requestAnimationFrame(tick);
-  }
-
-  function finishAnim(){
-    const last = queue[queue.length - 1];
-    playing = false; paused = false; rafId = null;
-    if (last === "back") drawBack(1); else drawRay(1);
-    updateAnimButtons();
-  }
-
-  let pendingJump5 = false;
-  function startAnim(list){
-    stopAnim(true);
-    queue = list; qi = 0; phaseTime = 0; lastTs = null;
-    playing = true; paused = false;
-    renderPhase();
-    updateAnimButtons();
-    rafId = requestAnimationFrame(tick);
-  }
-
-  // 停止動畫並清除動畫畫面（切換步驟或重設時）
-  function stopAnim(clear){
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = null; playing = false; paused = false; pendingJump5 = false;
-    if (clear) { hideAllAnim(); animStatus.textContent = ""; }
-    updateAnimButtons();
-  }
-
-  function updateAnimButtons(){
-    btnPause.disabled = !playing;
-    btnPause.textContent = paused ? "▶ 繼續" : "⏸ 暫停";
-    // 步驟 5 之前，「播放反向延長」仍可按：按下後會先跳到步驟 5
-    btnBack.title = current < 5 ? "會先跳到步驟 5" : "";
-    btnAll.title = current < 5 ? "光線播放完畢後會跳到步驟 5 播放反向延長" : "";
-  }
-
-  btnRay.addEventListener("click", () => { pendingJump5 = false; startAnim(["ray"]); });
-  btnBack.addEventListener("click", () => {
-    if (current < 5) show(5, true);       // 未到步驟 5：先跳到步驟 5
-    startAnim(["back"]);
-  });
-  btnAll.addEventListener("click", () => {
-    const jump = current < 5;
-    startAnim(["ray", "gap", "back"]);
-    pendingJump5 = jump;                  // 光線播放完畢後才跳到步驟 5
-  });
-  btnPause.addEventListener("click", () => {
-    if (!playing) return;
-    if (paused) { paused = false; lastTs = null; rafId = requestAnimationFrame(tick); }
-    else { paused = true; if (rafId) cancelAnimationFrame(rafId); rafId = null; }
-    updateAnimButtons();
-  });
-
-  // 不會自動播放（包括使用者設定 prefers-reduced-motion 時），只在按下按鈕時播放。
-  hideAllAnim();
-  animReady = true;
-
-  // 供檢查用：直接顯示動畫某一進度的畫面
-  window.__anim = {
-    ray: p => { stopAnim(true); drawRay(p); },
-    back: u => { stopAnim(true); if (current < 5) show(5, true); drawBack(u); },
-    state: () => ({ kind: animState.kind, p: animState.p, x: animState.x, y: animState.y,
-                    playing, paused, step: current,
-                    dotVisible: dotEl.style.display !== "none" }),
-    path: { MX, MY, PX, SURF_Y, EX, EY, IY, seg1, seg2, rayLen }
-  };
-
-  // 供檢查用：輸出幾何數值
-  window.__geom = { MX, PX, X, D, AD, SURF_Y, MY, IY, S,
-    apparentDepthCm: AD / S, xCm: X / S };
 })();
 </script>
 </body>
