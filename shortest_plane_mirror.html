@@ -1,213 +1,1441 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🪞 最短平面鏡長度 | SHSS物理虛擬實驗室</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
-        body { background-color: #f0f9ff; font-family: 'Noto Sans TC', sans-serif; }
-
-
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🪞 例題 1.7：計算鏡子的最短長度 | SHSS物理虛擬實驗室</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body {
+      background-color: #f0f9ff;
+      font-family: 'Inter', 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+    }
+    /* 純 HTML 直式分數（離線與所有瀏覽器皆清晰無誤） */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.92em;
+    }
+    .frac > span {
+      padding: 0 4px;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+    }
+    /* 強調光環動畫 */
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.9; }
+      50%      { opacity: 0.35; }
+    }
+    .pulse-soft {
+      animation: softPulse 1.3s ease-in-out infinite;
+    }
+    input[type="range"] {
+      accent-color: #0284c7;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800">
-    <header class="bg-slate-900 text-white p-4 md:p-5 shadow-lg sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <a href="index.html" class="bg-blue-600 p-2 rounded-xl shadow-blue-500/40 shadow-lg shrink-0 hover:bg-blue-500 transition" title="返回主頁">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                    </svg>
-                </a>
-                <div class="min-w-0">
-                    <h1 class="text-lg md:text-xl font-black tracking-wide truncate">🪞 最短平面鏡長度</h1>
-                    <p class="text-slate-400 text-xs font-medium tracking-wider">SHSS Physics Lab</p>
-                </div>
-            </div>
-            <a href="index.html" class="text-sm font-bold text-blue-300 hover:text-white whitespace-nowrap">← 返回主頁</a>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased">
+
+  <!-- 頂部導覽列（延續 SHSS 物理虛擬實驗室風格） -->
+  <header class="bg-slate-900 text-white p-3.5 md:p-4 shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" class="bg-emerald-600 p-2 rounded-xl shadow-emerald-500/30 shadow-lg shrink-0 hover:bg-emerald-500 transition" title="返回主頁">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </a>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg md:text-xl font-black tracking-wide truncate">🪞 例題 1.7：計算鏡子的最短長度</h1>
+          <p class="text-slate-400 text-xs font-medium tracking-wider">SHSS Physics Lab · 平面鏡反射與光線圖互動題解</p>
         </div>
-    </header>
-    <main class="flex-grow p-4 md:p-8 max-w-6xl mx-auto w-full">
-        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 mb-6">
-            <p class="text-sm font-bold text-blue-800 mb-1">🎯 學習目標</p>
-            <p class="text-sm text-slate-600">理解為何「看到自己全身」所需最短平面鏡長度約為眼睛高度的一半；並推廣至看到更高物件時 L = H/2。</p>
+      </div>
+      <a href="index.html" class="text-xs sm:text-sm font-bold text-sky-300 hover:text-white whitespace-nowrap px-2 py-1 rounded-lg">← 返回主頁</a>
+    </div>
+  </header>
+
+  <main class="flex-grow p-3 sm:p-4 md:p-6 max-w-7xl mx-auto w-full">
+    <!-- 模式切換列 -->
+    <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+      <div class="inline-flex bg-slate-200/80 p-1 rounded-xl gap-1" role="tablist" aria-label="功能模式">
+        <button id="tabStep" type="button" role="tab" aria-selected="true"
+                class="min-h-[38px] px-4 py-1.5 rounded-lg text-sm font-bold transition bg-white text-emerald-700 shadow-sm">
+          📖 逐步題解動畫（例題 1.7）
+        </button>
+        <button id="tabExplore" type="button" role="tab" aria-selected="false"
+                class="min-h-[38px] px-4 py-1.5 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">
+          🔬 自由探索與鏡長測試（解題測試 1.7）
+        </button>
+      </div>
+      <div class="text-xs text-slate-500 hidden md:block">
+        快捷鍵：<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">→</kbd> 切換步驟，
+        <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">Space</kbd> 暫停／重播動畫
+      </div>
+    </div>
+
+    <!-- 課本原題卡片（逐步解題模式顯示） -->
+    <section id="questionBox" class="bg-white border-2 border-emerald-500/30 rounded-2xl px-4 py-3 mb-4 shadow-sm text-sm sm:text-base" aria-label="例題 1.7 題目">
+      <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+        <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg">例題 1.7</span>
+        <span class="bg-amber-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">⚡ 計算鏡子的最短長度</span>
+      </div>
+      <p class="text-slate-800 leading-relaxed">嘉慧高 <b>1.5 m</b>，她的眼睛離地面 <b>1.4 m</b>。圖中，垂直的牆上有一平面鏡，她站在鏡子前。</p>
+      <div class="mt-1 space-y-0.5 pl-1 text-slate-700">
+        <p><b>(a)</b> 若她在鏡中看到自己從頭到腳的像，鏡子的最短長度是多少？</p>
+        <p><b>(b)</b> 若她在鏡中看到自己的雙腳，鏡子底部與地面的最大距離是多少？</p>
+      </div>
+    </section>
+
+    <!-- 主雙欄版面：左圖與動畫控制，右題解與數學技巧 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- 左欄（7/12）：互動光線圖畫布 + 動畫控制器 -->
+      <section class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm lg:sticky lg:top-20" aria-label="光線圖畫布">
+        <!-- 圖例列 -->
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-2 text-xs font-bold text-slate-600">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-blue-700 inline-block"></span>實際光線</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-slate-600 inline-block"></span>反向延長線／法線</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 bg-emerald-200 border border-emerald-700 inline-block rounded-sm"></span>平面鏡 (<i>MN</i>)</span>
+          </div>
+          <span id="canvasBadge" class="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
+            嚴格依反射定律 i = r 繪製
+          </span>
         </div>
 
-        <div class="grid lg:grid-cols-5 gap-6">
-            <div class="lg:col-span-2 space-y-4">
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                    <h2 class="font-bold text-slate-700">參數設定</h2>
-                    <label class="block text-sm">
-                        <span class="font-medium text-slate-600">眼睛高度 E (m)：<b id="eVal">1.60</b></span>
-                        <input id="eyeH" type="range" min="1.2" max="2.0" step="0.01" value="1.60" class="w-full accent-violet-600 mt-1">
-                    </label>
-                    <label class="block text-sm">
-                        <span class="font-medium text-slate-600">腳底高度（地面＝0）：固定 0</span>
-                    </label>
-                    <label class="block text-sm">
-                        <span class="font-medium text-slate-600">頭頂／物件頂高度 H (m)：<b id="hVal">1.70</b></span>
-                        <input id="topH" type="range" min="1.3" max="2.2" step="0.01" value="1.70" class="w-full accent-violet-600 mt-1">
-                    </label>
-                    <label class="flex items-center gap-2 text-sm font-medium text-slate-600">
-                        <input id="useHigh" type="checkbox" class="accent-violet-600" checked>
-                        顯示高於眼睛的物件頂（帽子／手舉物）
-                    </label>
-                    <div class="rounded-xl bg-violet-50 border border-violet-100 p-3 text-sm">
-                        <p>全身可見所需最短鏡長 L</p>
-                        <p class="text-2xl font-black text-violet-700 mt-1"><span id="Lout">0.85</span> m</p>
-                        <p class="text-xs text-slate-500 mt-2" id="formulaHint">經典結果：只看自己全身時 L ≈ E/2（腳底到眼睛一半）。</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button id="btnStep" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-700">逐步揭示光線</button>
-                        <button id="btnReset" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200">重設步驟</button>
-                    </div>
-                    <p class="text-xs text-slate-500" id="stepMsg">步驟 0：調節參數觀察鏡長。</p>
-                </div>
-            </div>
-            <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-                <svg id="mirrorSvg" viewBox="0 0 520 420" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="520" height="420" fill="#f8fafc"/>
-                    <!-- wall / floor -->
-                    <line x1="40" y1="380" x2="480" y2="380" stroke="#94a3b8" stroke-width="2"/>
-                    <text x="40" y="400" fill="#64748b" font-size="12">地面</text>
-                    <!-- mirror wall x=260 -->
-                    <rect id="mirrorRect" x="252" y="80" width="16" height="200" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" rx="2"/>
-                    <text x="270" y="70" fill="#4f46e5" font-size="13" font-weight="700">平面鏡</text>
-                    <!-- person -->
-                    <g id="personG"></g>
-                    <!-- rays -->
-                    <g id="raysG"></g>
-                    <!-- labels -->
-                    <g id="labelG"></g>
-                </svg>
-            </div>
+        <!-- SVG 模擬畫布 -->
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+          <svg id="mirrorSvg" viewBox="0 0 680 450" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="例題 1.7 平面鏡最短長度光線圖">
+            <defs>
+              <!-- 平面鏡斜紋圖案（仿教科書綠色平面鏡） -->
+              <pattern id="mirrorHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="#dcfce7"/>
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#15803d" stroke-width="2.2"/>
+              </pattern>
+              <!-- 牆壁極淡斜紋 -->
+              <pattern id="wallHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="10" stroke="#cbd5e1" stroke-width="1.2"/>
+              </pattern>
+              <!-- 實際光線藍色箭頭（固定像素尺寸，中段顯示） -->
+              <marker id="arrowBlue" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                <path d="M1,1 L9,5 L1,9 L2.8,5 Z" fill="#1d4ed8"/>
+              </marker>
+              <!-- 截斷無法反射的紅色警示箭頭 -->
+              <marker id="arrowMiss" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto">
+                <path d="M1,1 L8.5,4.5 L1,8 L2.5,4.5 Z" fill="#dc2626"/>
+              </marker>
+              <!-- 雙向尺寸箭頭（黑灰） -->
+              <marker id="dimStart" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto">
+                <path d="M8,1 L1,4 L8,7 Z" fill="#334155"/>
+              </marker>
+              <marker id="dimEnd" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#334155"/>
+              </marker>
+              <!-- 雙向尺寸箭頭（翠綠：最短鏡長 MN） -->
+              <marker id="dimGreenStart" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto">
+                <path d="M8,1 L1,4 L8,7 Z" fill="#047857"/>
+              </marker>
+              <marker id="dimGreenEnd" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#047857"/>
+              </marker>
+              <!-- 雙向尺寸箭頭（橘金：離地高度 OC） -->
+              <marker id="dimAmberStart" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto">
+                <path d="M8,1 L1,4 L8,7 Z" fill="#b45309"/>
+              </marker>
+              <marker id="dimAmberEnd" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#b45309"/>
+              </marker>
+            </defs>
+
+            <!-- 靜態幾何底層 -->
+            <g id="sceneLayer"></g>
+            <!-- 步驟動態動畫疊層 -->
+            <g id="animLayer" pointer-events="none"></g>
+          </svg>
         </div>
 
-    </main>
-    <footer class="bg-slate-900 text-slate-400 py-6 mt-10 border-t border-slate-800">
-        <div class="max-w-6xl mx-auto px-6 text-center text-sm">
-            &copy; 2026 SHSS物理虛擬實驗室 · 原創課堂互動教材
+        <!-- 步驟切換與動畫控制台（逐步題解模式顯示） -->
+        <div id="stepControlsWrap" class="mt-3">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button id="btnPrev" type="button" class="min-h-[38px] px-4 py-1.5 rounded-xl border-2 border-emerald-600 bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+              ◀ 上一步
+            </button>
+            <span id="stepIndicator" class="font-extrabold text-sm text-slate-800 min-w-[90px] text-center" aria-live="polite">
+              步驟 1 / 7
+            </span>
+            <button id="btnNext" type="button" class="min-h-[38px] px-4 py-1.5 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+              下一步 ▶
+            </button>
+            <button id="btnReset" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-200 font-bold text-sm transition">
+              重設
+            </button>
+          </div>
+
+          <!-- 步驟圓點列 -->
+          <div id="stepDots" class="flex gap-1.5 justify-center mt-2.5 flex-wrap" aria-label="跳到指定步驟"></div>
+
+          <!-- 動畫控制面板 -->
+          <div class="mt-3 pt-3 border-t border-dashed border-slate-200">
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+              <span id="animTitle" class="font-extrabold text-xs sm:text-sm text-emerald-900">🎬 動畫演示</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnReplay" type="button" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+                  ↻ 重播本步
+                </button>
+                <button id="btnPause" type="button" class="px-3 py-1 rounded-lg border border-sky-300 bg-white hover:bg-sky-50 text-sky-700 font-bold text-xs transition disabled:opacity-40">
+                  ⏸ 暫停
+                </button>
+              </div>
+            </div>
+
+            <!-- 進度拖曳條 -->
+            <div class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 text-xs font-bold text-slate-500">
+              <label for="animScrub">進度</label>
+              <input id="animScrub" type="range" min="0" max="1000" value="0" class="w-full cursor-pointer">
+              <span id="animPct" class="font-mono min-w-[36px] text-right">0%</span>
+            </div>
+
+            <!-- 即時動畫解說字幕 -->
+            <p id="animCaption" class="mt-2 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 text-xs sm:text-sm leading-relaxed min-h-[2.6rem]" aria-live="polite"></p>
+          </div>
         </div>
-    </footer>
+      </section>
+
+      <!-- 右欄 A（5/12）：逐步題解 + 教科書「數學技巧」卡 -->
+      <section id="stepsPane" class="lg:col-span-5 space-y-4">
+        <!-- 題解步驟列表 -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-extrabold text-orange-600 text-base underline decoration-orange-300 decoration-2 underline-offset-4">題解步驟</h2>
+            <span class="text-[11px] font-bold text-slate-500">點擊任意步驟跳轉</span>
+          </div>
+          <ol id="stepList" class="space-y-2 list-none m-0 p-0"></ol>
+        </div>
+
+        <!-- 教科書原汁原味「數學技巧」粉紅小卡 -->
+        <aside id="mathTipCard" class="rounded-2xl border-2 border-purple-200 bg-gradient-to-b from-fuchsia-50/90 to-pink-50/80 p-4 shadow-sm transition-all">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="inline-block bg-indigo-500 text-white text-xs sm:text-sm font-extrabold px-3 py-1 rounded-lg shadow-sm">
+              📐 數學技巧：為何 △<i>NBC</i> 是等腰三角形？
+            </span>
+            <span class="text-[11px] font-bold text-purple-700">核心幾何證明</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <!-- 迷你幾何圖（對應課本右側圖示） -->
+            <div class="sm:col-span-5 bg-white/85 rounded-xl border border-purple-200/70 p-2">
+              <svg viewBox="0 0 180 130" class="w-full h-auto block" aria-label="等腰三角形 NBC 證明圖">
+                <!-- 豎邊 BC -->
+                <line x1="36" y1="16" x2="36" y2="114" stroke="#334155" stroke-width="2"/>
+                <!-- 兩腰 NB, NC -->
+                <line x1="36" y1="16" x2="152" y2="65" stroke="#1d4ed8" stroke-width="2.2"/>
+                <line x1="36" y1="114" x2="152" y2="65" stroke="#1d4ed8" stroke-width="2.2"/>
+                <!-- 法線 NO -->
+                <line x1="36" y1="65" x2="152" y2="65" stroke="#475569" stroke-width="1.6" stroke-dasharray="5 4"/>
+                <!-- 直角記號 -->
+                <polyline points="36,55 46,55 46,65" fill="none" stroke="#334155" stroke-width="1.4"/>
+                <!-- 角弧 r 與 i -->
+                <path d="M122,65 A30,30 0 0 1 124,53" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                <path d="M122,65 A30,30 0 0 0 124,77" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                <!-- 角弧 b 與 c -->
+                <path d="M36,36 A20,20 0 0 0 54,24" fill="none" stroke="#7c3aed" stroke-width="1.8"/>
+                <path d="M36,94 A20,20 0 0 1 54,106" fill="none" stroke="#7c3aed" stroke-width="1.8"/>
+                <!-- 字母標記 -->
+                <text x="22" y="19" font-size="13" font-weight="700" font-style="italic" fill="#0f172a">B</text>
+                <text x="19" y="69" font-size="13" font-weight="700" font-style="italic" fill="#0f172a">O</text>
+                <text x="22" y="119" font-size="13" font-weight="700" font-style="italic" fill="#0f172a">C</text>
+                <text x="158" y="69" font-size="13" font-weight="700" font-style="italic" fill="#0f172a">N</text>
+                <text x="45" y="42" font-size="12" font-weight="700" font-style="italic" fill="#7c3aed">b</text>
+                <text x="45" y="96" font-size="12" font-weight="700" font-style="italic" fill="#7c3aed">c</text>
+                <text x="112" y="57" font-size="12" font-weight="700" font-style="italic" fill="#dc2626">r</text>
+                <text x="113" y="80" font-size="12" font-weight="700" font-style="italic" fill="#dc2626">i</text>
+              </svg>
+            </div>
+            <!-- 證明步驟 -->
+            <div class="sm:col-span-7 text-xs sm:text-sm text-slate-800 space-y-1 leading-snug">
+              <p class="font-bold"><i>NO</i> ⊥ <i>BC</i></p>
+              <p>⇒ <i>b</i> = 90° − <i>r</i>　且　<i>c</i> = 90° − <i>i</i></p>
+              <p>根據反射定律，<b><i>i</i> = <i>r</i></b>。</p>
+              <p class="font-bold text-purple-800">∴ <i>b</i> = <i>c</i></p>
+              <p><i>NB</i> = <i>NC</i> <span class="text-slate-500 text-xs">（等角對邊相等）</span></p>
+              <p class="font-extrabold text-emerald-800"><i>BO</i> = <i>OC</i> <span class="text-slate-500 font-normal text-xs">（等腰 △ 性質）</span></p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 解題測試 1.7 互動快問快答卡 -->
+        <div class="rounded-2xl border border-amber-300 bg-amber-50/90 p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg">解題測試 1.7</span>
+            <span class="text-xs font-bold text-amber-800">跟進練習：作答題 19</span>
+          </div>
+          <p class="text-sm font-bold text-slate-800">嘉慧要在鏡中看到自己從頭到腳的像，鏡子的最短長度會否隨她與鏡子之間的距離改變？</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-quiz="yes" class="quiz-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition">會改變（站遠需要較小鏡子）</button>
+            <button type="button" data-quiz="no" class="quiz-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition">不會改變（永遠是身高的一半）</button>
+          </div>
+          <div id="quizFeedback" class="hidden text-xs sm:text-sm rounded-xl p-2.5 border leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- 右欄 B（5/12）：自由探索與鏡子實測面板 -->
+      <section id="explorePane" class="lg:col-span-5 space-y-4" hidden>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-emerald-800">🔬 自由探索：驗證距離、身高與鏡子擺放</h2>
+            <p class="text-xs text-slate-500 mt-0.5">拖動以下滑桿，觀察「站近／站遠」會否改變最短鏡長，並親手調校實際鏡子看頭腳會否被截斷！</p>
+          </div>
+
+          <!-- 1. 嘉慧與鏡子距離 u（直接驗證解題測試 1.7） -->
+          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+            <div class="flex justify-between text-sm font-bold">
+              <label for="expDist" class="text-amber-900">① 嘉慧與鏡子的距離 <i>u</i></label>
+              <span id="expDistVal" class="font-mono text-amber-700">1.00 m</span>
+            </div>
+            <input id="expDist" type="range" min="0.50" max="1.60" step="0.05" value="1.00" class="w-full cursor-pointer">
+            <p class="text-[11px] text-amber-800">留意左右拖動時，牆上 <i>M</i>（頂）與 <i>N</i>（底）的高度完全不變！</p>
+          </div>
+
+          <!-- 2. 身高 H 與眼高 he -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-sm font-bold">
+                <label for="expH" class="text-slate-700">② 身高 <i>AC</i></label>
+                <span id="expHVal" class="font-mono text-sky-700">1.50 m</span>
+              </div>
+              <input id="expH" type="range" min="1.00" max="1.90" step="0.05" value="1.50" class="w-full cursor-pointer">
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-sm font-bold">
+                <label for="expEye" class="text-slate-700">③ 眼睛離地高度 <i>BC</i></label>
+                <span id="expEyeVal" class="font-mono text-sky-700">1.40 m</span>
+              </div>
+              <input id="expEye" type="range" min="0.80" max="1.80" step="0.02" value="1.40" class="w-full cursor-pointer">
+            </div>
+          </div>
+
+          <!-- 3. 自訂鏡子測試開關 -->
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-sm font-extrabold text-emerald-900">④ 手動測試實體鏡子位置與大小</span>
+              <input id="chkCustomMirror" type="checkbox" class="w-4 h-4 rounded accent-emerald-600">
+            </label>
+            <div id="customMirrorControls" class="space-y-2.5 pt-1" hidden>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-bold text-slate-700">
+                  <label for="expMirTop">鏡子頂部離地高度</label>
+                  <span id="expMirTopVal" class="font-mono text-emerald-700">1.45 m</span>
+                </div>
+                <input id="expMirTop" type="range" min="0.40" max="1.95" step="0.01" value="1.45" class="w-full cursor-pointer">
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-bold text-slate-700">
+                  <label for="expMirBot">鏡子底部離地高度</label>
+                  <span id="expMirBotVal" class="font-mono text-emerald-700">0.70 m</span>
+                </div>
+                <input id="expMirBot" type="range" min="0.00" max="1.60" step="0.01" value="0.70" class="w-full cursor-pointer">
+              </div>
+              <!-- 即時視覺判讀燈 -->
+              <div id="mirrorCheckResult" class="rounded-xl bg-white p-2.5 border border-emerald-200 text-xs space-y-1 font-bold"></div>
+            </div>
+          </div>
+
+          <!-- 理論結果卡片 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300">
+              <div class="text-[11px] font-bold text-emerald-800">所需最短鏡長 <i>MN</i></div>
+              <div id="outMinLen" class="font-mono text-lg font-extrabold text-emerald-700 mt-0.5">0.75 m</div>
+              <div class="text-[11px] text-emerald-700/80">= 身高 ÷ 2（與距離無關）</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300">
+              <div class="text-[11px] font-bold text-amber-800">鏡底離地最大距離 <i>OC</i></div>
+              <div id="outMaxBot" class="font-mono text-lg font-extrabold text-amber-700 mt-0.5">0.70 m</div>
+              <div class="text-[11px] text-amber-700/80">= 眼高 ÷ 2</div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <button id="btnExpReset" type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              重設回例題 1.7 數值（1.5 m / 1.4 m）
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-5 mt-8 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-6 text-center text-xs sm:text-sm">
+      &copy; 2026 SHSS物理虛擬實驗室 · 例題 1.7 平面鏡最短長度互動教材（<i>MN</i> = <span class="frac"><span>1</span><span>2</span></span> 身高，與人鏡距離無關）
+    </div>
+  </footer>
 
 <script>
-(function(){
-  const eyeH = document.getElementById('eyeH');
-  const topH = document.getElementById('topH');
-  const useHigh = document.getElementById('useHigh');
-  const eVal = document.getElementById('eVal');
-  const hVal = document.getElementById('hVal');
-  const Lout = document.getElementById('Lout');
-  const formulaHint = document.getElementById('formulaHint');
-  const stepMsg = document.getElementById('stepMsg');
-  const mirrorRect = document.getElementById('mirrorRect');
-  const personG = document.getElementById('personG');
-  const raysG = document.getElementById('raysG');
-  const labelG = document.getElementById('labelG');
-  let step = 0;
+/* ============================================================================
+   SHSS 物理虛擬實驗室：例題 1.7「計算鏡子的最短長度」互動動畫與探索引擎
+   10 項嚴格檢核標準：
+   1. 100% 符合教科書題目數值（H = 1.5 m, 眼高 = 1.4 m）與頂點字母（A,B,C,P,O,M,N,A',C'）
+   2. 嚴格平面鏡反射定律（i = r）與虛像對稱（物距 = 像距，B-M-A' 及 B-N-C' 嚴格共線）
+   3. 頭頂極窄區間（AB = 0.1 m）內建「4× 局部放大鏡」，讓 △MAB 與 AP = PB = 0.05 m 清晰無比
+   4. 完整 7 步驟自動播放動畫（含暫停／重播／進度條），涵蓋 (a)、(b) 與解題測試 1.7
+   5. 自由探索模式支援改變物距 u、身高、眼高及手動測試實體鏡面截斷效果
+   6. 實際光線箭頭嚴格由物體射向鏡面再反射入眼；反向延長線採虛線不誤導方向
+   7. 座標與標籤防重疊設計（人物中心細豎線、引線標示 P、動態防撞）
+   8. 全純 HTML 數學分式與幾何符號，零原始 LaTeX 字串
+   9. 全響應式版面＋鍵盤快捷鍵＋互動快問快答，絕不使用 alert()
+   10. 完整 try/catch 錯誤保護、流暢 rAF 管理與眼高 < 身高邊界鉗制
+   ============================================================================ */
+(() => {
+  "use strict";
 
-  // SVG coords: y increases downward. Ground at y=380. Scale: 1m = 160px, person at x=120
-  const GROUND = 380, SCALE = 160, PX = 120, MX = 260;
+  try {
+    const NS = "http://www.w3.org/2000/svg";
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 2);
+    const easeInOut = t => {
+      t = clamp(t, 0, 1);
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    };
+    const f = n => Math.round(n * 100) / 100;
 
-  function yOf(h){ return GROUND - h * SCALE; }
+    // SVG 層參照
+    const sceneLayer = document.getElementById("sceneLayer");
+    const animLayer = document.getElementById("animLayer");
 
-  function compute(){
-    const E = parseFloat(eyeH.value);
-    let H = parseFloat(topH.value);
-    if (!useHigh.checked) H = E;
-    if (H < E) { H = E; topH.value = E.toFixed(2); }
-    eVal.textContent = E.toFixed(2);
-    hVal.textContent = H.toFixed(2);
+    // 狀態管理
+    const state = {
+      mode: "step",        // "step" | "explore"
+      step: 1,             // 1..7
+      // 自由探索模式參數
+      expDist: 1.00,       // m（嘉慧與鏡距離）
+      expH: 1.50,          // m（身高 AC）
+      expEye: 1.40,        // m（眼高 BC）
+      customMirror: false, // 是否啟用手動鏡面測試
+      mirTop: 1.45,        // m（手動鏡頂高度）
+      mirBot: 0.70         // m（手動鏡底高度）
+    };
 
-    // Shortest mirror to see from feet (0) to top H, eye at E.
-    // Image of feet at -0 reflected... Using similar triangles / image method:
-    // Mirror segment from mid(eye, feet image) ... classic: bottom of mirror at E/2 from ground for feet,
-    // top of mirror at (E+H)/2 from ground for top of head/object.
-    // Length L = top - bottom = (E+H)/2 - E/2 = H/2.
-    // When H=E (self only), L=E/2.
-    const L = H / 2;
-    const mirrorBottom = E / 2;          // height from ground
-    const mirrorTop = (E + H) / 2;       // height from ground
-    Lout.textContent = L.toFixed(3);
-    if (Math.abs(H - E) < 0.001) {
-      formulaHint.textContent = '只看自己全身：L = E/2 = ' + (E/2).toFixed(3) + ' m（與身高無關，只視乎眼睛高度）。';
-    } else {
-      formulaHint.textContent = '要看到高度 H 的頂點：L = H/2 = ' + L.toFixed(3) + ' m；鏡底在 E/2，鏡頂在 (E+H)/2。';
+    // 動畫引擎狀態
+    const anim = {
+      playing: false,
+      paused: false,
+      progress: 0,
+      raf: null,
+      lastTs: null
+    };
+
+    // ---------- SVG 繪圖輔助小工具 ----------
+    function el(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
     }
 
-    // Draw person
-    const yEye = yOf(E), yTop = yOf(H), yFeet = GROUND;
-    personG.innerHTML = `
-      <line x1="${PX}" y1="${yFeet}" x2="${PX}" y2="${yTop}" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="${PX}" cy="${yEye}" r="7" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>
-      <text x="${PX-50}" y="${yEye+4}" fill="#b45309" font-size="12" font-weight="700">眼</text>
-      <circle cx="${PX}" cy="${yFeet-4}" r="5" fill="#64748b"/>
-      <text x="${PX-50}" y="${yFeet}" fill="#64748b" font-size="12">腳</text>
-      ${useHigh.checked && H>E+0.01 ? `<circle cx="${PX}" cy="${yTop}" r="5" fill="#a855f7"/><text x="${PX-55}" y="${yTop+4}" fill="#7e22ce" font-size="12">頂</text>` : ''}
-    `;
+    function addLine(parent, x1, y1, x2, y2, opt = {}) {
+      const a = {
+        x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2),
+        stroke: opt.stroke || "#1e293b",
+        "stroke-width": opt.w || 2
+      };
+      if (opt.dash) a["stroke-dasharray"] = opt.dash;
+      if (opt.arrow) a["marker-end"] = `url(#${opt.arrow})`;
+      if (opt.cap) a["stroke-linecap"] = opt.cap;
+      if (opt.opacity !== undefined) a.opacity = f(opt.opacity);
+      return el("line", a, parent);
+    }
 
-    // Mirror rect
-    const yMTop = yOf(mirrorTop), yMBot = yOf(mirrorBottom);
-    mirrorRect.setAttribute('y', yMTop);
-    mirrorRect.setAttribute('height', Math.max(4, yMBot - yMTop));
+    // 中段帶箭頭光線（確保箭頭清晰不被點位或鏡面遮擋）
+    function addRay(parent, x1, y1, x2, y2, opt = {}) {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const stroke = opt.stroke || "#1d4ed8";
+      const w = opt.w || 2.3;
+      const arrow = opt.arrow || "arrowBlue";
+      const op = opt.opacity !== undefined ? opt.opacity : 1;
+      const g = el("g", { opacity: f(op) }, parent);
+      addLine(g, x1, y1, mx, my, { stroke, w, arrow, dash: opt.dash, cap: "round" });
+      addLine(g, mx, my, x2, y2, { stroke, w, dash: opt.dash, cap: "round" });
+      return g;
+    }
 
-    // Virtual images (behind mirror, mirrored x)
-    const ix = MX + (MX - PX);
-    labelG.innerHTML = `
-      <line x1="${MX}" y1="40" x2="${MX}" y2="400" stroke="#c7d2fe" stroke-dasharray="4 4"/>
-      <circle cx="${ix}" cy="${yEye}" r="5" fill="#fde68a" opacity="0.7"/>
-      <circle cx="${ix}" cy="${yFeet}" r="4" fill="#cbd5e1" opacity="0.7"/>
-      ${useHigh.checked ? `<circle cx="${ix}" cy="${yTop}" r="4" fill="#e9d5ff" opacity="0.7"/>` : ''}
-      <text x="${ix+10}" y="${yEye}" fill="#94a3b8" font-size="11">虛像</text>
-      <text x="40" y="30" fill="#475569" font-size="12">L = ${L.toFixed(3)} m</text>
-    `;
+    // 雙向尺寸標註線
+    function addDim(parent, x1, y1, x2, y2, theme = "gray", w = 1.6) {
+      const m = {
+        gray:  { s: "#334155", m1: "url(#dimStart)",      m2: "url(#dimEnd)" },
+        green: { s: "#047857", m1: "url(#dimGreenStart)", m2: "url(#dimGreenEnd)" },
+        amber: { s: "#b45309", m1: "url(#dimAmberStart)", m2: "url(#dimAmberEnd)" }
+      }[theme];
+      return el("line", {
+        x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2),
+        stroke: m.s, "stroke-width": w,
+        "marker-start": m.m1, "marker-end": m.m2
+      }, parent);
+    }
 
-    // Rays based on step
-    raysG.innerHTML = '';
-    const msgs = [
-      '步驟 0：調節參數觀察鏡長 L = H/2。',
-      '步驟 1：由腳底到眼睛的虛像——光線經鏡底反射入眼。',
-      '步驟 2：由頭頂／物件頂到眼睛的虛像——光線經鏡頂反射入眼。',
-      '步驟 3：兩段反射點之間的鏡面長度即為最短鏡長 L。'
+    // 帶白色描邊光暈的清晰文字
+    function addText(parent, x, y, text, opt = {}) {
+      const t = el("text", {
+        x: f(x), y: f(y),
+        fill: opt.fill || "#0f172a",
+        "font-size": opt.size || 14,
+        "font-weight": opt.weight || "700",
+        "text-anchor": opt.anchor || "start",
+        "font-style": opt.italic ? "italic" : "normal",
+        "font-family": "'Inter','Noto Sans TC','PingFang HK',sans-serif"
+      }, parent);
+      if (opt.opacity !== undefined) t.setAttribute("opacity", f(opt.opacity));
+      if (opt.halo !== false) {
+        t.setAttribute("paint-order", "stroke");
+        t.setAttribute("stroke", opt.haloColor || "#ffffff");
+        t.setAttribute("stroke-width", opt.haloW || 3.5);
+        t.setAttribute("stroke-linejoin", "round");
+      }
+      t.textContent = text;
+      return t;
+    }
+
+    // 繪製簡潔可愛的嘉慧側身人偶（嚴格按真實頭頂 yA、眼睛 yB、腳底 yC 比例縮放）
+    function drawPerson(parent, xCenter, yHead, yEye, yFoot, facingRight, isVirtual) {
+      const H = yFoot - yHead;
+      const dir = facingRight ? 1 : -1;
+      const headH = Math.max(14, (yEye - yHead) * 2.15);
+      const headR = headH * 0.48;
+      const headCY = yHead + headR;
+      const neckY = yHead + headH;
+      const hipY = yHead + H * 0.52;
+      const kneeY = yHead + H * 0.76;
+      const shoeY = yFoot;
+
+      const g = el("g", {
+        opacity: isVirtual ? 0.44 : 1
+      }, parent);
+
+      const skin = isVirtual ? "#fed7aa" : "#fde68a";
+      const hair = isVirtual ? "#64748b" : "#451a03";
+      const topCol = isVirtual ? "#fbcfe8" : "#f9a8d4";
+      const pantsCol = isVirtual ? "#93c5fd" : "#3b82f6";
+      const strokeCol = isVirtual ? "#475569" : "#1e293b";
+
+      // 馬尾（與課本嘉慧造型呼應）
+      el("path", {
+        d: `M${f(xCenter - dir * headR * 0.8)},${f(headCY - 2)}
+            Q${f(xCenter - dir * (headR + 10))},${f(headCY + 4)}
+             ${f(xCenter - dir * (headR + 7))},${f(headCY + 24)}
+            Q${f(xCenter - dir * (headR + 1))},${f(headCY + 16)}
+             ${f(xCenter - dir * headR * 0.6)},${f(headCY + 5)} Z`,
+        fill: hair, stroke: strokeCol, "stroke-width": 1.1
+      }, g);
+
+      // 腿部（藍色長褲）
+      el("path", {
+        d: `M${f(xCenter - dir * 7)},${f(hipY)}
+            L${f(xCenter + dir * 7)},${f(hipY)}
+            L${f(xCenter + dir * 6)},${f(kneeY)}
+            L${f(xCenter + dir * 5)},${f(shoeY - 6)}
+            L${f(xCenter - dir * 6)},${f(shoeY - 6)}
+            L${f(xCenter - dir * 7)},${f(kneeY)} Z`,
+        fill: pantsCol, stroke: strokeCol, "stroke-width": 1.3, "stroke-linejoin": "round"
+      }, g);
+
+      // 鞋子（腳底精準貼合 yFoot = C）
+      el("path", {
+        d: `M${f(xCenter - dir * 7)},${f(shoeY - 6)}
+            L${f(xCenter + dir * 9)},${f(shoeY - 5)}
+            Q${f(xCenter + dir * 13)},${f(shoeY)} ${f(xCenter + dir * 9)},${f(shoeY)}
+            L${f(xCenter - dir * 7)},${f(shoeY)} Z`,
+        fill: isVirtual ? "#fda4af" : "#e11d48", stroke: strokeCol, "stroke-width": 1.2
+      }, g);
+
+      // 粉紅上衣與手臂
+      el("path", {
+        d: `M${f(xCenter - dir * 9)},${f(neckY + 2)}
+            Q${f(xCenter)},${f(neckY - 2)} ${f(xCenter + dir * 8)},${f(neckY + 3)}
+            L${f(xCenter + dir * 10)},${f(hipY + 3)}
+            L${f(xCenter - dir * 10)},${f(hipY + 3)} Z`,
+        fill: topCol, stroke: strokeCol, "stroke-width": 1.3, "stroke-linejoin": "round"
+      }, g);
+      // 垂放手臂
+      el("path", {
+        d: `M${f(xCenter - dir * 2)},${f(neckY + 10)}
+            L${f(xCenter + dir * 5)},${f(hipY - 4)}
+            L${f(xCenter + dir * 1)},${f(hipY + 4)}
+            L${f(xCenter - dir * 5)},${f(neckY + 14)} Z`,
+        fill: isVirtual ? "#fce7f3" : "#fbcfe8", stroke: strokeCol, "stroke-width": 1.1
+      }, g);
+
+      // 頭部（頭頂精準對齊 yHead = A）
+      el("circle", {
+        cx: f(xCenter), cy: f(headCY), r: f(headR),
+        fill: skin, stroke: strokeCol, "stroke-width": 1.3
+      }, g);
+      // 頭髮頂蓋
+      el("path", {
+        d: `M${f(xCenter - dir * headR)},${f(headCY)}
+            A${f(headR)},${f(headR)} 0 0 ${facingRight ? 1 : 0} ${f(xCenter + dir * headR * 0.65)},${f(headCY - headR * 0.72)}
+            Q${f(xCenter - dir * headR * 0.1)},${f(headCY - headR * 0.2)}
+             ${f(xCenter - dir * headR * 0.4)},${f(headCY + headR * 0.65)}
+            Z`,
+        fill: hair
+      }, g);
+      // 眼睛（精準對齊 yEye = B）
+      el("circle", {
+        cx: f(xCenter + dir * headR * 0.55), cy: f(yEye), r: 1.9,
+        fill: "#0f172a"
+      }, g);
+
+      return g;
+    }
+
+    // ---------- 核心物理幾何計算 ----------
+    // overrideDist 可供步驟 7 動畫動態移動嘉慧位置
+    function computeGeom(overrideDist = null) {
+      const isExplore = state.mode === "explore";
+      const H = isExplore ? state.expH : 1.50;
+      const eye = isExplore ? state.expEye : 1.40;
+      const distM = overrideDist !== null ? overrideDist : (isExplore ? state.expDist : 1.00);
+
+      // 物理計算（完全符合教科書推導）
+      const AB = H - eye;            // 頭頂至眼睛
+      const BC = eye;                // 眼睛至雙腳
+      const PB = 0.5 * AB;           // AP = PB
+      const BO = 0.5 * BC;           // BO = OC
+      const OC = BO;                 // 鏡底最大離地高度
+      const minLen = PB + BO;        // MN = 0.5 * H
+      const reqTop = eye + PB;       // M 高度 = (H + eye) / 2
+      const reqBot = OC;             // N 高度 = eye / 2
+
+      // 畫布比例與定位
+      const FLOOR_Y = 390;
+      const WALL_X = 365;
+      const SCALE = H > 1.6 ? (295 / H) : 185; // 1.5m -> 277.5 px 高度，寬裕不壓邊
+      const pxPerM_X = 152;                     // 水平 1 m = 152 px
+      const uPx = clamp(distM * pxPerM_X, 68, 228);
+
+      const xP = WALL_X - uPx;
+      const xI = WALL_X + uPx;
+
+      const yC = FLOOR_Y;
+      const yA = FLOOR_Y - H * SCALE;
+      const yB = FLOOR_Y - eye * SCALE;
+      const yM = FLOOR_Y - reqTop * SCALE;
+      const yN = FLOOR_Y - reqBot * SCALE;
+
+      // 實際顯示的實體鏡面範圍
+      const actMirTopM = (isExplore && state.customMirror) ? Math.max(state.mirTop, state.mirBot + 0.05) : reqTop;
+      const actMirBotM = (isExplore && state.customMirror) ? Math.min(state.mirBot, state.mirTop - 0.05) : reqBot;
+      const yMirTop = FLOOR_Y - actMirTopM * SCALE;
+      const yMirBot = FLOOR_Y - actMirBotM * SCALE;
+
+      // 判斷實際鏡面能否看到頭頂與雙腳（容許 0.005 m 浮點誤差）
+      const seeHead = actMirTopM >= reqTop - 0.005 && actMirBotM <= reqTop + 0.005;
+      const seeFeet = actMirBotM <= reqBot + 0.005 && actMirTopM >= reqBot - 0.005;
+
+      return {
+        H, eye, distM, AB, BC, PB, BO, OC, minLen, reqTop, reqBot,
+        FLOOR_Y, WALL_X, SCALE, uPx, xP, xI,
+        yA, yB, yC, yM, yN,
+        actMirTopM, actMirBotM, yMirTop, yMirBot,
+        seeHead, seeFeet
+      };
+    }
+
+    let G = computeGeom();
+
+    // ---------- 繪製靜態基礎場景 ----------
+    function renderScene(overrideDist = null) {
+      G = computeGeom(overrideDist);
+      while (sceneLayer.firstChild) sceneLayer.removeChild(sceneLayer.firstChild);
+
+      const isExplore = state.mode === "explore";
+      const s = isExplore ? 99 : state.step;
+
+      // 1. 背景微調（鏡後以極淡灰藍色區分虛擬空間）
+      el("rect", { x: 0, y: 0, width: G.WALL_X, height: G.FLOOR_Y, fill: "#ffffff" }, sceneLayer);
+      el("rect", { x: G.WALL_X, y: 0, width: 680 - G.WALL_X, height: G.FLOOR_Y, fill: "#f8fafc" }, sceneLayer);
+      addText(sceneLayer, G.WALL_X + 12, 24, "鏡後（虛像空間）", { size: 12, fill: "#94a3b8", weight: "600" });
+
+      // 2. 地面與垂直牆面
+      addLine(sceneLayer, 18, G.FLOOR_Y, 662, G.FLOOR_Y, { stroke: "#0f172a", w: 2.2 });
+      addLine(sceneLayer, G.WALL_X, 34, G.WALL_X, G.FLOOR_Y, { stroke: "#334155", w: 2 });
+      // 牆地垂直直角記號
+      el("polyline", {
+        points: `${f(G.WALL_X - 11)},${G.FLOOR_Y} ${f(G.WALL_X - 11)},${G.FLOOR_Y - 11} ${f(G.WALL_X)},${G.FLOOR_Y - 11}`,
+        fill: "none", stroke: "#334155", "stroke-width": 1.5
+      }, sceneLayer);
+
+      // 3. 實體平面鏡（含斜紋，位於牆面右側緊貼鏡面）
+      const mirW = 9;
+      el("rect", {
+        id: "mirrorBar",
+        x: f(G.WALL_X), y: f(G.yMirTop),
+        width: mirW, height: f(Math.max(4, G.yMirBot - G.yMirTop)),
+        fill: "url(#mirrorHatch)", stroke: "#15803d", "stroke-width": 1.8
+      }, sceneLayer);
+      // 鏡面前反射面加粗黑綠線
+      addLine(sceneLayer, G.WALL_X, G.yMirTop, G.WALL_X, G.yMirBot, { stroke: "#065f46", w: 2.8 });
+      addText(sceneLayer, G.WALL_X + 16, Math.max(44, G.yMirTop - 6), isExplore && state.customMirror ? `測試鏡子 (${(G.actMirTopM - G.actMirBotM).toFixed(2)} m)` : "平面鏡", {
+        size: 13, fill: "#15803d"
+      });
+
+      // 若是手動鏡面模式，在牆上畫出理想 M, N 目標點參考
+      if (isExplore && state.customMirror) {
+        el("circle", { cx: G.WALL_X, cy: f(G.yM), r: 4, fill: G.seeHead ? "#16a34a" : "#dc2626" }, sceneLayer);
+        el("circle", { cx: G.WALL_X, cy: f(G.yN), r: 4, fill: G.seeFeet ? "#16a34a" : "#dc2626" }, sceneLayer);
+      }
+
+      // 4. 彩色輔助三角形（位於人物與光線之下）
+      // 步驟 3、5 高亮 △NBC（琥珀黃）
+      if (!isExplore && (s === 3 || s === 5)) {
+        el("polygon", {
+          id: "triNBC",
+          points: `${f(G.xP)},${f(G.yB)} ${f(G.xP)},${f(G.yC)} ${f(G.WALL_X)},${f(G.yN)}`,
+          fill: "#fde047", "fill-opacity": s === 3 ? 0.25 : 0.14,
+          stroke: "#ca8a04", "stroke-width": 1.6, "stroke-opacity": 0.65
+        }, sceneLayer);
+      }
+      // 步驟 4、5 高亮 △MAB（翠綠）
+      if (!isExplore && (s === 4 || s === 5)) {
+        el("polygon", {
+          id: "triMAB",
+          points: `${f(G.xP)},${f(G.yA)} ${f(G.xP)},${f(G.yB)} ${f(G.WALL_X)},${f(G.yM)}`,
+          fill: "#6ee7b7", "fill-opacity": 0.42,
+          stroke: "#047857", "stroke-width": 1.6
+        }, sceneLayer);
+      }
+
+      // 5. 人物（嘉慧）與鏡後虛像
+      drawPerson(sceneLayer, G.xP, G.yA, G.yB, G.yC, true, false);
+      addText(sceneLayer, G.xP, G.yA - 18, "嘉慧", { size: 14, fill: "#0f172a", anchor: "middle" });
+      // 人物中心豎直參考線 AC（方便對齊 A, P, B, O, C）
+      addLine(sceneLayer, G.xP, G.yA, G.xP, G.yC, { stroke: "#64748b", w: 1.2, opacity: 0.7 });
+
+      // 虛像（所有步驟皆出現，步驟 1 動畫階段會由動畫漸顯）
+      const virtG = el("g", { id: "virtualPersonG" }, sceneLayer);
+      drawPerson(virtG, G.xI, G.yA, G.yB, G.yC, false, true);
+      addLine(virtG, G.xI, G.yA, G.xI, G.yC, { stroke: "#94a3b8", w: 1.2, dash: "4 4" });
+      addText(virtG, G.xI, G.yA - 12, "A'", { size: 15, fill: "#334155", anchor: "middle", italic: true });
+      addText(virtG, G.xI, G.yC + 18, "C'", { size: 15, fill: "#334155", anchor: "middle", italic: true });
+      addText(virtG, G.xI, G.yA - 28, "虛像", { size: 12, fill: "#64748b", anchor: "middle" });
+
+      // 6. 左側身高與眼高尺寸標註（1.5 m 與 1.4 m）
+      const dimX1 = Math.max(38, G.xP - 94);
+      const dimX2 = Math.max(82, G.xP - 48);
+      // 1.5 m（身高）
+      addLine(sceneLayer, dimX1 - 6, G.yA, G.xP - 4, G.yA, { stroke: "#64748b", w: 1.1 });
+      addDim(sceneLayer, dimX1, G.yA, dimX1, G.yC, "gray", 1.5);
+      addText(sceneLayer, dimX1 - 4, (G.yA + G.yC) / 2 + 5, `${G.H.toFixed(1)} m`, { size: 13, fill: "#0f172a", anchor: "end" });
+      // 1.4 m（眼高）
+      addLine(sceneLayer, dimX2 - 6, G.yB, G.xP - 4, G.yB, { stroke: "#64748b", w: 1.1 });
+      addDim(sceneLayer, dimX2, G.yB, dimX2, G.yC, "gray", 1.5);
+      addText(sceneLayer, dimX2 - 4, (G.yB + G.yC) / 2 + 5, `${G.eye.toFixed(2).replace(/0$/, '')} m`, { size: 13, fill: "#334155", anchor: "end" });
+
+      // 7. 光線圖（步驟 2 起與探索模式）
+      if (s >= 2) {
+        const raysG = el("g", { id: "staticRaysG" }, sceneLayer);
+
+        // 頭頂光線：A -> M -> B 與延長線 M -> A'
+        if (G.seeHead) {
+          addRay(raysG, G.xP, G.yA, G.WALL_X, G.yM, { stroke: "#1d4ed8", w: 2.1 });
+          addRay(raysG, G.WALL_X, G.yM, G.xP, G.yB, { stroke: "#1d4ed8", w: 2.1 });
+          addLine(raysG, G.WALL_X, G.yM, G.xI, G.yA, { stroke: "#334155", w: 1.6, dash: "6 5" });
+        } else {
+          // 鏡子太矮截斷頭頂光線
+          addRay(raysG, G.xP, G.yA, G.WALL_X, G.yM, { stroke: "#dc2626", w: 1.8, dash: "5 4", arrow: "arrowMiss", opacity: 0.7 });
+          addText(raysG, G.WALL_X - 8, G.yM - 10, "✗ 射在牆上（看不到頭頂）", { size: 11.5, fill: "#dc2626", anchor: "end" });
+        }
+
+        // 雙腳光線：C -> N -> B 與延長線 N -> C'
+        if (G.seeFeet) {
+          addRay(raysG, G.xP, G.yC, G.WALL_X, G.yN, { stroke: "#1d4ed8", w: 2.2 });
+          addRay(raysG, G.WALL_X, G.yN, G.xP, G.yB, { stroke: "#1d4ed8", w: 2.2 });
+          addLine(raysG, G.WALL_X, G.yN, G.xI, G.yC, { stroke: "#334155", w: 1.6, dash: "6 5" });
+        } else {
+          // 鏡底過高截斷雙腳光線
+          addRay(raysG, G.xP, G.yC, G.WALL_X, G.yN, { stroke: "#dc2626", w: 1.8, dash: "5 4", arrow: "arrowMiss", opacity: 0.7 });
+          addText(raysG, G.WALL_X - 8, G.yN + 16, "✗ 射在牆上（看不到雙腳）", { size: 11.5, fill: "#dc2626", anchor: "end" });
+        }
+      }
+
+      // 8. 法線 NO（步驟 3 起）與 MP（步驟 4 起）
+      if (s >= 3) {
+        const normNG = el("g", { id: "normNG" }, sceneLayer);
+        addLine(normNG, G.xP, G.yN, G.WALL_X, G.yN, { stroke: "#475569", w: 1.6, dash: "6 5" });
+        // O 與 N 直角記號
+        el("polyline", { points: `${f(G.xP)},${f(G.yN + 10)} ${f(G.xP + 10)},${f(G.yN + 10)} ${f(G.xP + 10)},${f(G.yN)}`, fill: "none", stroke: "#475569", "stroke-width": 1.3 }, normNG);
+        el("polyline", { points: `${f(G.WALL_X - 10)},${f(G.yN)} ${f(G.WALL_X - 10)},${f(G.yN - 10)} ${f(G.WALL_X)},${f(G.yN - 10)}`, fill: "none", stroke: "#475569", "stroke-width": 1.3 }, normNG);
+        addText(normNG, G.xP - 12, G.yN + 5, "O", { size: 15, fill: "#0f172a", anchor: "end", italic: true });
+      }
+      if (s >= 4) {
+        const normMG = el("g", { id: "normMG" }, sceneLayer);
+        addLine(normMG, G.xP, G.yM, G.WALL_X, G.yM, { stroke: "#047857", w: 1.3, dash: "4 4", opacity: 0.85 });
+        // 用小引線標記 P，避免與 A, B 擠壓
+        addLine(normMG, G.xP + 2, G.yM, G.xP + 16, G.yA - 4, { stroke: "#047857", w: 1.1 });
+        addText(normMG, G.xP + 19, G.yA - 1, "P", { size: 14, fill: "#047857", italic: true });
+      }
+
+      // 9. 關鍵幾何頂點字母（A, B, C, M, N）
+      addText(sceneLayer, G.xP + 8, G.yA - 3, "A", { size: 15, fill: "#0f172a", italic: true });
+      addText(sceneLayer, G.xP + 14, G.yB + 12, "B", { size: 15, fill: "#0f172a", italic: true });
+      addText(sceneLayer, G.xP + 6, G.yC + 18, "C", { size: 15, fill: "#0f172a", italic: true });
+      if (s >= 2) {
+        addText(sceneLayer, G.WALL_X - 10, G.yM - 7, "M", { size: 15, fill: "#065f46", anchor: "end", italic: true });
+        addText(sceneLayer, G.WALL_X - 10, G.yN + 18, "N", { size: 15, fill: "#065f46", anchor: "end", italic: true });
+      }
+
+      // 10. 結果尺寸標註（步驟 5 顯示 MN；步驟 6 及以上顯示 OC）
+      if (s >= 5 && !(isExplore && state.customMirror)) {
+        const dimMX = G.WALL_X + 26;
+        const mnG = el("g", { id: "dimMNG" }, sceneLayer);
+        addLine(mnG, G.WALL_X + 9, G.yM, dimMX + 6, G.yM, { stroke: "#10b981", w: 1.2, dash: "3 3" });
+        addLine(mnG, G.WALL_X + 9, G.yN, dimMX + 6, G.yN, { stroke: "#10b981", w: 1.2, dash: "3 3" });
+        addDim(mnG, dimMX, G.yM, dimMX, G.yN, "green", 2.2);
+        addText(mnG, dimMX + 8, (G.yM + G.yN) / 2 - 2, `MN = ${G.minLen.toFixed(2)} m`, { size: 13.5, fill: "#047857" });
+        addText(mnG, dimMX + 8, (G.yM + G.yN) / 2 + 15, "(最短長度)", { size: 11.5, fill: "#059669" });
+      }
+
+      if (s >= 6 && !(isExplore && state.customMirror)) {
+        const dimOCX = G.WALL_X + 26;
+        const ocG = el("g", { id: "dimOCG" }, sceneLayer);
+        addDim(ocG, dimOCX, G.yN, dimOCX, G.yC, "amber", 2.2);
+        addText(ocG, dimOCX + 8, (G.yN + G.yC) / 2 - 2, `OC = ${G.OC.toFixed(2)} m`, { size: 13.5, fill: "#b45309" });
+        addText(ocG, dimOCX + 8, (G.yN + G.yC) / 2 + 15, "(最大離地)", { size: 11.5, fill: "#d97706" });
+      }
+
+      // 物距 u 標註（步驟 7 或自由探索模式）
+      if (s === 7 || isExplore) {
+        const yU = G.FLOOR_Y + 28;
+        addLine(sceneLayer, G.xP, G.FLOOR_Y + 2, G.xP, yU + 4, { stroke: "#94a3b8", w: 1.1 });
+        addLine(sceneLayer, G.WALL_X, G.FLOOR_Y + 2, G.WALL_X, yU + 4, { stroke: "#94a3b8", w: 1.1 });
+        addDim(sceneLayer, G.xP, yU, G.WALL_X, yU, "gray", 1.5);
+        addText(sceneLayer, (G.xP + G.WALL_X) / 2, yU + 16, `人與鏡距離 u = ${G.distM.toFixed(2)} m`, {
+          size: 12.5, fill: "#475569", anchor: "middle"
+        });
+      }
+    }
+
+    // ---------- 步驟 4 專屬：繪製 △MAB 4× 局部放大鏡 ----------
+    function drawZoomMAB(parent, revealU) {
+      const bx = 438, by = 32, bw = 224, bh = 166;
+      const g = el("g", { opacity: f(clamp(revealU * 1.4, 0, 1)) }, parent);
+
+      // 放大框背景與連接虛線
+      addLine(g, G.WALL_X + 6, G.yM, bx, by + bh * 0.5, { stroke: "#059669", w: 1.4, dash: "4 4", opacity: 0.7 });
+      el("rect", {
+        x: bx, y: by, width: bw, height: bh, rx: 12,
+        fill: "#ffffff", stroke: "#059669", "stroke-width": 2.2
+      }, g);
+      el("rect", {
+        x: bx, y: by, width: bw, height: 26, rx: 10,
+        fill: "#ecfdf5"
+      }, g);
+      addText(g, bx + 10, by + 18, "🔍 局部放大：△MAB（4×）", { size: 12.5, fill: "#065f46" });
+
+      // 放大幾何座標
+      const zA = { x: bx + 42, y: by + 44 };
+      const zB = { x: bx + 42, y: by + 140 };
+      const zP = { x: bx + 42, y: by + 92 };
+      const zM = { x: bx + 194, y: by + 92 };
+
+      // 翠綠填色三角形
+      el("polygon", {
+        points: `${zA.x},${zA.y} ${zB.x},${zB.y} ${zM.x},${zM.y}`,
+        fill: "#6ee7b7", "fill-opacity": f(0.28 * revealU)
+      }, g);
+      // 豎邊 AB
+      addLine(g, zA.x, zA.y, zB.x, zB.y, { stroke: "#334155", w: 2 });
+      // 兩腰 AM, MB（依動畫進度展開）
+      addRay(g, zA.x, zA.y, zM.x, zM.y, { stroke: "#1d4ed8", w: 2.2 });
+      addRay(g, zM.x, zM.y, zB.x, zB.y, { stroke: "#1d4ed8", w: 2.2 });
+      // 水平法線 MP（動態繪出）
+      const pxEnd = lerp(zM.x, zP.x, clamp(revealU * 1.6, 0, 1));
+      addLine(g, zM.x, zM.y, pxEnd, zP.y, { stroke: "#047857", w: 1.8, dash: "5 4" });
+      if (revealU > 0.55) {
+        el("polyline", { points: `${zP.x},${zP.y - 9} ${zP.x + 9},${zP.y - 9} ${zP.x + 9},${zP.y}`, fill: "none", stroke: "#047857", "stroke-width": 1.4 }, g);
+        // 標出 AP = PB = 0.05 m
+        addText(g, zA.x - 8, (zA.y + zP.y) / 2 + 4, "0.05", { size: 11.5, fill: "#047857", anchor: "end" });
+        addText(g, zA.x - 8, (zP.y + zB.y) / 2 + 4, "0.05", { size: 11.5, fill: "#047857", anchor: "end" });
+      }
+      // 字母
+      addText(g, zA.x - 10, zA.y + 3, "A", { size: 13, italic: true, anchor: "end" });
+      addText(g, zP.x - 10, zP.y + 4, "P", { size: 13, italic: true, fill: "#047857", anchor: "end" });
+      addText(g, zB.x - 10, zB.y + 4, "B", { size: 13, italic: true, anchor: "end" });
+      addText(g, zM.x + 6, zM.y + 4, "M", { size: 13, italic: true, fill: "#065f46" });
+      addText(g, bx + bw / 2, by + bh - 8, "AP = PB = ½ × 0.1 m = 0.05 m", { size: 11.5, fill: "#047857", anchor: "middle" });
+    }
+
+    // ---------- 7 個完整題解步驟（嚴格對齊例題 1.7） ----------
+    const FR = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+    const STEPS = [
+      {
+        title: "步驟 1　標出關鍵點位與鏡後虛像",
+        animTitle: "🎬 步驟 1 動畫：由物像對稱定出虛像 A'C'",
+        duration: 2400,
+        html: `<p class="text-slate-600 text-sm">設嘉慧頭頂為 <b><i>A</i></b>（高 1.5 m）、眼睛為 <b><i>B</i></b>（高 1.4 m）、雙腳為 <b><i>C</i></b>（0 m）。平面鏡成像與物體等大且對稱（物距 = 像距），於鏡後形成虛像 <b><i>A'C'</i></b>。</p>`
+      },
+      {
+        title: "步驟 2　(a) 繪出從頭與腳反射入眼的光線圖",
+        animTitle: "🎬 步驟 2 動畫：頭頂與雙腳光線經鏡面 M、N 反射入眼 B",
+        duration: 3400,
+        html: `<p class="text-slate-600 text-sm">要看到全身的像，來自頭頂 <i>A</i> 的光線須經鏡面頂點 <b><i>M</i></b> 反射入眼 <i>B</i>（反向延長至 <i>A'</i>）；來自雙腳 <i>C</i> 的光線須經鏡面底點 <b><i>N</i></b> 反射入眼 <i>B</i>（反向延長至 <i>C'</i>）。因此所需最短鏡面即為 <b><i>MN</i></b>。</p>`
+      },
+      {
+        title: "步驟 3　由等腰 △NBC 求 BO（配合下方數學技巧）",
+        animTitle: "🎬 步驟 3 動畫：法線 NO 證明 △NBC 為等腰三角形，求 BO = 0.7 m",
+        duration: 3200,
+        html: `<p class="text-slate-600 text-sm">鏡面於點 <i>N</i> 的法線，與 <i>BC</i> 交於點 <i>O</i>。由反射定律 <i>i</i> = <i>r</i>（詳見下方「數學技巧」），△<i>NBC</i> 是一等腰三角形，其中 <b><i>BO</i> = <i>OC</i></b>。</p>
+               <div class="mt-1.5 pl-3 text-blue-900 font-semibold text-sm space-y-0.5">
+                 <p><i>BO</i> = ${FR("1", "2")} <i>BC</i> = ${FR("1", "2")} × 1.4 = <b>0.7 m</b></p>
+               </div>`
+      },
+      {
+        title: "步驟 4　同理，由等腰 △MAB 求 PB（附 4× 放大圖）",
+        animTitle: "🎬 步驟 4 動畫：放大檢視等腰 △MAB，求 PB = 0.05 m",
+        duration: 3000,
+        html: `<p class="text-slate-600 text-sm">鏡面於點 <i>M</i> 的法線與 <i>AB</i> 交於點 <i>P</i>。同理，△<i>MAB</i> 也是等腰三角形，其中 <b><i>AP</i> = <i>PB</i></b>。</p>
+               <div class="mt-1.5 pl-3 text-emerald-900 font-semibold text-sm space-y-0.5">
+                 <p><i>PB</i> = ${FR("1", "2")} <i>AB</i> = ${FR("1", "2")} × (1.5 − 1.4) = <b>0.05 m</b></p>
+               </div>`
+      },
+      {
+        title: "步驟 5　(a) 計算鏡子的最短長度 MN",
+        animTitle: "🎬 步驟 5 動畫：水平對應 PB + BO = MN = 0.75 m",
+        duration: 2800,
+        html: `<p class="text-slate-600 text-sm">由於 <i>PM</i>、<i>ON</i> 均垂直於牆面與 <i>AC</i>，四邊形 <i>PMNO</i> 為長方形，故鏡長 <i>MN</i> = <i>PB</i> + <i>BO</i>：</p>
+               <div class="mt-1.5 pl-3 text-emerald-800 font-bold text-sm space-y-0.5">
+                 <p><i>MN</i> = <i>PB</i> + <i>BO</i> = 0.05 + 0.7 = <b>0.75 m</b></p>
+                 <p class="text-emerald-700 pt-0.5">✅ (a) 鏡子的最短長度是 0.75 m（剛好是身高的一半）。</p>
+               </div>`
+      },
+      {
+        title: "步驟 6　(b) 鏡子底部與地面的最大距離",
+        animTitle: "🎬 步驟 6 動畫：高度 OC = 0.7 m 為鏡底最高極限",
+        duration: 2800,
+        html: `<p class="text-slate-600 text-sm">要看到自己的雙腳，鏡子底端必須至少低至反射點 <i>N</i>（再高便會令來自雙腳的光線射在牆壁上，無法反射入眼）。</p>
+               <div class="mt-1.5 pl-3 text-amber-800 font-bold text-sm space-y-0.5">
+                 <p>鏡子底部與地面的最大距離 = <i>OC</i> = <i>BO</i> = <b>0.7 m</b></p>
+                 <p class="text-amber-700 pt-0.5">✅ (b) 最大距離為 0.7 m（眼睛高度的一半）。</p>
+               </div>`
+      },
+      {
+        title: "步驟 7　解題測試 1.7：站近或站遠，結果會改變嗎？",
+        animTitle: "🎬 步驟 7 動畫：來回移動嘉慧，觀察 M 與 N 高度紋絲不動！",
+        duration: 4600,
+        html: `<p class="text-slate-600 text-sm">觀察動畫中嘉慧向前走近或向後走遠：光線入射角雖然隨距離改變，但因 <i>BO</i> = ${FR("1", "2")} <i>BC</i> 及 <i>PB</i> = ${FR("1", "2")} <i>AB</i> 均與物距 <i>u</i> 無關，<b>點 <i>M</i> 與點 <i>N</i> 在牆上的位置完全不變！</b></p>
+               <p class="mt-1 text-emerald-800 font-extrabold text-sm">結論：鏡子的最短長度<strong>不會</strong>隨人與鏡的距離改變！</p>`
+      }
     ];
-    stepMsg.textContent = msgs[Math.min(step, 3)];
 
-    if (step >= 1) {
-      // ray feet -> mirror bottom -> eye  (and dashed to image)
-      const myB = yOf(mirrorBottom);
-      raysG.innerHTML += `
-        <line x1="${PX}" y1="${yFeet}" x2="${MX}" y2="${myB}" stroke="#ef4444" stroke-width="2"/>
-        <line x1="${MX}" y1="${myB}" x2="${PX}" y2="${yEye}" stroke="#ef4444" stroke-width="2"/>
-        <line x1="${MX}" y1="${myB}" x2="${ix}" y2="${yFeet}" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.6"/>
-      `;
+    // 建立右側步驟清單與下方圓點
+    const stepList = document.getElementById("stepList");
+    const stepDots = document.getElementById("stepDots");
+    STEPS.forEach((st, idx) => {
+      const li = document.createElement("li");
+      li.className = "border-l-4 px-3 py-2 rounded-xl cursor-pointer transition-colors";
+      li.innerHTML = `<h3 class="text-sm font-extrabold mb-0.5">${st.title}</h3><div class="step-body">${st.html}</div>`;
+      li.addEventListener("click", () => goStep(idx + 1));
+      stepList.appendChild(li);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = idx + 1;
+      btn.setAttribute("aria-label", `第 ${idx + 1} 步`);
+      btn.className = "w-8 h-8 rounded-full text-xs font-extrabold border-2 transition";
+      btn.addEventListener("click", () => goStep(idx + 1));
+      stepDots.appendChild(btn);
+    });
+
+    // ---------- 步驟動畫影格渲染 ----------
+    const animTitleEl = document.getElementById("animTitle");
+    const animCaptionEl = document.getElementById("animCaption");
+    const animScrub = document.getElementById("animScrub");
+    const animPct = document.getElementById("animPct");
+    const btnPause = document.getElementById("btnPause");
+    const btnReplay = document.getElementById("btnReplay");
+
+    function clearAnimLayer() {
+      while (animLayer.firstChild) animLayer.removeChild(animLayer.firstChild);
+      ["virtualPersonG", "staticRaysG", "normNG", "normMG", "dimMNG", "dimOCG"].forEach(id => {
+        const n = document.getElementById(id);
+        if (n) n.style.visibility = "";
+      });
     }
-    if (step >= 2) {
-      const myT = yOf(mirrorTop);
-      raysG.innerHTML += `
-        <line x1="${PX}" y1="${yTop}" x2="${MX}" y2="${myT}" stroke="#8b5cf6" stroke-width="2"/>
-        <line x1="${MX}" y1="${myT}" x2="${PX}" y2="${yEye}" stroke="#8b5cf6" stroke-width="2"/>
-        <line x1="${MX}" y1="${myT}" x2="${ix}" y2="${yTop}" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.6"/>
-      `;
+
+    function renderAnimFrame(p) {
+      if (state.mode !== "step") return;
+      p = clamp(p, 0, 1);
+
+      // 步驟 7 會動態改變人鏡距離 u，需先重繪基礎場景
+      if (state.step === 7) {
+        const wave = Math.sin(p * Math.PI * 2); // 1.00 m -> 0.58 m -> 1.42 m -> 1.00 m
+        const dynDist = 1.00 - 0.42 * wave;
+        renderScene(dynDist);
+        clearAnimLayer();
+        // 牆上畫出水平導引線強調 M 與 N 高度絲毫不變
+        addLine(animLayer, G.xP, G.yM, G.WALL_X + 26, G.yM, { stroke: "#10b981", w: 1.8, dash: "4 4", opacity: 0.9 });
+        addLine(animLayer, G.xP, G.yN, G.WALL_X + 26, G.yN, { stroke: "#f59e0b", w: 1.8, dash: "4 4", opacity: 0.9 });
+        el("circle", { cx: G.WALL_X, cy: f(G.yM), r: 5.5, fill: "#10b981", stroke: "#fff", "stroke-width": 1.8 }, animLayer);
+        el("circle", { cx: G.WALL_X, cy: f(G.yN), r: 5.5, fill: "#f59e0b", stroke: "#fff", "stroke-width": 1.8 }, animLayer);
+        animCaptionEl.textContent = `嘉慧正前後移動（現距鏡子 ${dynDist.toFixed(2)} m）：留意牆上的點 M (1.45 m) 與 N (0.70 m) 紋絲不動，最短鏡長永遠是 0.75 m！`;
+        animScrub.value = Math.round(p * 1000);
+        animPct.textContent = `${Math.round(p * 100)}%`;
+        return;
+      }
+
+      clearAnimLayer();
+      const s = state.step;
+
+      /* ----- 步驟 1：對稱投影生成鏡後虛像 ----- */
+      if (s === 1) {
+        const vp = document.getElementById("virtualPersonG");
+        if (vp) vp.style.visibility = p < 0.75 ? "hidden" : "";
+        const u = easeOut(p / 0.75);
+        // 由嘉慧向右橫向掃描對稱至鏡後
+        const xCur = lerp(G.xP, G.xI, u);
+        addLine(animLayer, G.xP, G.yA, xCur, G.yA, { stroke: "#0284c7", w: 1.6, dash: "5 4" });
+        addLine(animLayer, G.xP, G.yC, xCur, G.yC, { stroke: "#0284c7", w: 1.6, dash: "5 4" });
+        if (p < 0.75) {
+          el("circle", { cx: f(xCur), cy: f(G.yA), r: 4.5, fill: "#0284c7" }, animLayer);
+          el("circle", { cx: f(xCur), cy: f(G.yC), r: 4.5, fill: "#0284c7" }, animLayer);
+          animCaptionEl.textContent = "平面鏡成像具「物距 = 像距、等大直立」特性，於鏡後對稱位置形成嘉慧的虛像 A'C'……";
+        } else {
+          // 顯示物距 = 像距箭頭
+          addDim(animLayer, G.xP, G.yA - 36, G.WALL_X, G.yA - 36, "gray", 1.4);
+          addDim(animLayer, G.WALL_X, G.yA - 36, G.xI, G.yA - 36, "gray", 1.4);
+          addText(animLayer, (G.xP + G.WALL_X) / 2, G.yA - 42, "物距 u", { size: 12, fill: "#475569", anchor: "middle" });
+          addText(animLayer, (G.WALL_X + G.xI) / 2, G.yA - 42, "像距 v = u", { size: 12, fill: "#475569", anchor: "middle" });
+          animCaptionEl.textContent = "已標出頭頂 A (1.5 m)、眼睛 B (1.4 m)、雙腳 C (0 m) 及鏡後虛像 A'C'！";
+        }
+      }
+
+      /* ----- 步驟 2：動態發射雙腳光線與頭頂光線 ----- */
+      else if (s === 2) {
+        const sr = document.getElementById("staticRaysG");
+        if (sr) sr.style.visibility = p < 0.99 ? "hidden" : "";
+
+        // 0 ~ 0.52：雙腳光線 C -> N -> B + 延長 N -> C'
+        if (p < 0.52) {
+          const u = p / 0.52;
+          if (u < 0.45) {
+            const k = easeOut(u / 0.45);
+            const x = lerp(G.xP, G.WALL_X, k), y = lerp(G.yC, G.yN, k);
+            addLine(animLayer, G.xP, G.yC, x, y, { stroke: "#1d4ed8", w: 2.8, cap: "round" });
+            el("circle", { cx: f(x), cy: f(y), r: 5.5, fill: "#f59e0b", stroke: "#1d4ed8", "stroke-width": 2 }, animLayer);
+            animCaptionEl.textContent = "1. 來自雙腳 C 的光線向上射向鏡面底端點 N……";
+          } else {
+            const k = easeOut((u - 0.45) / 0.55);
+            addRay(animLayer, G.xP, G.yC, G.WALL_X, G.yN, { stroke: "#1d4ed8", w: 2.3 });
+            const x = lerp(G.WALL_X, G.xP, k), y = lerp(G.yN, G.yB, k);
+            addLine(animLayer, G.WALL_X, G.yN, x, y, { stroke: "#1d4ed8", w: 2.8, cap: "round" });
+            el("circle", { cx: f(x), cy: f(y), r: 5.5, fill: "#f59e0b", stroke: "#1d4ed8", "stroke-width": 2 }, animLayer);
+            // 同步繪出反向延長至 C'
+            addLine(animLayer, G.WALL_X, G.yN, lerp(G.WALL_X, G.xI, k), lerp(G.yN, G.yC, k), { stroke: "#475569", w: 1.7, dash: "6 5" });
+            animCaptionEl.textContent = "2. 光線在 N 反射進入眼睛 B，大腦沿直線反向延長看見虛像雙腳 C'。";
+          }
+        }
+        // 0.52 ~ 1.0：頭頂光線 A -> M -> B + 延長 M -> A'
+        else {
+          addRay(animLayer, G.xP, G.yC, G.WALL_X, G.yN, { stroke: "#1d4ed8", w: 2.2 });
+          addRay(animLayer, G.WALL_X, G.yN, G.xP, G.yB, { stroke: "#1d4ed8", w: 2.2 });
+          addLine(animLayer, G.WALL_X, G.yN, G.xI, G.yC, { stroke: "#475569", w: 1.6, dash: "6 5" });
+
+          const u = (p - 0.52) / 0.48;
+          if (u < 0.45) {
+            const k = easeOut(u / 0.45);
+            const x = lerp(G.xP, G.WALL_X, k), y = lerp(G.yA, G.yM, k);
+            addLine(animLayer, G.xP, G.yA, x, y, { stroke: "#1d4ed8", w: 2.8, cap: "round" });
+            el("circle", { cx: f(x), cy: f(y), r: 5.5, fill: "#f59e0b", stroke: "#1d4ed8", "stroke-width": 2 }, animLayer);
+            animCaptionEl.textContent = "3. 來自頭頂 A 的光線射向鏡面頂端點 M……";
+          } else {
+            const k = easeOut((u - 0.45) / 0.55);
+            addRay(animLayer, G.xP, G.yA, G.WALL_X, G.yM, { stroke: "#1d4ed8", w: 2.2 });
+            const x = lerp(G.WALL_X, G.xP, k), y = lerp(G.yM, G.yB, k);
+            addLine(animLayer, G.WALL_X, G.yM, x, y, { stroke: "#1d4ed8", w: 2.8, cap: "round" });
+            addLine(animLayer, G.WALL_X, G.yM, lerp(G.WALL_X, G.xI, k), lerp(G.yM, G.yA, k), { stroke: "#475569", w: 1.7, dash: "6 5" });
+            if (p >= 0.99 && sr) sr.style.visibility = "";
+            animCaptionEl.textContent = "4. 光線在 M 反射進入眼睛 B，反向延長至虛像頭頂 A'。鏡子只需覆蓋 M 到 N 即足夠看到全身！";
+          }
+        }
+      }
+
+      /* ----- 步驟 3：法線 NO、等腰 △NBC 證明與 BO = 0.7 m ----- */
+      else if (s === 3) {
+        const normN = document.getElementById("normNG");
+        if (normN) normN.style.visibility = p < 0.35 ? "hidden" : "";
+
+        if (p < 0.35) {
+          const u = easeInOut(p / 0.35);
+          const xCur = lerp(G.WALL_X, G.xP, u);
+          addLine(animLayer, G.WALL_X, G.yN, xCur, G.yN, { stroke: "#b45309", w: 2.4, dash: "6 5" });
+          el("circle", { cx: f(xCur), cy: f(G.yN), r: 5, fill: "#f59e0b" }, animLayer);
+          animCaptionEl.textContent = "在鏡面點 N 畫一條垂直於鏡面的水平法線，交人物線 BC 於點 O……";
+        } else if (p < 0.7) {
+          const u = easeOut((p - 0.35) / 0.35);
+          // 強調反射定律 i = r 與等角 b = c
+          addText(animLayer, G.WALL_X - 42, G.yN - 8, "r", { size: 14, fill: "#dc2626", italic: true, opacity: u });
+          addText(animLayer, G.WALL_X - 42, G.yN + 18, "i", { size: 14, fill: "#dc2626", italic: true, opacity: u });
+          addText(animLayer, G.xP + 12, G.yB + 32, "b", { size: 13.5, fill: "#7c3aed", italic: true, opacity: u });
+          addText(animLayer, G.xP + 12, G.yC - 22, "c", { size: 13.5, fill: "#7c3aed", italic: true, opacity: u });
+          animCaptionEl.textContent = "由反射定律 i = r 及直角三角形內角和，得 b = c ⇒ NB = NC，△NBC 是等腰三角形！";
+        } else {
+          const u = easeOut((p - 0.7) / 0.3);
+          const xDim = G.xP + 26;
+          addDim(animLayer, xDim, G.yB, xDim, lerp(G.yB, G.yN, u), "amber", 2.2);
+          addText(animLayer, xDim + 8, (G.yB + G.yN) / 2 + 5, `BO = ${(0.7 * u).toFixed(2)} m`, { size: 13.5, fill: "#b45309" });
+          animCaptionEl.textContent = "等腰三角形的高 NO 平分底邊 BC：BO = OC = ½ × 1.4 m = 0.7 m！";
+        }
+      }
+
+      /* ----- 步驟 4：4× 放大鏡展現等腰 △MAB 與 PB = 0.05 m ----- */
+      else if (s === 4) {
+        const normM = document.getElementById("normMG");
+        if (normM) normM.style.visibility = p < 0.3 ? "hidden" : "";
+        const u = easeOut(p);
+        // 標亮原圖上的小三角形並開出 4× 放大鏡
+        el("circle", {
+          cx: f((G.xP + G.WALL_X) / 2), cy: f(G.yM), r: f(18 + (1 - u) * 14),
+          fill: "none", stroke: "#059669", "stroke-width": 2, "stroke-dasharray": "4 3", opacity: 0.75
+        }, animLayer);
+        drawZoomMAB(animLayer, u);
+        animCaptionEl.textContent = "頭頂 A 至眼睛 B 只有 0.1 m，右側 4× 放大圖清楚展示等腰 △MAB：AP = PB = ½ × (1.5 − 1.4) = 0.05 m！";
+      }
+
+      /* ----- 步驟 5：平移 PB + BO 至鏡面 MN = 0.75 m ----- */
+      else if (s === 5) {
+        const dimMN = document.getElementById("dimMNG");
+        if (dimMN) dimMN.style.visibility = p < 0.85 ? "hidden" : "";
+
+        const u = easeInOut(clamp(p / 0.85, 0, 1));
+        const xSlide = lerp(G.xP + 10, G.WALL_X, u);
+        // 把 PB (綠) 與 BO (金) 兩條線段由人物水平滑動到鏡面 MN 上！
+        addLine(animLayer, xSlide, G.yM, xSlide, G.yB, { stroke: "#059669", w: 5.5, cap: "round" });
+        addLine(animLayer, xSlide, G.yB, xSlide, G.yN, { stroke: "#d97706", w: 5.5, cap: "round" });
+        if (u < 0.92) {
+          addText(animLayer, xSlide + 10, G.yM + 10, "PB (0.05 m)", { size: 12, fill: "#047857" });
+          addText(animLayer, xSlide + 10, (G.yB + G.yN) / 2 + 5, "BO (0.70 m)", { size: 12, fill: "#b45309" });
+          animCaptionEl.textContent = "因為 PM ∥ ON 垂直於牆面，把 PB 與 BO 水平平移至牆面，正好拼成鏡子最短長度 MN……";
+        } else {
+          // 鏡面發光高亮
+          el("rect", {
+            x: f(G.WALL_X - 2), y: f(G.yM - 2), width: 13, height: f(G.yN - G.yM + 4), rx: 3,
+            fill: "none", stroke: "#10b981", "stroke-width": 3, class: "pulse-soft"
+          }, animLayer);
+          animCaptionEl.textContent = "完成 (a)！鏡子最短長度 MN = PB + BO = 0.05 + 0.70 = 0.75 m（正好是身高 1.5 m 的一半）！";
+        }
+      }
+
+      /* ----- 步驟 6：(b) 鏡底離地最大距離 OC = 0.7 m ----- */
+      else if (s === 6) {
+        const dimOC = document.getElementById("dimOCG");
+        if (dimOC) dimOC.style.visibility = p < 0.75 ? "hidden" : "";
+
+        const u = easeOut(clamp(p / 0.75, 0, 1));
+        // 高亮從地面 C 升至 O 與從地面升至 N 的高度
+        const curY = lerp(G.yC, G.yN, u);
+        addLine(animLayer, G.xP, G.yC, G.xP, curY, { stroke: "#d97706", w: 4.5, cap: "round" });
+        addLine(animLayer, G.WALL_X, G.yC, G.WALL_X, curY, { stroke: "#d97706", w: 4.5, cap: "round" });
+        if (u > 0.3) {
+          addText(animLayer, G.xP + 12, (G.yC + curY) / 2 + 4, `OC = ${(0.7 * u).toFixed(2)} m`, { size: 13, fill: "#b45309" });
+        }
+        if (p >= 0.75) {
+          el("circle", { cx: G.WALL_X, cy: f(G.yN), r: 7, fill: "none", stroke: "#d97706", "stroke-width": 2.8, class: "pulse-soft" }, animLayer);
+          animCaptionEl.textContent = "完成 (b)！鏡底點 N 離地高度必須 ≤ OC = 0.7 m；若再高一點，雙腳光線就無法擊中鏡面反射入眼！";
+        } else {
+          animCaptionEl.textContent = "量度地面 C 到法線點 O 的高度 OC（等於鏡底 N 離地高度）……";
+        }
+      }
+
+      animScrub.value = Math.round(p * 1000);
+      animPct.textContent = `${Math.round(p * 100)}%`;
     }
-    if (step >= 3) {
-      raysG.innerHTML += `
-        <rect x="${MX-10}" y="${yOf(mirrorTop)}" width="20" height="${yOf(mirrorBottom)-yOf(mirrorTop)}" fill="#6366f1" opacity="0.25" rx="2"/>
-        <text x="${MX+22}" y="${(yOf(mirrorTop)+yOf(mirrorBottom))/2}" fill="#4f46e5" font-size="13" font-weight="700">最短 L</text>
-      `;
+
+    // ---------- 動畫播放控制器 ----------
+    function syncAnimBtns() {
+      btnPause.disabled = !anim.playing;
+      btnPause.textContent = anim.paused ? "▶ 繼續" : "⏸ 暫停";
     }
+
+    function stopAnim(reset = true) {
+      if (anim.raf) cancelAnimationFrame(anim.raf);
+      anim.raf = null;
+      anim.playing = false;
+      anim.paused = false;
+      anim.lastTs = null;
+      if (reset) {
+        anim.progress = 0;
+        clearAnimLayer();
+        animScrub.value = 0;
+        animPct.textContent = "0%";
+      }
+      syncAnimBtns();
+    }
+
+    function startStepAnim() {
+      if (state.mode !== "step") return;
+      stopAnim(false);
+      anim.progress = 0;
+      anim.playing = true;
+      anim.paused = false;
+      anim.lastTs = null;
+      syncAnimBtns();
+      renderAnimFrame(0);
+      anim.raf = requestAnimationFrame(animTick);
+    }
+
+    function animTick(ts) {
+      if (!anim.playing || anim.paused) return;
+      if (anim.lastTs === null) anim.lastTs = ts;
+      const dt = Math.min(60, ts - anim.lastTs);
+      anim.lastTs = ts;
+      const dur = STEPS[state.step - 1].duration;
+      anim.progress += dt / dur;
+      if (anim.progress >= 1) {
+        anim.progress = 1;
+        anim.playing = false;
+        anim.paused = false;
+        anim.raf = null;
+        renderAnimFrame(1);
+        syncAnimBtns();
+        return;
+      }
+      renderAnimFrame(anim.progress);
+      anim.raf = requestAnimationFrame(animTick);
+    }
+
+    // ---------- 切換步驟（自動播放該步動畫） ----------
+    function goStep(n) {
+      stopAnim(true);
+      state.step = clamp(n, 1, STEPS.length);
+      renderScene();
+
+      // 更新步驟清單高亮
+      [...stepList.children].forEach((li, i) => {
+        const k = i + 1;
+        const isCur = k === state.step;
+        li.className = "border-l-4 px-3 py-2 rounded-xl cursor-pointer transition-colors " + (
+          isCur ? "border-emerald-600 bg-emerald-50/90 text-slate-900" :
+          k < state.step ? "border-emerald-200 bg-white hover:bg-slate-50 text-slate-700" :
+                           "border-transparent bg-slate-50/60 hover:bg-slate-100 text-slate-500"
+        );
+        li.querySelector(".step-body").style.display = k <= state.step ? "" : "none";
+      });
+
+      // 步驟 3 時高亮「數學技巧」粉紅小卡
+      const tipCard = document.getElementById("mathTipCard");
+      tipCard.classList.toggle("ring-2", state.step === 3);
+      tipCard.classList.toggle("ring-purple-500", state.step === 3);
+
+      // 更新圓點按鈕
+      [...stepDots.children].forEach((b, i) => {
+        const k = i + 1;
+        b.className = "w-8 h-8 rounded-full text-xs font-extrabold border-2 transition " + (
+          k === state.step ? "bg-emerald-600 border-emerald-600 text-white shadow-sm" :
+          k < state.step   ? "bg-emerald-100 border-emerald-300 text-emerald-800 hover:bg-emerald-200" :
+                             "bg-white border-slate-300 text-slate-600 hover:border-emerald-400"
+        );
+      });
+
+      document.getElementById("stepIndicator").textContent = `步驟 ${state.step} / ${STEPS.length}`;
+      document.getElementById("btnPrev").disabled = state.step === 1;
+      document.getElementById("btnNext").disabled = state.step === STEPS.length;
+      animTitleEl.textContent = STEPS[state.step - 1].animTitle;
+
+      startStepAnim();
+    }
+
+    // ---------- 自由探索模式更新 ----------
+    function updateExplore() {
+      // 安全鉗制：眼高必定小於身高至少 0.06 m
+      if (state.expEye > state.expH - 0.06) {
+        state.expEye = Math.round((state.expH - 0.06) * 100) / 100;
+        document.getElementById("expEye").value = state.expEye.toFixed(2);
+      }
+      renderScene();
+      clearAnimLayer();
+
+      document.getElementById("expDistVal").textContent = `${state.expDist.toFixed(2)} m`;
+      document.getElementById("expHVal").textContent = `${state.expH.toFixed(2)} m`;
+      document.getElementById("expEyeVal").textContent = `${state.expEye.toFixed(2)} m`;
+      document.getElementById("expMirTopVal").textContent = `${state.mirTop.toFixed(2)} m`;
+      document.getElementById("expMirBotVal").textContent = `${state.mirBot.toFixed(2)} m`;
+
+      document.getElementById("outMinLen").textContent = `${G.minLen.toFixed(2)} m`;
+      document.getElementById("outMaxBot").textContent = `${G.OC.toFixed(2)} m`;
+
+      const resBox = document.getElementById("mirrorCheckResult");
+      if (state.customMirror) {
+        const curLen = Math.max(0, state.mirTop - state.mirBot);
+        const hMsg = G.seeHead
+          ? `<div class="text-emerald-700">✅ 看見頭頂（鏡頂 ${state.mirTop.toFixed(2)} m ≥ 需要 ${G.reqTop.toFixed(2)} m）</div>`
+          : `<div class="text-rose-700">❌ 看不到頭頂！鏡頂須升至至少 ${G.reqTop.toFixed(2)} m</div>`;
+        const fMsg = G.seeFeet
+          ? `<div class="text-emerald-700">✅ 看見雙腳（鏡底 ${state.mirBot.toFixed(2)} m ≤ 上限 ${G.reqBot.toFixed(2)} m）</div>`
+          : `<div class="text-rose-700">❌ 看不到雙腳！鏡底須降至 ${G.reqBot.toFixed(2)} m 或以下</div>`;
+        resBox.innerHTML = `<div class="text-slate-600">現時鏡長：${curLen.toFixed(2)} m</div>${hMsg}${fMsg}`;
+      }
+    }
+
+    // ---------- 模式切換（逐步題解 ↔ 自由探索） ----------
+    function setMode(mode) {
+      stopAnim(true);
+      state.mode = mode;
+      const isExp = mode === "explore";
+
+      const tabStep = document.getElementById("tabStep");
+      const tabExplore = document.getElementById("tabExplore");
+      tabStep.setAttribute("aria-selected", String(!isExp));
+      tabExplore.setAttribute("aria-selected", String(isExp));
+
+      const onCls = "min-h-[38px] px-4 py-1.5 rounded-lg text-sm font-bold transition bg-white text-emerald-700 shadow-sm";
+      const offCls = "min-h-[38px] px-4 py-1.5 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900";
+      tabStep.className = isExp ? offCls : onCls;
+      tabExplore.className = isExp ? onCls : offCls;
+
+      document.getElementById("questionBox").hidden = isExp;
+      document.getElementById("stepControlsWrap").hidden = isExp;
+      document.getElementById("stepsPane").hidden = isExp;
+      document.getElementById("explorePane").hidden = !isExp;
+      document.getElementById("canvasBadge").textContent = isExp
+        ? "自由探索模式（改變距離 u 驗證解題測試 1.7）"
+        : "嚴格依反射定律 i = r 繪製";
+
+      if (isExp) updateExplore();
+      else goStep(state.step);
+    }
+
+    // ---------- 事件監聽綁定 ----------
+    document.getElementById("tabStep").addEventListener("click", () => setMode("step"));
+    document.getElementById("tabExplore").addEventListener("click", () => setMode("explore"));
+
+    document.getElementById("btnPrev").addEventListener("click", () => goStep(state.step - 1));
+    document.getElementById("btnNext").addEventListener("click", () => goStep(state.step + 1));
+    document.getElementById("btnReset").addEventListener("click", () => goStep(1));
+
+    btnReplay.addEventListener("click", () => startStepAnim());
+    btnPause.addEventListener("click", () => {
+      if (!anim.playing) return;
+      anim.paused = !anim.paused;
+      if (!anim.paused) {
+        anim.lastTs = null;
+        anim.raf = requestAnimationFrame(animTick);
+      } else if (anim.raf) {
+        cancelAnimationFrame(anim.raf);
+        anim.raf = null;
+      }
+      syncAnimBtns();
+    });
+
+    animScrub.addEventListener("input", () => {
+      if (state.mode !== "step") return;
+      if (anim.raf) cancelAnimationFrame(anim.raf);
+      anim.raf = null;
+      anim.playing = false;
+      anim.paused = false;
+      syncAnimBtns();
+      anim.progress = parseInt(animScrub.value, 10) / 1000;
+      renderAnimFrame(anim.progress);
+    });
+
+    // 鍵盤操作
+    document.addEventListener("keydown", e => {
+      if (state.mode !== "step") return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      if (e.key === "ArrowRight") goStep(state.step + 1);
+      else if (e.key === "ArrowLeft") goStep(state.step - 1);
+      else if (e.key === " " && document.activeElement.tagName !== "BUTTON") {
+        e.preventDefault();
+        if (anim.playing) btnPause.click();
+        else btnReplay.click();
+      }
+    });
+
+    // 解題測試 1.7 快問快答互動
+    document.querySelectorAll(".quiz-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const fb = document.getElementById("quizFeedback");
+        fb.classList.remove("hidden");
+        if (btn.dataset.quiz === "no") {
+          fb.className = "text-xs sm:text-sm rounded-xl p-2.5 border leading-relaxed bg-emerald-50 border-emerald-300 text-emerald-900";
+          fb.innerHTML = `<strong>🎉 答對了！不會改變！</strong>因為 <i>BO</i> = ½ <i>BC</i> 及 <i>PB</i> = ½ <i>AB</i> 只取決於身高，完全與嘉慧離鏡子的距離 <i>u</i> 無關。按<strong>「步驟 7」</strong>或切到<strong>「🔬 自由探索」</strong>拖動距離滑桿親眼驗證吧！`;
+        } else {
+          fb.className = "text-xs sm:text-sm rounded-xl p-2.5 border leading-relaxed bg-rose-50 border-rose-300 text-rose-900";
+          fb.innerHTML = `<strong>再想一想喔！</strong>站遠時光線入射角雖然變小，但由等腰三角形推導出的 <i>MN</i> = ½ <i>AC</i> 算式中完全沒有出現「人與鏡的距離」！建議立刻點<strong>「步驟 7」</strong>看動態演示。`;
+        }
+      });
+    });
+
+    // 自由探索控制項
+    document.getElementById("expDist").addEventListener("input", e => {
+      state.expDist = parseFloat(e.target.value);
+      updateExplore();
+    });
+    document.getElementById("expH").addEventListener("input", e => {
+      state.expH = parseFloat(e.target.value);
+      updateExplore();
+    });
+    document.getElementById("expEye").addEventListener("input", e => {
+      state.expEye = parseFloat(e.target.value);
+      updateExplore();
+    });
+    document.getElementById("chkCustomMirror").addEventListener("change", e => {
+      state.customMirror = e.target.checked;
+      document.getElementById("customMirrorControls").hidden = !state.customMirror;
+      if (state.customMirror) {
+        // 初始對齊目前理論最短鏡面，方便微調觀察截斷
+        state.mirTop = Math.round(G.reqTop * 100) / 100;
+        state.mirBot = Math.round(G.reqBot * 100) / 100;
+        document.getElementById("expMirTop").value = state.mirTop.toFixed(2);
+        document.getElementById("expMirBot").value = state.mirBot.toFixed(2);
+      }
+      updateExplore();
+    });
+    document.getElementById("expMirTop").addEventListener("input", e => {
+      state.mirTop = parseFloat(e.target.value);
+      if (state.mirTop < state.mirBot + 0.05) {
+        state.mirBot = Math.max(0, state.mirTop - 0.05);
+        document.getElementById("expMirBot").value = state.mirBot.toFixed(2);
+      }
+      updateExplore();
+    });
+    document.getElementById("expMirBot").addEventListener("input", e => {
+      state.mirBot = parseFloat(e.target.value);
+      if (state.mirBot > state.mirTop - 0.05) {
+        state.mirTop = Math.min(1.95, state.mirBot + 0.05);
+        document.getElementById("expMirTop").value = state.mirTop.toFixed(2);
+      }
+      updateExplore();
+    });
+    document.getElementById("btnExpReset").addEventListener("click", () => {
+      state.expDist = 1.00;
+      state.expH = 1.50;
+      state.expEye = 1.40;
+      state.customMirror = false;
+      state.mirTop = 1.45;
+      state.mirBot = 0.70;
+      document.getElementById("expDist").value = "1.00";
+      document.getElementById("expH").value = "1.50";
+      document.getElementById("expEye").value = "1.40";
+      document.getElementById("chkCustomMirror").checked = false;
+      document.getElementById("customMirrorControls").hidden = true;
+      updateExplore();
+    });
+
+    // 於 window.onload 啟動首頁動畫
+    window.onload = function () {
+      goStep(1);
+    };
+  } catch (err) {
+    console.error("初始化例題 1.7 平面鏡模擬失敗：", err);
   }
-
-  eyeH.addEventListener('input', compute);
-  topH.addEventListener('input', compute);
-  useHigh.addEventListener('change', compute);
-  document.getElementById('btnStep').onclick = () => { step = Math.min(3, step+1); compute(); };
-  document.getElementById('btnReset').onclick = () => { step = 0; compute(); };
-  compute();
 })();
 </script>
-
 </body>
 </html>
