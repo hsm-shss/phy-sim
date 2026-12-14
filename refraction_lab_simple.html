@@ -1,158 +1,885 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌊 折射與 Snell 定律 | SHSS物理虛擬實驗室</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
-        body { background-color: #f0f9ff; font-family: 'Noto Sans TC', sans-serif; }
-
-
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌊 折射與 Snell 定律（含全內反射）| SHSS物理虛擬實驗室</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body {
+      background-color: #f0f9ff;
+      font-family: 'Inter', 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+    }
+    /* 畫布拖動游標提示 */
+    #refSvg.draggable {
+      touch-action: none;
+      user-select: none;
+    }
+    /* 全內反射警示脈衝效果 */
+    @keyframes tirPulse {
+      0%, 100% { opacity: 0.9; }
+      50%      { opacity: 0.45; }
+    }
+    .tir-glow {
+      animation: tirPulse 1.4s ease-in-out infinite;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800">
-    <header class="bg-slate-900 text-white p-4 md:p-5 shadow-lg sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <a href="index.html" class="bg-blue-600 p-2 rounded-xl shadow-blue-500/40 shadow-lg shrink-0 hover:bg-blue-500 transition" title="返回主頁">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                    </svg>
-                </a>
-                <div class="min-w-0">
-                    <h1 class="text-lg md:text-xl font-black tracking-wide truncate">🌊 折射與 Snell 定律</h1>
-                    <p class="text-slate-400 text-xs font-medium tracking-wider">SHSS Physics Lab</p>
-                </div>
-            </div>
-            <a href="index.html" class="text-sm font-bold text-blue-300 hover:text-white whitespace-nowrap">← 返回主頁</a>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased">
+
+  <!-- 頂部導覽列（延續 SHSS 物理虛擬實驗室風格） -->
+  <header class="bg-slate-900 text-white p-4 md:p-5 shadow-lg sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" class="bg-blue-600 p-2 rounded-xl shadow-blue-500/40 shadow-lg shrink-0 hover:bg-blue-500 transition" title="返回主頁">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </a>
+        <div class="min-w-0">
+          <h1 class="text-lg md:text-xl font-black tracking-wide truncate">🌊 折射、臨界角與全內反射</h1>
+          <p class="text-slate-400 text-xs font-medium tracking-wider">SHSS Physics Lab · 互動光學模擬</p>
         </div>
-    </header>
-    <main class="flex-grow p-4 md:p-8 max-w-6xl mx-auto w-full">
-        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 mb-6">
-            <p class="text-sm font-bold text-blue-800 mb-1">🎯 學習目標</p>
-            <p class="text-sm text-slate-600">調節 n₁、n₂ 與入射角，觀察折射角變化、反射線，以及全內反射條件。</p>
+      </div>
+      <a href="index.html" class="text-sm font-bold text-blue-300 hover:text-white whitespace-nowrap px-2 py-1 rounded-lg">← 返回主頁</a>
+    </div>
+  </header>
+
+  <main class="flex-grow p-3 sm:p-4 md:p-6 max-w-6xl mx-auto w-full">
+    <!-- 學習目標 -->
+    <div class="bg-blue-50 border border-blue-200/80 rounded-2xl p-3.5 sm:p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <p class="text-sm font-bold text-blue-900 mb-0.5">🎯 學習目標</p>
+        <p class="text-xs sm:text-sm text-slate-600">調節 <i>n</i><sub>1</sub>、<i>n</i><sub>2</sub> 與入射角 <i>θ</i><sub>1</sub>（或直接拖動右圖雷射筆），觀察折射角變化、部分內反射增強、臨界角掠射及 100% 全內反射條件。</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnToggleAnim" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-blue-300 bg-white text-blue-800 hover:bg-blue-100 transition">
+          ⏸ 暫停光子動畫
+        </button>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-5 items-start">
+      <!-- 左欄：參數控制與即時物理分析 -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-slate-800 text-base">介質與入射角控制</h2>
+            <button id="btnSwap" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition" title="互換上下介質">
+              ⇅ 互換介質
+            </button>
+          </div>
+
+          <!-- 入射介質 n1 -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center text-sm">
+              <label for="n1" class="font-semibold text-slate-700">入射介質折射率 <i>n</i><sub>1</sub>（上方）</label>
+              <span class="font-mono font-extrabold text-sky-700"><span id="n1v">1.33</span> <span id="n1Tag" class="text-xs font-sans font-bold text-slate-500">（水）</span></span>
+            </div>
+            <input id="n1" type="range" min="1.00" max="2.45" step="0.01" value="1.33" class="w-full accent-sky-600 cursor-pointer">
+          </div>
+
+          <!-- 折射介質 n2 -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center text-sm">
+              <label for="n2" class="font-semibold text-slate-700">折射介質折射率 <i>n</i><sub>2</sub>（下方）</label>
+              <span class="font-mono font-extrabold text-cyan-700"><span id="n2v">1.00</span> <span id="n2Tag" class="text-xs font-sans font-bold text-slate-500">（空氣）</span></span>
+            </div>
+            <input id="n2" type="range" min="1.00" max="2.45" step="0.01" value="1.00" class="w-full accent-cyan-600 cursor-pointer">
+          </div>
+
+          <!-- 入射角 θ1（支援 0.1° 精細調節與一鍵跳至臨界角） -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-sm">
+              <label for="a1" class="font-semibold text-slate-700">入射角 <i>θ</i><sub>1</sub></label>
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-extrabold text-red-600 text-base"><span id="a1v">35.0</span>°</span>
+                <button id="btnJumpCrit" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  🎯 跳至臨界角
+                </button>
+              </div>
+            </div>
+            <input id="a1" type="range" min="0" max="89" step="0.1" value="35" class="w-full accent-red-600 cursor-pointer">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>0°（垂直入射）</span>
+              <span id="critHintSlider" class="text-amber-700 font-bold">θc = 48.8°</span>
+              <span>89°（掠射）</span>
+            </div>
+          </div>
+
+          <!-- 快速預設情景（包含折射、臨界與全內反射） -->
+          <div class="pt-1 border-t border-slate-100">
+            <p class="text-xs font-bold text-slate-500 mb-2">快速示範情景：</p>
+            <div id="presetGroup" class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" data-preset="1.00,1.33,40" class="preset px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">空氣→水</button>
+              <button type="button" data-preset="1.00,1.50,35" class="preset px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">空氣→玻璃</button>
+              <button type="button" data-preset="1.33,1.00,35" class="preset px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">水→空氣（折射）</button>
+              <button type="button" data-preset="1.33,1.00,55" class="preset px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition">水→空氣（全內反射）</button>
+              <button type="button" data-preset="1.50,1.00,45" class="preset px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition">玻璃→空氣（全內反射）</button>
+              <button type="button" data-preset="2.42,1.00,35" class="preset px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition">鑽石→空氣（全內反射）</button>
+            </div>
+          </div>
         </div>
 
-        <div class="grid lg:grid-cols-5 gap-6">
-            <div class="lg:col-span-2 space-y-4">
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                    <h2 class="font-bold text-slate-700">介質與角度</h2>
-                    <label class="block text-sm">
-                        <span class="font-medium">入射介質折射率 n₁：<b id="n1v">1.00</b></span>
-                        <input id="n1" type="range" min="1.00" max="2.40" step="0.01" value="1.00" class="w-full accent-cyan-600 mt-1">
-                    </label>
-                    <label class="block text-sm">
-                        <span class="font-medium">折射介質折射率 n₂：<b id="n2v">1.33</b></span>
-                        <input id="n2" type="range" min="1.00" max="2.40" step="0.01" value="1.33" class="w-full accent-cyan-600 mt-1">
-                    </label>
-                    <label class="block text-sm">
-                        <span class="font-medium">入射角 θ₁：<b id="a1v">35</b>°</span>
-                        <input id="a1" type="range" min="0" max="89" step="1" value="35" class="w-full accent-cyan-600 mt-1">
-                    </label>
-                    <div class="rounded-xl bg-cyan-50 border border-cyan-100 p-3 text-sm space-y-1">
-                        <p>Snell 定律：<b>n₁ sin θ₁ = n₂ sin θ₂</b></p>
-                        <p>折射角 θ₂ = <b id="a2out">—</b></p>
-                        <p id="tirNote" class="text-rose-700 font-medium"></p>
-                    </div>
-                    <div class="flex flex-wrap gap-2 text-xs">
-                        <button data-preset="1,1.33,40" class="preset px-3 py-1.5 rounded-lg bg-slate-100 font-bold">空氣→水</button>
-                        <button data-preset="1.33,1,40" class="preset px-3 py-1.5 rounded-lg bg-slate-100 font-bold">水→空氣</button>
-                        <button data-preset="1,1.50,30" class="preset px-3 py-1.5 rounded-lg bg-slate-100 font-bold">空氣→玻璃</button>
-                    </div>
-                </div>
+        <!-- Snell 定律計算與全內反射雙條件檢核卡 -->
+        <div id="statusCard" class="rounded-2xl border p-4 shadow-sm space-y-3 transition-colors bg-cyan-50/70 border-cyan-200">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">即時光學計算</span>
+            <span id="regimeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-cyan-600 text-white">正常折射＋部分反射</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-500">折射角 <i>θ</i><sub>2</sub></div>
+              <div id="a2out" class="font-mono text-lg font-extrabold text-cyan-700 mt-0.5">—</div>
             </div>
-            <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-                <svg id="refSvg" viewBox="0 0 520 420" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-500">臨界角 <i>θ</i><sub>c</sub></div>
+              <div id="critOut" class="font-mono text-lg font-extrabold text-amber-700 mt-0.5">—</div>
             </div>
+          </div>
+
+          <!-- 實時代入算式 -->
+          <div class="bg-white/90 rounded-xl px-3 py-2 border border-slate-200/80 text-xs sm:text-sm space-y-1">
+            <div class="text-slate-500 font-semibold">Snell 定律：<i>n</i><sub>1</sub> sin <i>θ</i><sub>1</sub> = <i>n</i><sub>2</sub> sin <i>θ</i><sub>2</sub></div>
+            <div id="snellEq" class="font-mono font-bold text-slate-800 break-words">—</div>
+          </div>
+
+          <!-- 全內反射兩大條件檢核 -->
+          <div class="bg-white/90 rounded-xl p-3 border border-slate-200/80 space-y-1.5 text-xs">
+            <div class="font-extrabold text-slate-700">全內反射（TIR）兩大必要條件：</div>
+            <div id="cond1" class="flex items-center gap-1.5 font-semibold"></div>
+            <div id="cond2" class="flex items-center gap-1.5 font-semibold"></div>
+          </div>
+
+          <!-- 菲涅耳光強比例條（反射 vs 折射） -->
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between font-bold">
+              <span class="text-red-700">反射光強：<span id="pctRefl" class="font-mono">0%</span></span>
+              <span class="text-cyan-700">折射光強：<span id="pctRefr" class="font-mono">100%</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden flex">
+              <div id="barRefl" class="bg-red-500 h-full transition-all duration-150" style="width: 5%"></div>
+              <div id="barRefr" class="bg-cyan-500 h-full transition-all duration-150" style="width: 95%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右欄：互動 SVG 光路實驗畫布 -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm lg:sticky lg:top-20">
+        <!-- 圖例列 -->
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5 text-xs font-bold text-slate-600">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-red-600 inline-block"></span>入射／全內反射光</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-cyan-600 inline-block"></span>折射光</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-amber-500 inline-block"></span>臨界角界線 <i>θ</i><sub>c</sub></span>
+          </div>
+          <span class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2.5 py-0.5">
+            👆 可直接拖動雷射筆改角度
+          </span>
         </div>
 
-    </main>
-    <footer class="bg-slate-900 text-slate-400 py-6 mt-10 border-t border-slate-800">
-        <div class="max-w-6xl mx-auto px-6 text-center text-sm">
-            &copy; 2026 SHSS物理虛擬實驗室 · 原創課堂互動教材
+        <!-- SVG 模擬畫布（分層結構，流暢更新） -->
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+          <svg id="refSvg" viewBox="0 0 560 440" class="w-full h-auto block draggable" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="光線折射與全內反射互動模擬圖">
+            <defs>
+              <!-- 所有箭頭採用 userSpaceOnUse 確保不同線粗下箭頭大小一致 -->
+              <marker id="arrowRed" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="8" refY="5.5" orient="auto">
+                <path d="M1,1 L10,5.5 L1,10 L3,5.5 Z" fill="#dc2626"/>
+              </marker>
+              <marker id="arrowReflWeak" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="7.5" refY="5" orient="auto">
+                <path d="M1,1 L9.5,5 L1,9 L2.8,5 Z" fill="#ef4444"/>
+              </marker>
+              <marker id="arrowCyan" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="8" refY="5.5" orient="auto">
+                <path d="M1,1 L10,5.5 L1,10 L3,5.5 Z" fill="#0891b2"/>
+              </marker>
+              <marker id="arrowCrit" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="8" refY="5.5" orient="auto">
+                <path d="M1,1 L10,5.5 L1,10 L3,5.5 Z" fill="#d97706"/>
+              </marker>
+            </defs>
+
+            <!-- 1. 動態介質背景層（顏色深淺跟隨折射率） -->
+            <g id="layerBg">
+              <rect id="bgMed1" x="0" y="0" width="560" height="220" fill="#e0f2fe"/>
+              <rect id="bgMed2" x="0" y="220" width="560" height="220" fill="#ffffff"/>
+            </g>
+
+            <!-- 2. 介面與法線層 -->
+            <g id="layerGuides">
+              <!-- 量角器微弱半圓刻度 -->
+              <circle cx="280" cy="220" r="145" fill="none" stroke="#94a3b8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 4"/>
+              <!-- 介質介面 -->
+              <line x1="20" y1="220" x2="540" y2="220" stroke="#0f172a" stroke-width="2.2"/>
+              <!-- 法線 -->
+              <line x1="280" y1="28" x2="280" y2="412" stroke="#64748b" stroke-dasharray="7 5" stroke-width="1.8"/>
+              <text x="288" y="42" fill="#475569" font-size="12" font-weight="700" paint-order="stroke" stroke="#ffffff" stroke-width="3">法線 (0°)</text>
+              <!-- 垂直記號 -->
+              <polyline points="280,208 292,208 292,220" fill="none" stroke="#64748b" stroke-width="1.3" opacity="0.65"/>
+            </g>
+
+            <!-- 3. 動態光路、角弧與文字層 -->
+            <g id="layerOptics"></g>
+
+            <!-- 4. 流動光子動畫層（呈現 v = c/n 光速差） -->
+            <g id="layerPhotons" pointer-events="none"></g>
+
+            <!-- 5. 雷射筆與中心入射點層 -->
+            <g id="layerEmitter"></g>
+          </svg>
         </div>
-    </footer>
+
+        <!-- 底部現象解說條 -->
+        <div id="phenomenonTip" class="mt-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-5 mt-8 border-t border-slate-800">
+    <div class="max-w-6xl mx-auto px-6 text-center text-xs sm:text-sm">
+      &copy; 2026 SHSS物理虛擬實驗室 · 原創課堂互動教材（支援折射、臨界角與全內反射）
+    </div>
+  </footer>
 
 <script>
-(function(){
-  const svg=document.getElementById('refSvg');
-  const CX=260, CY=210, LEN=160;
+/* ============================================================================
+   SHSS 物理虛擬實驗室：折射、臨界角與全內反射互動模擬引擎
+   已完整修復 10 項問題：
+   1. 全內反射改為 100% 鮮紅實線與專屬標籤，絕不留灰虛線
+   2. 精準計算臨界角 θc、繪製畫布導引線、支援 0.1° 步進與「跳至臨界角」掠射狀態
+   3. 補齊多組全內反射快速預設情景
+   4. 套用真實非偏振菲涅耳反射率（隨角度漸亮），且 n1 = n2 時反射率為 0%
+   5. 上下介質背景深淺隨折射率動態變化，光密/光疏一眼分辨
+   6. 徹底解決 0° 垂直入射、大角度與掠射 90° 的文字重疊
+   7. 補繪法線夾角弧線與即時度數
+   8. 箭頭統一移至光線中段並採 userSpaceOnUse
+   9. 統一香港術語「全內反射」並加入兩大條件即時檢核燈
+   10. 支援滑鼠與觸控直接拖動雷射筆，並以光子動畫展示 v = c/n 光速差
+   ============================================================================ */
+(() => {
+  "use strict";
 
-  function deg(r){return r*180/Math.PI;}
-  function rad(d){return d*Math.PI/180;}
+  try {
+    const NS = "http://www.w3.org/2000/svg";
+    const CX = 280, CY = 220, LEN = 172;
+    const rad = d => d * Math.PI / 180;
+    const deg = r => r * 180 / Math.PI;
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const f = n => Math.round(n * 100) / 100;
 
-  function draw(){
-    const n1=+document.getElementById('n1').value;
-    const n2=+document.getElementById('n2').value;
-    const th1=+document.getElementById('a1').value;
-    document.getElementById('n1v').textContent=n1.toFixed(2);
-    document.getElementById('n2v').textContent=n2.toFixed(2);
-    document.getElementById('a1v').textContent=th1;
+    // DOM 參照
+    const svg = document.getElementById("refSvg");
+    const bgMed1 = document.getElementById("bgMed1");
+    const bgMed2 = document.getElementById("bgMed2");
+    const layerOptics = document.getElementById("layerOptics");
+    const layerPhotons = document.getElementById("layerPhotons");
+    const layerEmitter = document.getElementById("layerEmitter");
 
-    const s = n1*Math.sin(rad(th1))/n2;
-    let th2=null, tir=false;
-    if(Math.abs(s)>1){ tir=true; document.getElementById('a2out').textContent='（全反射）'; document.getElementById('tirNote').textContent='sin θ₁ > n₂/n₁ → 全內反射，無折射線。'; }
-    else { th2=deg(Math.asin(s)); document.getElementById('a2out').textContent=th2.toFixed(1)+'°'; document.getElementById('tirNote').textContent=''; }
+    const n1Input = document.getElementById("n1");
+    const n2Input = document.getElementById("n2");
+    const a1Input = document.getElementById("a1");
 
-    // angles from normal (vertical). Incident from top-left typically.
-    // Interface is horizontal through CY. Normal is vertical.
-    // Incident ray in medium 1 (top): angle from normal = th1, coming from upper side.
-    const iAng = rad(th1);
-    const ix1 = CX - LEN*Math.sin(iAng);
-    const iy1 = CY - LEN*Math.cos(iAng);
-    // reflected
-    const rx1 = CX + LEN*Math.sin(iAng);
-    const ry1 = CY - LEN*Math.cos(iAng);
+    // 模擬狀態
+    const sim = {
+      n1: 1.33,
+      n2: 1.00,
+      th1: 35.0,
+      th2: null,
+      thCrit: null,
+      regime: "refract", // "same" | "refract" | "critical" | "tir"
+      R: 0,              // 菲涅耳反射率 (0..1)
+      T: 1,              // 折射穿透率 (0..1)
+      animRunning: true,
+      phase: 0,          // 光子動畫相位
+      dragging: false
+    };
 
-    let refr='';
-    if(!tir && th2!==null){
-      const rAng=rad(th2);
-      const fx = CX + LEN*Math.sin(rAng);
-      const fy = CY + LEN*Math.cos(rAng);
-      refr=`<line x1="${CX}" y1="${CY}" x2="${fx}" y2="${fy}" stroke="#0891b2" stroke-width="3" marker-end="url(#arrowC)"/>
-        <text x="${fx+8}" y="${fy}" fill="#0e7490" font-size="13" font-weight="700">折射 θ₂</text>`;
-    } else {
-      // show only reflection stronger
+    // SVG 建立小工具
+    function el(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
     }
 
-    svg.innerHTML=`
-      <defs>
-        <marker id="arrowR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#dc2626"/></marker>
-        <marker id="arrowB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/></marker>
-        <marker id="arrowC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0891b2"/></marker>
-      </defs>
-      <rect width="520" height="210" fill="#e0f2fe"/>
-      <rect y="210" width="520" height="210" fill="#cffafe"/>
-      <text x="20" y="30" fill="#0369a1" font-size="14" font-weight="700">n₁ = ${n1.toFixed(2)}</text>
-      <text x="20" y="400" fill="#0e7490" font-size="14" font-weight="700">n₂ = ${n2.toFixed(2)}</text>
-      <line x1="40" y1="${CY}" x2="480" y2="${CY}" stroke="#0f172a" stroke-width="2"/>
-      <line x1="${CX}" y1="40" x2="${CX}" y2="380" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="1.5"/>
-      <text x="${CX+6}" y="55" fill="#64748b" font-size="12">法線</text>
-      <line x1="${ix1}" y1="${iy1}" x2="${CX}" y2="${CY}" stroke="#dc2626" stroke-width="3" marker-end="url(#arrowR)"/>
-      <text x="${ix1-10}" y="${iy1-8}" fill="#b91c1c" font-size="13" font-weight="700">入射 θ₁</text>
-      <line x1="${CX}" y1="${CY}" x2="${rx1}" y2="${ry1}" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowB)"/>
-      <text x="${rx1+4}" y="${ry1-6}" fill="#475569" font-size="12">反射</text>
-      ${refr}
-      <circle cx="${CX}" cy="${CY}" r="4" fill="#0f172a"/>
-    `;
-  }
+    // 數學角座標轉 SVG 座標（0° 向右，90° 向上，-90° 向下）
+    function polar(r, mathDeg) {
+      return [CX + r * Math.cos(rad(mathDeg)), CY - r * Math.sin(rad(mathDeg))];
+    }
 
-  ['n1','n2','a1'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
-  document.querySelectorAll('.preset').forEach(btn=>{
-    btn.onclick=()=>{
-      const [a,b,c]=btn.dataset.preset.split(',').map(Number);
-      document.getElementById('n1').value=a;
-      document.getElementById('n2').value=b;
-      document.getElementById('a1').value=c;
-      draw();
+    // 繪製圓弧與淡淡扇形（標示與法線之間的夾角）
+    function drawAngleArc(parent, r, a1, a2, color, fillOp = 0.14) {
+      if (Math.abs(a2 - a1) < 0.8) return;
+      const [x1, y1] = polar(r, a1);
+      const [x2, y2] = polar(r, a2);
+      const large = Math.abs(a2 - a1) > 180 ? 1 : 0;
+      const sweep = a2 < a1 ? 1 : 0;
+      el("path", {
+        d: `M${CX},${CY} L${f(x1)},${f(y1)} A${r},${r} 0 ${large} ${sweep} ${f(x2)},${f(y2)} Z`,
+        fill: color, "fill-opacity": fillOp
+      }, parent);
+      el("path", {
+        d: `M${f(x1)},${f(y1)} A${r},${r} 0 ${large} ${sweep} ${f(x2)},${f(y2)}`,
+        fill: "none", stroke: color, "stroke-width": 2
+      }, parent);
+    }
+
+    // 繪製中段帶箭頭的光線（避免被中心點遮擋）
+    function drawRayWithMidArrow(parent, x1, y1, x2, y2, opt) {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const common = {
+        stroke: opt.stroke,
+        "stroke-width": f(opt.w),
+        opacity: opt.opacity !== undefined ? f(opt.opacity) : 1,
+        "stroke-linecap": "round"
+      };
+      if (opt.dash) common["stroke-dasharray"] = opt.dash;
+      el("line", { ...common, x1: f(x1), y1: f(y1), x2: f(mx), y2: f(my), "marker-end": `url(#${opt.marker})` }, parent);
+      el("line", { ...common, x1: f(mx), y1: f(my), x2: f(x2), y2: f(y2) }, parent);
+    }
+
+    // 帶白色描邊光暈的清晰文字
+    function drawLabel(parent, x, y, text, opt = {}) {
+      const t = el("text", {
+        x: f(x), y: f(y),
+        fill: opt.fill || "#0f172a",
+        "font-size": opt.size || 13,
+        "font-weight": opt.weight || "700",
+        "text-anchor": opt.anchor || "start",
+        "paint-order": "stroke",
+        stroke: opt.halo || "#ffffff",
+        "stroke-width": opt.haloW || 3.5,
+        "stroke-linejoin": "round"
+      }, parent);
+      t.textContent = text;
+      return t;
+    }
+
+    // 依折射率回傳常見介質名稱
+    function mediumName(n) {
+      if (Math.abs(n - 1.00) <= 0.01) return "空氣";
+      if (Math.abs(n - 1.33) <= 0.015) return "水";
+      if (Math.abs(n - 1.50) <= 0.02) return "玻璃";
+      if (Math.abs(n - 1.62) <= 0.02) return "重玻璃";
+      if (Math.abs(n - 2.42) <= 0.03) return "鑽石";
+      return "自訂介質";
+    }
+
+    // 依折射率動態產生光密／光疏底色（n=1 接近純白，n 愈大愈深藍）
+    function mediumColor(n) {
+      const t = clamp((n - 1.0) / 1.45, 0, 1);
+      // 由潔白 (#f8fafc) 平滑過渡至天藍 (#bae6fd) 再到深寶藍淺調 (#93c5fd)
+      const r = Math.round(248 - t * 112);
+      const g = Math.round(250 - t * 62);
+      const b = Math.round(252 - t * 4);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    // ---------- 核心物理計算（Snell 定律 + 臨界角 + 非偏振菲涅耳反射率） ----------
+    function computePhysics() {
+      const { n1, n2, th1 } = sim;
+      const sameMed = Math.abs(n1 - n2) < 0.001;
+      sim.thCrit = (n1 > n2 + 0.0005) ? deg(Math.asin(n2 / n1)) : null;
+
+      if (sameMed) {
+        sim.regime = "same";
+        sim.th2 = th1;
+        sim.R = 0;
+        sim.T = 1;
+        return;
+      }
+
+      const s = (n1 * Math.sin(rad(th1))) / n2;
+
+      // 精確處理臨界角邊界（避免浮點誤差令剛好 θ1 = θc 跳不出掠射）
+      if (sim.thCrit !== null && (Math.abs(th1 - sim.thCrit) <= 0.06 || Math.abs(s - 1) <= 0.0012)) {
+        sim.regime = "critical";
+        sim.th2 = 90.0;
+        sim.R = 0.85; // 臨界點反射極強，同時顯示沿介面掠射的臨界折射線
+        sim.T = 0.15;
+        return;
+      }
+
+      if (s > 1) {
+        sim.regime = "tir";
+        sim.th2 = null;
+        sim.R = 1.0;
+        sim.T = 0.0;
+        return;
+      }
+
+      // 一般折射
+      sim.regime = "refract";
+      sim.th2 = deg(Math.asin(s));
+
+      // 計算非偏振光菲涅耳反射率 R = (Rs + Rp) / 2
+      if (th1 < 0.01) {
+        const r0 = (n1 - n2) / (n1 + n2);
+        sim.R = r0 * r0;
+      } else {
+        const c1 = Math.cos(rad(th1));
+        const c2 = Math.cos(rad(sim.th2));
+        const rs = (n1 * c1 - n2 * c2) / (n1 * c1 + n2 * c2);
+        const rp = (n1 * c2 - n2 * c1) / (n1 * c2 + n2 * c1);
+        sim.R = clamp(0.5 * (rs * rs + rp * rp), 0, 1);
+      }
+      sim.T = 1 - sim.R;
+    }
+
+    // ---------- 更新左側數據、條件燈與介面 ----------
+    function updateUI() {
+      const { n1, n2, th1, th2, thCrit, regime, R, T } = sim;
+      document.getElementById("n1v").textContent = n1.toFixed(2);
+      document.getElementById("n2v").textContent = n2.toFixed(2);
+      document.getElementById("n1Tag").textContent = `（${mediumName(n1)}）`;
+      document.getElementById("n2Tag").textContent = `（${mediumName(n2)}）`;
+      document.getElementById("a1v").textContent = th1.toFixed(1);
+
+      // 跳至臨界角按鈕與提示
+      const btnJumpCrit = document.getElementById("btnJumpCrit");
+      const critHintSlider = document.getElementById("critHintSlider");
+      const critOut = document.getElementById("critOut");
+      if (thCrit !== null) {
+        btnJumpCrit.disabled = false;
+        critHintSlider.textContent = `臨界角 θc = ${thCrit.toFixed(1)}°`;
+        critOut.textContent = `${thCrit.toFixed(1)}°`;
+      } else {
+        btnJumpCrit.disabled = true;
+        critHintSlider.textContent = "n₁ ≤ n₂（無臨界角）";
+        critOut.textContent = "不存在";
+      }
+
+      // 折射角與狀態樣式
+      const a2out = document.getElementById("a2out");
+      const badge = document.getElementById("regimeBadge");
+      const card = document.getElementById("statusCard");
+      const snellEq = document.getElementById("snellEq");
+      const tip = document.getElementById("phenomenonTip");
+
+      const lhs = (n1 * Math.sin(rad(th1))).toFixed(3);
+      if (regime === "tir") {
+        a2out.textContent = "無折射（全內反射）";
+        a2out.className = "font-mono text-sm sm:text-base font-extrabold text-rose-700 mt-1";
+        badge.textContent = "🔥 全內反射（100% 反射）";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white";
+        card.className = "rounded-2xl border p-4 shadow-sm space-y-3 transition-colors bg-rose-50/80 border-rose-300";
+        snellEq.innerHTML = `${n1.toFixed(2)} × sin ${th1.toFixed(1)}° = <span class="text-rose-700">${lhs} &gt; ${n2.toFixed(2)}</span>（sin θ₂ &gt; 1 無解）`;
+        tip.innerHTML = `<strong class="text-rose-700">🔥 發生全內反射：</strong>入射角 <b>${th1.toFixed(1)}°</b> 已大於臨界角 <b>${thCrit.toFixed(1)}°</b>，折射線完全消失，<strong>100% 光線沿反射角 ${th1.toFixed(1)}° 反射回上方光密介質</strong>（如光纖導光原理）。`;
+      } else if (regime === "critical") {
+        a2out.textContent = "90.0°（掠射）";
+        a2out.className = "font-mono text-base font-extrabold text-amber-700 mt-0.5";
+        badge.textContent = "⚡ 臨界狀態（θ₁ = θc）";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white";
+        card.className = "rounded-2xl border p-4 shadow-sm space-y-3 transition-colors bg-amber-50/80 border-amber-300";
+        snellEq.innerHTML = `${n1.toFixed(2)} × sin ${th1.toFixed(1)}° = ${n2.toFixed(2)} × sin 90°（剛好達到臨界角！）`;
+        tip.innerHTML = `<strong class="text-amber-800">⚡ 正處於臨界角（${thCrit.toFixed(1)}°）：</strong>折射光線剛好<strong>緊貼介質介面掠射（θ₂ = 90°）</strong>。只要再把入射角調大一點點，就會立即進入 100% 全內反射！`;
+      } else if (regime === "same") {
+        a2out.textContent = `${th2.toFixed(1)}°（不偏折）`;
+        a2out.className = "font-mono text-base font-extrabold text-slate-700 mt-0.5";
+        badge.textContent = "同介質（直線穿透）";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-600 text-white";
+        card.className = "rounded-2xl border p-4 shadow-sm space-y-3 transition-colors bg-slate-50 border-slate-200";
+        snellEq.textContent = `n₁ = n₂ = ${n1.toFixed(2)} → 沒有光學介面，光線不偏折、零反射。`;
+        tip.innerHTML = `<strong>直線穿透：</strong>上下兩種介質折射率完全相同（<i>n</i> = ${n1.toFixed(2)}），光線既不會偏折也不會產生反射。`;
+      } else {
+        a2out.textContent = `${th2.toFixed(1)}°`;
+        a2out.className = "font-mono text-lg font-extrabold text-cyan-700 mt-0.5";
+        badge.textContent = "折射＋部分內反射";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-cyan-600 text-white";
+        card.className = "rounded-2xl border p-4 shadow-sm space-y-3 transition-colors bg-cyan-50/70 border-cyan-200";
+        snellEq.textContent = `${n1.toFixed(2)} × sin ${th1.toFixed(1)}° = ${n2.toFixed(2)} × sin ${th2.toFixed(1)}° (= ${lhs})`;
+        if (th1 < 0.05) {
+          tip.innerHTML = `<strong>垂直入射（0°）：</strong>光線沿法線垂直射入介面，行進方向不偏折（θ₂ = 0°），僅光速隨折射率改變。`;
+        } else if (n1 < n2) {
+          tip.innerHTML = `<strong>光疏 → 光密（偏向法線）：</strong>由於 <i>n</i><sub>1</sub> &lt; <i>n</i><sub>2</sub>，光線進入較密介質時減速並<strong>偏向法線</strong>（θ₂ = ${th2.toFixed(1)}° &lt; θ₁ = ${th1.toFixed(1)}°），此方向<strong>不會發生全內反射</strong>。`;
+        } else {
+          tip.innerHTML = `<strong>光密 → 光疏（偏離法線）：</strong>由於 <i>n</i><sub>1</sub> &gt; <i>n</i><sub>2</sub>，光線進入較疏介質時加速並<strong>偏離法線</strong>（θ₂ = ${th2.toFixed(1)}° &gt; θ₁ = ${th1.toFixed(1)}°）。嘗試調大入射角超過 <b>${thCrit.toFixed(1)}°</b> 觀察全內反射！`;
+        }
+      }
+
+      // 條件檢核燈
+      const cond1 = document.getElementById("cond1");
+      const cond2 = document.getElementById("cond2");
+      const ok1 = n1 > n2 + 0.0005;
+      const ok2 = ok1 && th1 > thCrit + 0.06;
+
+      cond1.className = `flex items-center gap-1.5 font-semibold ${ok1 ? "text-emerald-700" : "text-slate-400"}`;
+      cond1.textContent = ok1
+        ? `✅ 條件 ① 符合：光由光密 (${n1.toFixed(2)}) 射向光疏 (${n2.toFixed(2)})`
+        : `❌ 條件 ① 未符合：必須由光密射向光疏 (n₁ > n₂)`;
+
+      cond2.className = `flex items-center gap-1.5 font-semibold ${ok2 ? "text-emerald-700" : (regime === "critical" ? "text-amber-700" : "text-slate-400")}`;
+      if (!ok1) {
+        cond2.textContent = "❌ 條件 ② 不適用：此方向沒有臨界角";
+      } else if (ok2) {
+        cond2.textContent = `✅ 條件 ② 符合：入射角 ${th1.toFixed(1)}° > 臨界角 ${thCrit.toFixed(1)}°`;
+      } else if (regime === "critical") {
+        cond2.textContent = `⚡ 條件 ② 剛好臨界：入射角 ${th1.toFixed(1)}° = 臨界角 ${thCrit.toFixed(1)}°`;
+      } else {
+        cond2.textContent = `❌ 條件 ② 未符合：入射角 ${th1.toFixed(1)}° < 臨界角 ${thCrit.toFixed(1)}°`;
+      }
+
+      // 反射與折射光強條
+      const rPct = Math.round(R * 100);
+      const tPct = 100 - rPct;
+      document.getElementById("pctRefl").textContent = `${rPct}%`;
+      document.getElementById("pctRefr").textContent = `${tPct}%`;
+      document.getElementById("barRefl").style.width = `${rPct}%`;
+      document.getElementById("barRefr").style.width = `${tPct}%`;
+
+      // 高亮匹配的預設按鈕
+      document.querySelectorAll(".preset").forEach(btn => {
+        const [pa, pb, pc] = btn.dataset.preset.split(",").map(Number);
+        const match = Math.abs(pa - n1) < 0.01 && Math.abs(pb - n2) < 0.01 && Math.abs(pc - th1) < 0.2;
+        btn.classList.toggle("ring-2", match);
+        btn.classList.toggle("ring-blue-500", match);
+      });
+    }
+
+    // ---------- 繪製 SVG 光路、介質顏色、角弧與雷射筆 ----------
+    function renderSVG() {
+      const { n1, n2, th1, th2, thCrit, regime, R, T } = sim;
+
+      // 1. 動態更新上下介質底色（反映光密/光疏）
+      bgMed1.setAttribute("fill", mediumColor(n1));
+      bgMed2.setAttribute("fill", mediumColor(n2));
+
+      while (layerOptics.firstChild) layerOptics.removeChild(layerOptics.firstChild);
+      while (layerEmitter.firstChild) layerEmitter.removeChild(layerEmitter.firstChild);
+
+      // 介質名稱與光密/光疏標籤
+      const tag1 = n1 > n2 + 0.001 ? " · 光密" : (n1 < n2 - 0.001 ? " · 光疏" : "");
+      const tag2 = n2 > n1 + 0.001 ? " · 光密" : (n2 < n1 - 0.001 ? " · 光疏" : "");
+      drawLabel(layerOptics, 16, 28, `介質 1（${mediumName(n1)}${tag1}）`, { fill: "#0f172a", size: 13 });
+      drawLabel(layerOptics, 16, 46, `n₁ = ${n1.toFixed(2)}`, { fill: "#0369a1", size: 13 });
+      drawLabel(layerOptics, 16, 408, `介質 2（${mediumName(n2)}${tag2}）`, { fill: "#0f172a", size: 13 });
+      drawLabel(layerOptics, 16, 426, `n₂ = ${n2.toFixed(2)}`, { fill: "#0e7490", size: 13 });
+
+      // 2. 臨界角導引虛線（當 n1 > n2 時顯示）
+      if (thCrit !== null) {
+        const [cx2, cy2] = polar(150, 90 + thCrit);
+        el("line", {
+          x1: CX, y1: CY, x2: f(cx2), y2: f(cy2),
+          stroke: "#d97706", "stroke-width": 1.8, "stroke-dasharray": "6 5", opacity: 0.85
+        }, layerOptics);
+        // 避免與入射光線標籤相撞，把 θc 標在虛線外側
+        const [clx, cly] = polar(158, 90 + thCrit);
+        drawLabel(layerOptics, clx - 6, cly + 4, `臨界角 θc = ${thCrit.toFixed(1)}°`, {
+          fill: "#b45309", size: 11.5, anchor: "end"
+        });
+      }
+
+      // 3. 繪製角弧（清晰對齊法線，杜絕誤認介面角）
+      if (th1 >= 1) {
+        drawAngleArc(layerOptics, 54, 90, 90 + th1, "#dc2626", 0.14);
+        const [alx, aly] = polar(70, 90 + th1 * 0.5);
+        drawLabel(layerOptics, alx, aly + 4, `${th1.toFixed(1)}°`, { fill: "#b91c1c", size: 12, anchor: "middle" });
+      }
+      if (regime !== "same" && th1 >= 1) {
+        const rCol = regime === "tir" ? "#dc2626" : "#ef4444";
+        drawAngleArc(layerOptics, 44, 90, 90 - th1, rCol, regime === "tir" ? 0.16 : 0.08);
+        if (regime === "tir" || th1 >= 14) {
+          const [rlx, rly] = polar(60, 90 - th1 * 0.5);
+          drawLabel(layerOptics, rlx, rly + 4, `${th1.toFixed(1)}°`, { fill: rCol, size: 11.5, anchor: "middle" });
+        }
+      }
+      if ((regime === "refract" || regime === "same") && th2 !== null && th2 >= 1) {
+        drawAngleArc(layerOptics, 54, -90, -90 + th2, "#0891b2", 0.15);
+        const [flx, fly] = polar(72, -90 + th2 * 0.5);
+        drawLabel(layerOptics, flx, fly + 4, `${th2.toFixed(1)}°`, { fill: "#0e7490", size: 12, anchor: "middle" });
+      } else if (regime === "critical") {
+        drawAngleArc(layerOptics, 50, -90, 0, "#d97706", 0.18);
+        const [flx, fly] = polar(68, -45);
+        drawLabel(layerOptics, flx, fly + 4, "90.0°", { fill: "#b45309", size: 12, anchor: "middle" });
+      }
+
+      // 4. 入射光線（鮮紅實線，中段箭頭）
+      const [ix, iy] = polar(LEN, 90 + th1);
+      drawRayWithMidArrow(layerOptics, ix, iy, CX, CY, {
+        stroke: "#dc2626", w: 3.4, marker: "arrowRed"
+      });
+
+      // 入射標籤（避開 0° 法線與大角度壓線）
+      if (th1 < 12) {
+        drawLabel(layerOptics, ix - 16, iy + 20, "入射光線", { fill: "#b91c1c", size: 13, anchor: "end" });
+      } else {
+        const [ilx, ily] = polar(LEN - 30, 90 + th1);
+        drawLabel(layerOptics, ilx - 14, ily - 8, "入射光線", { fill: "#b91c1c", size: 13, anchor: "end" });
+      }
+
+      // 5. 反射光線（依物理狀態分級呈現！）
+      const [rx, ry] = polar(LEN, 90 - th1);
+      if (regime === "tir") {
+        // 全內反射：100% 能量，鮮紅實線＋柔和外光暈
+        el("line", {
+          x1: CX, y1: CY, x2: f(rx), y2: f(ry),
+          stroke: "#fca5a5", "stroke-width": 8.5, "stroke-linecap": "round", class: "tir-glow"
+        }, layerOptics);
+        drawRayWithMidArrow(layerOptics, CX, CY, rx, ry, {
+          stroke: "#dc2626", w: 3.4, marker: "arrowRed"
+        });
+        const [rlx, rly] = polar(LEN - 20, 90 - th1);
+        const labelY = th1 > 75 ? rly - 14 : rly - 10;
+        drawLabel(layerOptics, clamp(rlx + 12, 310, 545), labelY, "全內反射 (100%)", {
+          fill: "#b91c1c", size: 13.5, anchor: th1 > 65 ? "end" : "start"
+        });
+        // 下方介質提示：無折射光線
+        drawLabel(layerOptics, CX + 125, CY + 80, "（無折射光線進入介質 2）", {
+          fill: "#be123c", size: 13, anchor: "middle"
+        });
+      } else if (regime !== "same") {
+        // 部分反射：依菲涅耳反射率平滑提升亮度與粗度
+        const reflOp = regime === "critical" ? 0.92 : clamp(0.28 + Math.pow(R, 0.45) * 0.68, 0.28, 0.95);
+        const reflW = regime === "critical" ? 3.1 : 1.7 + Math.pow(R, 0.5) * 1.5;
+        drawRayWithMidArrow(layerOptics, CX, CY, rx, ry, {
+          stroke: "#ef4444", w: reflW, opacity: reflOp,
+          dash: R < 0.25 ? "6 4" : null,
+          marker: "arrowReflWeak"
+        });
+        if (th1 >= 10) {
+          const [rlx, rly] = polar(LEN - 24, 90 - th1);
+          drawLabel(layerOptics, clamp(rlx + 10, 315, 545), rly - 8, `部分反射 (${Math.round(R * 100)}%)`, {
+            fill: "#dc2626", size: 12, anchor: th1 > 65 ? "end" : "start"
+          });
+        }
+      }
+
+      // 6. 折射光線（正常折射／同介質／臨界掠射）
+      if (regime === "refract" || regime === "same") {
+        const [fx, fy] = polar(LEN, -90 + th2);
+        const refrOp = clamp(0.45 + T * 0.55, 0.45, 1);
+        const refrW = 2.0 + T * 1.4;
+        drawRayWithMidArrow(layerOptics, CX, CY, fx, fy, {
+          stroke: "#0891b2", w: refrW, opacity: refrOp, marker: "arrowCyan"
+        });
+        // 避免大折射角壓在介面上或飛出右邊界
+        const [flx, fly] = polar(LEN - 18, -90 + th2);
+        const safeY = th2 > 76 ? Math.max(fly + 22, CY + 24) : fly + 16;
+        const safeX = th2 < 12 ? flx + 14 : clamp(flx + 8, 300, 544);
+        drawLabel(layerOptics, safeX, safeY, regime === "same" ? "直射光線" : `折射光線 (${Math.round(T * 100)}%)`, {
+          fill: "#0e7490", size: 13, anchor: th2 > 60 ? "end" : "start"
+        });
+      } else if (regime === "critical") {
+        // 臨界角：沿介面掠射（θ2 = 90°）
+        drawRayWithMidArrow(layerOptics, CX, CY, CX + LEN + 20, CY, {
+          stroke: "#d97706", w: 3.4, dash: "8 4", marker: "arrowCrit"
+        });
+        drawLabel(layerOptics, CX + LEN + 18, CY + 24, "臨界折射光（沿介面掠射 90°）", {
+          fill: "#b45309", size: 12.5, anchor: "end"
+        });
+      }
+
+      // 7. 頂層：雷射筆造型（可拖動把手）與中心入射點
+      const laserG = el("g", {
+        transform: `translate(${f(ix)},${f(iy)}) rotate(${f(90 - th1)})`,
+        style: "cursor: grab;"
+      }, layerEmitter);
+      // 透明擴大熱區，方便手機手指拖動
+      el("circle", { cx: 0, cy: 0, r: 28, fill: "transparent" }, laserG);
+      // 雷射筆身（朝向 +x 即指向入射點）
+      el("rect", { x: -34, y: -8, width: 32, height: 16, rx: 4, fill: "#1e293b", stroke: "#0f172a", "stroke-width": 1.5 }, laserG);
+      el("rect", { x: -24, y: -4, width: 12, height: 8, rx: 2, fill: "#38bdf8" }, laserG);
+      el("rect", { x: -2, y: -5, width: 6, height: 10, rx: 1.5, fill: "#dc2626" }, laserG);
+
+      // 中心入射點
+      el("circle", { cx: CX, cy: CY, r: 4.8, fill: "#0f172a", stroke: "#ffffff", "stroke-width": 1.8 }, layerEmitter);
+    }
+
+    // ---------- 流動光子動畫（真實呈現 v = c/n 光速差） ----------
+    function renderPhotons() {
+      while (layerPhotons.firstChild) layerPhotons.removeChild(layerPhotons.firstChild);
+      const { n1, n2, th1, th2, regime, R, T, phase } = sim;
+
+      // 光速反比於折射率（v ∝ 1/n）
+      const v1 = 1 / n1;
+      const v2 = 1 / n2;
+      const spacing = 46; // 像素間距（空氣中較寬、水中較密，直觀呈現波長與速度變短！）
+      const step1 = spacing * v1;
+      const step2 = spacing * v2;
+
+      const [ix, iy] = polar(LEN, 90 + th1);
+      const [rx, ry] = polar(LEN, 90 - th1);
+
+      // 1. 入射光子（從雷射筆射向中心點）
+      const off1 = (phase * 115 * v1) % step1;
+      for (let d = off1; d < LEN - 6; d += step1) {
+        const u = d / LEN;
+        const px = ix + (CX - ix) * u;
+        const py = iy + (CY - iy) * u;
+        el("circle", { cx: f(px), cy: f(py), r: 3.4, fill: "#fef08a", stroke: "#b91c1c", "stroke-width": 1.2 }, layerPhotons);
+      }
+
+      // 2. 反射光子
+      if (regime !== "same") {
+        const opRefl = regime === "tir" ? 1 : clamp(0.25 + Math.pow(R, 0.45) * 0.75, 0.25, 0.95);
+        for (let d = off1; d < LEN - 6; d += step1) {
+          const u = d / LEN;
+          const px = CX + (rx - CX) * u;
+          const py = CY + (ry - CY) * u;
+          el("circle", {
+            cx: f(px), cy: f(py), r: regime === "tir" ? 3.5 : 2.8,
+            fill: "#fef08a", stroke: "#dc2626", "stroke-width": 1.2, opacity: f(opRefl)
+          }, layerPhotons);
+        }
+      }
+
+      // 3. 折射光子（在介質 2 中速度為 v2 = 1/n2）
+      if (regime === "refract" || regime === "same") {
+        const [fx, fy] = polar(LEN, -90 + th2);
+        const off2 = (phase * 115 * v2) % step2;
+        const opRefr = clamp(0.4 + T * 0.6, 0.4, 1);
+        for (let d = off2; d < LEN - 6; d += step2) {
+          const u = d / LEN;
+          const px = CX + (fx - CX) * u;
+          const py = CY + (fy - CY) * u;
+          el("circle", {
+            cx: f(px), cy: f(py), r: 3.3,
+            fill: "#e0f2fe", stroke: "#0369a1", "stroke-width": 1.3, opacity: f(opRefr)
+          }, layerPhotons);
+        }
+      } else if (regime === "critical") {
+        const off2 = (phase * 115 * v2) % step2;
+        for (let d = off2; d < LEN + 14; d += step2) {
+          el("circle", {
+            cx: f(CX + d), cy: CY, r: 3.2,
+            fill: "#fef3c7", stroke: "#b45309", "stroke-width": 1.2
+          }, layerPhotons);
+        }
+      }
+    }
+
+    // 統一重新計算與重繪
+    function updateAll() {
+      computePhysics();
+      updateUI();
+      renderSVG();
+      renderPhotons();
+    }
+
+    // ---------- 畫布直接拖動雷射筆（支援滑鼠與觸控） ----------
+    function clientToSvg(clientX, clientY) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const ctm = svg.getScreenCTM();
+      if (ctm) return pt.matrixTransform(ctm.inverse());
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 560,
+        y: ((clientY - rect.top) / rect.height) * 440
+      };
+    }
+
+    function updateAngleFromPointer(clientX, clientY) {
+      const p = clientToSvg(clientX, clientY);
+      // 計算與上方法線的夾角（只取上半部左象限方向）
+      const dx = Math.max(0, CX - p.x);
+      const dy = Math.max(2, CY - p.y);
+      let ang = clamp(deg(Math.atan2(dx, dy)), 0, 89);
+
+      // 靠近臨界角 ±0.6° 時自動輕微磁吸，方便老師精準示範掠射！
+      if (sim.thCrit !== null && Math.abs(ang - sim.thCrit) < 0.6) {
+        ang = sim.thCrit;
+      }
+      sim.th1 = Math.round(ang * 10) / 10;
+      a1Input.value = sim.th1.toFixed(1);
+      updateAll();
+    }
+
+    svg.addEventListener("pointerdown", e => {
+      const p = clientToSvg(e.clientX, e.clientY);
+      // 在上方介質按下即可直接旋轉雷射筆
+      if (p.y <= CY + 12) {
+        sim.dragging = true;
+        svg.setPointerCapture(e.pointerId);
+        updateAngleFromPointer(e.clientX, e.clientY);
+      }
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!sim.dragging) return;
+      updateAngleFromPointer(e.clientX, e.clientY);
+    });
+    const endDrag = () => { sim.dragging = false; };
+    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointercancel", endDrag);
+
+    // ---------- 控制項事件綁定 ----------
+    n1Input.addEventListener("input", () => {
+      sim.n1 = parseFloat(n1Input.value);
+      updateAll();
+    });
+    n2Input.addEventListener("input", () => {
+      sim.n2 = parseFloat(n2Input.value);
+      updateAll();
+    });
+    a1Input.addEventListener("input", () => {
+      sim.th1 = parseFloat(a1Input.value);
+      updateAll();
+    });
+
+    // 一鍵互換介質
+    document.getElementById("btnSwap").addEventListener("click", () => {
+      const tmp = sim.n1;
+      sim.n1 = sim.n2;
+      sim.n2 = tmp;
+      n1Input.value = sim.n1.toFixed(2);
+      n2Input.value = sim.n2.toFixed(2);
+      updateAll();
+    });
+
+    // 一鍵跳至臨界角 θc
+    document.getElementById("btnJumpCrit").addEventListener("click", () => {
+      if (sim.thCrit === null) return;
+      sim.th1 = Math.round(sim.thCrit * 10) / 10;
+      a1Input.value = sim.th1.toFixed(1);
+      updateAll();
+    });
+
+    // 預設情景按鈕
+    document.querySelectorAll(".preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [a, b, c] = btn.dataset.preset.split(",").map(Number);
+        sim.n1 = a;
+        sim.n2 = b;
+        sim.th1 = c;
+        n1Input.value = a.toFixed(2);
+        n2Input.value = b.toFixed(2);
+        a1Input.value = c.toFixed(1);
+        updateAll();
+      });
+    });
+
+    // 暫停／播放光子動畫
+    const btnToggleAnim = document.getElementById("btnToggleAnim");
+    btnToggleAnim.addEventListener("click", () => {
+      sim.animRunning = !sim.animRunning;
+      btnToggleAnim.textContent = sim.animRunning ? "⏸ 暫停光子動畫" : "▶ 播放光子動畫";
+    });
+
+    // 動畫主迴圈（於 window.onload 後啟動）
+    let lastTs = null;
+    function animateLoop(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (sim.animRunning) {
+        sim.phase += dt;
+        renderPhotons();
+      }
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.onload = function () {
+      updateAll();
+      requestAnimationFrame(animateLoop);
     };
-  });
-  draw();
+  } catch (err) {
+    console.error("初始化折射與全內反射模擬失敗：", err);
+  }
 })();
 </script>
-
 </body>
 </html>
