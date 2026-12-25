@@ -1138,6 +1138,21 @@
                 .replace(/'/g, '&#39;');
         }
 
+        // Floating toast notification (restored – was dropped in a previous edit)
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.innerText = msg;
+            el.classList.remove('opacity-0', 'translate-y-6');
+            el.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-6');
+            }, 2600);
+        }
+
         function triggerAutoSave() {
             try {
                 const payload = serializeDesignSnapshot('自動暫存進度');
@@ -6119,6 +6134,18 @@ function renderBlueprintSVG() {
         const tutToggleAuto = tutToggleAutoPlay;
         const tutSetView = tutSetCamPreset;
         const tutResetCamera = () => tutSetCamPreset('reset');
+        const tutToggleExplodedView = tutToggleExplode;
+        function tutSetCamView(view) {
+            tutSetCamPreset(view === 'iso' ? 'reset' : view);
+            ['iso', 'front', 'back', 'side'].forEach(v => {
+                const b = document.getElementById('tut-cam-' + v);
+                if (!b) return;
+                const on = v === view;
+                b.classList.toggle('tut-cam-btn-active', on);
+                b.classList.toggle('text-slate-300', !on);
+                b.classList.toggle('hover:text-white', !on);
+            });
+        }
 
         function tutAnimateLoop(now = performance.now()) {
             requestAnimationFrame(tutAnimateLoop);
@@ -6242,14 +6269,12 @@ function renderBlueprintSVG() {
                 // Undo / Redo
                 if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
                     e.preventDefault();
-                    if (typeof undo === 'function') undo();
-                    else if (typeof undoAction === 'function') undoAction();
+                    undoLastAction();
                     return;
                 }
                 if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
                     e.preventDefault();
-                    if (typeof redo === 'function') redo();
-                    else if (typeof redoAction === 'function') redoAction();
+                    redoLastAction();
                     return;
                 }
 
@@ -6268,9 +6293,8 @@ function renderBlueprintSVG() {
             const restored = restoreAutoSaveIfPresent();
 
             if (typeof updateDynamicDimensionLabels === 'function') updateDynamicDimensionLabels();
-            if (typeof initBlueprintInteractions === 'function') initBlueprintInteractions();
-            else if (typeof setupBlueprintInteractions === 'function') setupBlueprintInteractions();
-            else if (typeof bindBlueprintEvents === 'function') bindBlueprintEvents();
+            // Bind 2D blueprint pointer / touch / pen handlers (drawing, moving, erasing, panning)
+            setupSvgEvents();
 
             initThreeJS();
             updateQuakeParams();
