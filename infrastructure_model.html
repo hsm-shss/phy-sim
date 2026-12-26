@@ -365,7 +365,7 @@
                         </div>
                         <ol class="space-y-2 text-slate-300 text-[11px] leading-relaxed">
                             <li><strong class="text-amber-300">① 自由畫出木條：</strong>直接在藍色網格上按住拖曳即可擺放 6×6mm 桐木條，或點下方一鍵建立四角柱起步。</li>
-                            <li><strong class="text-sky-300">② 快速複製對面：</strong>畫完正面斜撐後，按上方「<strong>⇄ 複製至對面</strong>」即可同步至背面；再切換左／右側面（記得在 400~700mm 預留索帶空間）。</li>
+                            <li><strong class="text-sky-300">② 快速複製對面：</strong>畫完正面斜撐後，按上方「<strong>⇄ 複製至對面</strong>」即可同步至背面；再切換左／右側面（記得在 400~700mm 預留 120×250mm 開口，並在 900~950mm 留 50×50mm 初賽鐵鏈孔）。</li>
                             <li><strong class="text-emerald-300">③ 執行雙測試與電郵：</strong>在右側測試「初賽 4.85kg 撓度」與「決賽 3kg 抗震」，完成後按右上角「<strong>✉️ 電郵設計圖</strong>」傳送藍圖！</li>
                         </ol>
                         <div class="flex gap-2 pt-1">
@@ -414,7 +414,7 @@
 
                 <!-- Dynamic Orientation Helper Note -->
                 <div id="orientationNote" class="hidden sm:block absolute top-2 right-3 bg-slate-900/80 border border-slate-800 px-2.5 py-0.5 rounded text-[10px] text-slate-400 pointer-events-none">
-                    ← 底座 0mm (初賽夾持區 0~300mm) ······· 頂部 1200mm (初賽掛載點 1125mm) →
+                    ← 底座 0mm (初賽夾持區 0~300mm) ······· 掛載點 925mm (50×50孔) ··· 頂部 1200mm →
                 </div>
 
                 <!-- Floating Zoom & Pan Controls -->
@@ -477,11 +477,11 @@
                 </div>
                 <div id="prelim-body" class="space-y-1.5 pt-1 border-t border-slate-800">
                     <p class="text-[10px] text-slate-400 leading-relaxed">
-                        左端 300mm 夾緊，距頂 75mm 處懸掛 <strong>4.0kg 砝碼 + 850g 木板鐵鏈 (共 4.85kg)</strong>，並同步檢核細長壓桿挫屈。
+                        依圖號 002：左端 0~300mm 四邊夾緊，距頂 275mm（<strong>y=925mm</strong> 50×50mm 鐵鏈孔中心）懸掛 <strong>4.0kg + 850g 鐵鏈木板 (共 4.85kg)</strong> 並量度下墜 5 秒。
                     </p>
                     <div class="bg-slate-950 p-2 rounded-lg border border-slate-800 space-y-1 font-mono text-[11px]">
                         <div class="flex justify-between">
-                            <span class="text-slate-400">頂端下墜幅度:</span>
+                            <span class="text-slate-400">掛載點下墜 (925mm):</span>
                             <span id="prelim-deflection" class="text-emerald-400 font-bold">0.00 mm</span>
                         </div>
                         <div class="flex justify-between">
@@ -515,6 +515,17 @@
                     <button id="btn-toggle-final" onclick="toggleOverlayBody('final-body', this)" class="lg:hidden px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] text-sky-300">收合</button>
                 </div>
                 <div id="final-body" class="space-y-1.5 pt-1 border-t border-slate-800">
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[10px] text-slate-400">
+                            <span>震動方向 (圖號 003)</span>
+                            <span id="lbl-quake-axis-hint" class="text-purple-300 font-medium">沿開口弱軸</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 text-[10px]">
+                            <button onclick="setQuakeAxis('z')" id="qaxis-z" class="py-1 rounded-md bg-purple-600 text-white font-bold border border-purple-400/60 transition">開口面 Z軸</button>
+                            <button onclick="setQuakeAxis('x')" id="qaxis-x" class="py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">完整面 X軸</button>
+                            <button onclick="setQuakeAxis('both')" id="qaxis-both" class="py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">雙向包絡</button>
+                        </div>
+                    </div>
                     <div class="grid grid-cols-2 gap-2 text-[11px]">
                         <div>
                             <div class="flex justify-between text-slate-300">
@@ -1021,7 +1032,7 @@
     <div id="printBlueprintArea" class="hidden"></div>
 
     <!-- Floating Toast Message -->
-    <div id="toast" class="fixed bottom-16 sm:bottom-6 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2 rounded-full shadow-2xl pointer-events-none transition-all duration-300 z-[70] whitespace-nowrap"></div>
+    <div id="toast" class="fixed bottom-16 sm:bottom-6 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2 rounded-2xl sm:rounded-full shadow-2xl pointer-events-none transition-all duration-300 z-[70] max-w-[92vw] text-center whitespace-normal sm:whitespace-nowrap"></div>
 
     <script>
         // =========================================================================
@@ -1037,7 +1048,7 @@
             E: 3500,          // MPa (Young's modulus of Balsa)
             G: 1200,          // MPa (Shear modulus)
             DENSITY: 145e-9,  // kg/mm^3 (~145 kg/m^3)
-            ULT_STRESS: 20.0, // MPa (Balsa / cyanoacrylate glue joint failure limit)
+            ULT_STRESS: 20.0, // MPa (Balsa / Pattex contact adhesive joint limit)
             PRELIM_LOAD_KG: 4.85, // 4.0kg test weight + 0.85kg wooden board & iron chain (Rule 1)
             MAX_LEN_MM: 27000
         };
@@ -1110,6 +1121,8 @@
         let quakeStatDisp = {};     // nodeId -> { dx, dy, dz }
         let quakeDynDisp = {};      // nodeId -> { dx, dy, dz }
         let quakeBaseShift = 0;     // current shaking table offset (mm)
+        let quakeAxis = 'z';        // 'z' (open face per Drawing 003) | 'x' (full face) | 'both'
+        let quakeActiveAnimAxis = 'z';
         let nodeDisplacements = {}; // nodeId -> { dx, dy, dz }
         let testHistory = [];
         let lastPrelimSummary = null;
@@ -1194,11 +1207,37 @@
             return { maxU: SPEC.H, maxV: SPEC.W };
         }
 
+        // Portrait screens (phones / tablets held upright) draw the tower standing up:
+        // height axis (u) runs bottom→top instead of left→right, so the long 1200mm face
+        // uses the tall screen instead of shrinking to a thin strip.
+        let bpVertical = false;
+
+        function computeBpVertical() {
+            if (currentPlane === 'plan') return false;
+            const svg = document.getElementById('blueprintSvg');
+            if (!svg) return false;
+            const r = svg.getBoundingClientRect();
+            return r.width > 0 && r.height > r.width * 1.15;
+        }
+
+        // Model plane coords (u = height, v = across) -> SVG display coords
+        function bpToDisp(u, v) {
+            if (!bpVertical) return { X: u, Y: v };
+            const { maxU } = getPlaneDims(currentPlane);
+            return { X: v, Y: maxU - u };
+        }
+
         function getBaseViewBoxForPlane(plane) {
             const { maxU, maxV } = getPlaneDims(plane);
             if (plane === 'plan') {
                 const pad = Math.max(40, Math.round(Math.max(SPEC.W, SPEC.D) * 0.28));
                 return { x: -pad, y: -pad, w: maxU + pad * 2, h: maxV + pad * 2 };
+            }
+            if (bpVertical) {
+                const padTop = Math.max(36, Math.round(maxU * 0.03));
+                const padBot = Math.max(115, Math.round(maxU * 0.095));
+                const padL = 56, padR = 56;
+                return { x: -padL, y: -padTop, w: maxV + padL + padR, h: maxU + padTop + padBot };
             }
             const padU = Math.max(70, Math.round(maxU * 0.06));
             const padV = Math.max(38, Math.round(maxV * 0.25));
@@ -1209,18 +1248,28 @@
             const svg = document.getElementById('blueprintSvg');
             if (!svg) return;
             svg.setAttribute('viewBox', `${svgViewBox.x.toFixed(1)} ${svgViewBox.y.toFixed(1)} ${svgViewBox.w.toFixed(1)} ${svgViewBox.h.toFixed(1)}`);
-            const zoomPct = Math.round((svgBaseBox.w / svgViewBox.w) * 100);
+            const zoomPct = Math.round(getSvgZoomScale() * 100);
             const lbl = document.getElementById('svgZoomLabel');
             if (lbl) lbl.innerText = `${zoomPct}%`;
         }
 
         function getSvgZoomScale() {
-            return Math.max(0.4, svgBaseBox.w / Math.max(1, svgViewBox.w));
+            const sw = svgBaseBox.w / Math.max(1, svgViewBox.w);
+            const sh = svgBaseBox.h / Math.max(1, svgViewBox.h);
+            return Math.max(0.4, Math.max(sw, sh));
         }
 
         function resetSvgView() {
+            bpVertical = computeBpVertical();
             svgBaseBox = getBaseViewBoxForPlane(currentPlane);
             svgViewBox = { ...svgBaseBox };
+            const noteEl = document.getElementById('orientationNote');
+            if (noteEl && currentPlane !== 'plan') {
+                const H = SPEC.H, loadY = Math.max(320, H - 275);
+                noteEl.innerText = bpVertical
+                    ? `↑ 頂部 ${H}mm（掛載點 ${loadY}mm）· ↓ 底座 0mm（夾持區 0~300mm）`
+                    : `← 底座 0mm (初賽夾持區 0~300mm) ······· 頂部 ${H}mm (初賽掛載點 ${loadY}mm) →`;
+            }
             applySvgViewBox();
             renderBlueprintSVG();
         }
@@ -1230,29 +1279,40 @@
                 resetSvgView();
                 return;
             }
-            const { maxV } = getPlaneDims(currentPlane);
+            bpVertical = computeBpVertical();
+            const { maxU, maxV } = getPlaneDims(currentPlane);
             const padU = 35;
-            const padV = Math.max(32, Math.round(maxV * 0.22));
             svgBaseBox = getBaseViewBoxForPlane(currentPlane);
-            svgViewBox = {
-                x: Math.max(svgBaseBox.x, uStart - padU),
-                y: -padV,
-                w: Math.max(180, (uEnd - uStart) + padU * 2),
-                h: maxV + padV * 2
-            };
+            if (bpVertical) {
+                svgViewBox = {
+                    x: svgBaseBox.x,
+                    y: (maxU - uEnd) - padU,
+                    w: svgBaseBox.w,
+                    h: Math.max(180, (uEnd - uStart) + padU * 2)
+                };
+            } else {
+                const padV = Math.max(32, Math.round(maxV * 0.22));
+                svgViewBox = {
+                    x: Math.max(svgBaseBox.x, uStart - padU),
+                    y: -padV,
+                    w: Math.max(180, (uEnd - uStart) + padU * 2),
+                    h: maxV + padV * 2
+                };
+            }
             applySvgViewBox();
             renderBlueprintSVG();
         }
 
-        function zoomSvgAt(factor, anchorU, anchorV) {
+        // anchorX / anchorY are SVG display coordinates (not model u/v)
+        function zoomSvgAt(factor, anchorX, anchorY) {
             const minW = svgBaseBox.w / 10;
             const maxW = svgBaseBox.w * 2.5;
             const newW = Math.max(minW, Math.min(maxW, svgViewBox.w * factor));
             const actualFactor = newW / svgViewBox.w;
             const newH = svgViewBox.h * actualFactor;
 
-            const u = (anchorU !== undefined) ? anchorU : (svgViewBox.x + svgViewBox.w / 2);
-            const v = (anchorV !== undefined) ? anchorV : (svgViewBox.y + svgViewBox.h / 2);
+            const u = (anchorX !== undefined) ? anchorX : (svgViewBox.x + svgViewBox.w / 2);
+            const v = (anchorY !== undefined) ? anchorY : (svgViewBox.y + svgViewBox.h / 2);
 
             svgViewBox.x = u - (u - svgViewBox.x) * actualFactor;
             svgViewBox.y = v - (v - svgViewBox.y) * actualFactor;
@@ -1268,10 +1328,10 @@
 
         function updateDynamicDimensionLabels() {
             const H = SPEC.H;
-            const loadY = Math.max(0, H - 75);
+            const loadY = Math.max(320, H - 275);
             const noteEl = document.getElementById('orientationNote');
             if (noteEl) {
-                noteEl.innerText = `← 底座 0mm (初賽夾持區 0~300mm) ······· 頂部 ${H}mm (初賽掛載點 ${loadY}mm) →`;
+                noteEl.innerText = `← 底座 0mm (初賽夾持區 0~300mm) ······· 掛載點 ${loadY}mm (50×50孔) ··· 頂部 ${H}mm →`;
             }
 
             const qSec = document.getElementById('quickSectionButtons');
@@ -1707,8 +1767,8 @@
             }
 
             const rawLevels = (type === 'x_brace_pro')
-                ? [0, 150, 300, 400, 700, 900, 1100, H]
-                : [0, 300, 400, 700, 950, H];
+                ? [0, 150, 300, 400, 700, 900, 950, 1100, H]
+                : [0, 300, 400, 700, 900, 950, H];
             const levels = rawLevels.filter((v, idx, arr) => v <= H && arr.indexOf(v) === idx).sort((a, b) => a - b);
             if (!levels.includes(H)) levels.push(H);
 
@@ -1743,10 +1803,11 @@
                 for (let i = 0; i < levels.length - 1; i++) {
                     const y1 = levels[i], y2 = levels[i + 1];
                     const isBaseSeismicZone = (y2 <= 300);
-                    const isTiedownHole = (y1 >= 400 && y2 <= 700);
+                    const isOpenStoryBay = (y1 >= 400 && y2 <= 700);
+                    const isChainHoleBay = (y1 < H - 250 && y2 > H - 300);
 
                     if (type === 'x_brace_pro') {
-                        if (isTiedownHole && (y2 - y1) >= 240) {
+                        if (isOpenStoryBay && (y2 - y1) >= 240) {
                             const yMid = Math.round((y1 + y2) / 2);
                             addStickBetweenCoords({ x: 0, y: yMid, z: D }, { x: W, y: yMid, z: D }, 1);
                             addStickBetweenCoords({ x: 0, y: yMid, z: 0 }, { x: W, y: yMid, z: 0 }, 1);
@@ -1763,7 +1824,8 @@
                             addStickBetweenCoords({ x: W, y: y1, z: 0 }, { x: 0, y: y2, z: 0 }, 1);
                             addStickBetweenCoords({ x: 0, y: y1, z: 0 }, { x: W, y: y2, z: 0 }, 1);
 
-                            if (!isTiedownHole) {
+                            // Leave Left/Right clear at 400..700mm (120x250mm opening) and 900..950mm (50x50mm prelim chain hole)
+                            if (!isOpenStoryBay && !isChainHoleBay) {
                                 if (isBaseSeismicZone) {
                                     addStickBetweenCoords({ x: 0, y: y1, z: 0 }, { x: 0, y: y2, z: D }, 1);
                                     addStickBetweenCoords({ x: 0, y: y1, z: D }, { x: 0, y: y2, z: 0 }, 1);
@@ -1781,8 +1843,10 @@
                     } else {
                         addStickBetweenCoords({ x: 0, y: y1, z: D }, { x: W, y: y2, z: D }, 1);
                         addStickBetweenCoords({ x: W, y: y1, z: 0 }, { x: 0, y: y2, z: 0 }, 1);
-                        addStickBetweenCoords({ x: 0, y: y1, z: 0 }, { x: 0, y: y2, z: D }, 1);
-                        addStickBetweenCoords({ x: W, y: y1, z: D }, { x: W, y: y2, z: 0 }, 1);
+                        if (!isOpenStoryBay && !isChainHoleBay) {
+                            addStickBetweenCoords({ x: 0, y: y1, z: 0 }, { x: 0, y: y2, z: D }, 1);
+                            addStickBetweenCoords({ x: W, y: y1, z: D }, { x: W, y: y2, z: 0 }, 1);
+                        }
                     }
                 }
             }
@@ -1793,7 +1857,7 @@
                 type === 'empty_frame'
                     ? "已建立四條角柱外框"
                     : (type === 'x_brace_pro'
-                        ? "已載入升級版奪冠抗震範例（0~700mm 雙層角柱＋550mm 細分斜撐抗挫屈）"
+                        ? "已載入 2026 合規奪冠範例（雙層角柱＋預留 400~700mm 開口與 900~950mm 鐵鏈孔）"
                         : "已載入華倫式斜撐範例")
             );
         }
@@ -1859,15 +1923,59 @@
             renderBlueprintSVG();
         }
 
+        // Screen -> model plane coords (u, v). Goes through #bpRoot so the portrait
+        // rotation is handled automatically.
         function getSvgCoordsFromClient(clientX, clientY) {
+            const svg = document.getElementById('blueprintSvg');
+            const root = svg.querySelector('#bpRoot') || svg;
+            const pt = svg.createSVGPoint();
+            pt.x = clientX;
+            pt.y = clientY;
+            const ctm = root.getScreenCTM();
+            if (!ctm) return { u: 0, v: 0 };
+            const svgP = pt.matrixTransform(ctm.inverse());
+            return { u: svgP.x, v: svgP.y };
+        }
+
+        // Screen -> SVG display coords (viewBox space), used for zoom anchors
+        function getSvgDisplayCoordsFromClient(clientX, clientY) {
             const svg = document.getElementById('blueprintSvg');
             const pt = svg.createSVGPoint();
             pt.x = clientX;
             pt.y = clientY;
             const ctm = svg.getScreenCTM();
-            if (!ctm) return { u: 0, v: 0 };
-            const svgP = pt.matrixTransform(ctm.inverse());
-            return { u: svgP.x, v: svgP.y };
+            if (!ctm) return { x: 0, y: 0 };
+            const p = pt.matrixTransform(ctm.inverse());
+            return { x: p.x, y: p.y };
+        }
+
+        function is3DViewportVisible() {
+            const c = document.getElementById('threeContainer');
+            return !!(c && c.offsetParent !== null && c.clientWidth > 0 && c.clientHeight > 0);
+        }
+
+        // Coalesce drag redraws to one per animation frame (phones fire 120+ pointermove/s)
+        let bpFrameReq = 0;
+        let bpFrameNeedsFull = false;
+        let lastDrag3DRebuild = 0;
+        function scheduleBlueprintFrame(full) {
+            bpFrameNeedsFull = bpFrameNeedsFull || !!full;
+            if (bpFrameReq) return;
+            bpFrameReq = requestAnimationFrame(() => {
+                bpFrameReq = 0;
+                const doFull = bpFrameNeedsFull;
+                bpFrameNeedsFull = false;
+                if (doFull) renderBlueprintSVG();
+                else renderBlueprintOverlay();
+            });
+        }
+
+        let lastHapticNodeId = null;
+        function hapticSnapTick(nodeId) {
+            if (nodeId && nodeId !== lastHapticNodeId && navigator.vibrate) {
+                try { navigator.vibrate(8); } catch (_) {}
+            }
+            lastHapticNodeId = nodeId || null;
         }
 
         function getScreenUnitsPerPx() {
@@ -1881,8 +1989,8 @@
         function snapPoint(rawU, rawV, isTouchInput = false) {
             const { maxU, maxV } = getPlaneDims(currentPlane);
             const unitsPerPx = getScreenUnitsPerPx();
-            const targetPx = isTouchInput ? 42 : 16;
-            const snapTol = Math.max(8, Math.min(50, targetPx * unitsPerPx));
+            const targetPx = isTouchInput ? 40 : 16;
+            const snapTol = Math.max(8, Math.min(isTouchInput ? 70 : 50, targetPx * unitsPerPx));
 
             let closestNode = null;
             let closestProj = null;
@@ -1910,9 +2018,10 @@
             if (currentPlane !== 'plan') {
                 const milestones = [
                     { val: 300, label: '300mm 初賽夾持界線' },
-                    { val: 400, label: '400mm 索帶開口下界' },
-                    { val: 700, label: '700mm 索帶開口上界' },
-                    { val: Math.max(0, SPEC.H - 75), label: `${Math.max(0, SPEC.H - 75)}mm 初賽掛載點` }
+                    { val: 400, label: '400mm 決賽開口下界' },
+                    { val: 700, label: '700mm 決賽開口上界' },
+                    { val: Math.max(300, SPEC.H - 300), label: `${Math.max(300, SPEC.H - 300)}mm 鐵鏈孔下界` },
+                    { val: Math.max(300, SPEC.H - 250), label: `${Math.max(300, SPEC.H - 250)}mm 鐵鏈孔上界` }
                 ];
                 for (let m of milestones) {
                     if (m.val <= maxU && Math.abs(rawU - m.val) <= Math.min(8, snapTol * 0.45)) {
@@ -2112,9 +2221,9 @@
 
             svg.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                const anchor = getSvgCoordsFromClient(e.clientX, e.clientY);
+                const anchor = getSvgDisplayCoordsFromClient(e.clientX, e.clientY);
                 const factor = e.deltaY > 0 ? 1.15 : 0.87;
-                zoomSvgAt(factor, anchor.u, anchor.v);
+                zoomSvgAt(factor, anchor.x, anchor.y);
             }, { passive: false });
 
             const activePointers = new Map();
@@ -2136,11 +2245,19 @@
                 try { svg.setPointerCapture(e.pointerId); } catch (_) {}
 
                 if (activePointers.size === 2 && activePenId === null) {
+                    if (draggingNodeId && dragPreSnapshot) {
+                        const prev = JSON.parse(dragPreSnapshot);
+                        model.nodes = prev.nodes;
+                        model.sticks = prev.sticks;
+                        nextNodeId = prev.nextNodeId;
+                        nextStickId = prev.nextStickId;
+                    }
                     isDragging = false;
                     dragStartSnap = null;
                     dragCurrentSnap = null;
                     draggingNodeId = null;
                     draggingMirrorNodeId = null;
+                    dragInitialPos = null;
                     dragPreSnapshot = null;
                     isTouchDragActive = false;
 
@@ -2150,6 +2267,7 @@
                     pinchState = {
                         dist: Math.hypot(pts[1].clientX - pts[0].clientX, pts[1].clientY - pts[0].clientY),
                         midClient: { x: midX, y: midY },
+                        midDisp: getSvgDisplayCoordsFromClient(midX, midY),
                         startBox: { ...svgViewBox }
                     };
                     renderBlueprintSVG();
@@ -2222,16 +2340,11 @@
                         const actualScale = newW / pinchState.startBox.w;
                         const newH = pinchState.startBox.h * actualScale;
 
-                        const pxToSvgX = pinchState.startBox.w / Math.max(1, rect.width);
-                        const pxToSvgY = pinchState.startBox.h / Math.max(1, rect.height);
-                        const panDx = (curMidX - pinchState.midClient.x) * pxToSvgX;
-                        const panDy = (curMidY - pinchState.midClient.y) * pxToSvgY;
-
-                        const relX = (pinchState.midClient.x - rect.left) / Math.max(1, rect.width);
-                        const relY = (pinchState.midClient.y - rect.top) / Math.max(1, rect.height);
-
-                        svgViewBox.x = pinchState.startBox.x + (pinchState.startBox.w - newW) * relX - panDx;
-                        svgViewBox.y = pinchState.startBox.y + (pinchState.startBox.h - newH) * relY - panDy;
+                        // viewBox centre maps to element centre (xMidYMid meet), uniform scale
+                        const upp = Math.max(newW / Math.max(1, rect.width), newH / Math.max(1, rect.height));
+                        const rcx = rect.left + rect.width / 2, rcy = rect.top + rect.height / 2;
+                        svgViewBox.x = pinchState.midDisp.x - newW / 2 - (curMidX - rcx) * upp;
+                        svgViewBox.y = pinchState.midDisp.y - newH / 2 - (curMidY - rcy) * upp;
                         svgViewBox.w = newW;
                         svgViewBox.h = newH;
                         applySvgViewBox();
@@ -2258,6 +2371,8 @@
                 if (e.cancelable) e.preventDefault();
                 isTouchDragActive = isTouch;
 
+                if (isTouch) hapticSnapTick(snapped.snappedNodeId);
+
                 if (currentTool === 'draw' && dragStartSnap) {
                     dragCurrentSnap = snapped;
                     const len = Math.hypot(snapped.u - dragStartSnap.u, snapped.v - dragStartSnap.v);
@@ -2266,7 +2381,7 @@
                     const infoEl = document.getElementById('cursorStickInfo');
                     infoEl.classList.remove('hidden');
                     infoEl.innerText = len < 10 ? `拖曳距離 ${len.toFixed(0)}mm (需 ≥10mm)` : `長度: ${len.toFixed(1)} mm | 斜切角: ${mitre.toFixed(1)}°`;
-                    renderBlueprintSVG();
+                    scheduleBlueprintFrame(false);
                 } else if (currentTool === 'move' && draggingNodeId) {
                     const node = model.nodes.find(n => n.id === draggingNodeId);
                     if (node) {
@@ -2291,8 +2406,12 @@
                             infoEl.classList.remove('hidden');
                             infoEl.innerText = `移動至 (${snapped.u}, ${snapped.v}) mm`;
                         }
-                        renderBlueprintSVG();
-                        rebuild3DModel(false);
+                        scheduleBlueprintFrame(true);
+                        const nowT = performance.now();
+                        if (is3DViewportVisible() && nowT - lastDrag3DRebuild > 120) {
+                            lastDrag3DRebuild = nowT;
+                            rebuild3DModel(false);
+                        }
                     }
                 }
             });
@@ -2305,6 +2424,7 @@
                 if (pinchState && activePointers.size < 2) {
                     pinchState = null;
                     pinchCooldownUntil = Date.now() + 180;
+                    renderBlueprintSVG(); // refresh zoom-dependent line widths / labels once
                 }
                 if (isPanningSvg && activePointers.size === 0) {
                     isPanningSvg = false;
@@ -2360,6 +2480,7 @@
 
                 isDragging = false;
                 isTouchDragActive = false;
+                lastHapticNodeId = null;
                 dragStartSnap = null;
                 dragCurrentSnap = null;
                 draggingNodeId = null;
@@ -2392,23 +2513,37 @@ function renderBlueprintSVG() {
             const { maxU, maxV } = getPlaneDims(currentPlane);
             const zScale = getSvgZoomScale();
             const invScale = 1 / Math.sqrt(zScale);
+            const pxU = getScreenUnitsPerPx(); // SVG units per screen pixel
+            // Counter-rotate text so it stays upright when the drawing is rotated for portrait
+            const upright = (x, y) => bpVertical ? ` transform="rotate(90 ${x} ${y})"` : '';
 
-            let html = '';
+            let html = bpVertical
+                ? `<g id="bpRoot" transform="matrix(0 -1 1 0 0 ${maxU})">`
+                : `<g id="bpRoot">`;
 
             // 1. Background Boundary
             html += `<rect x="0" y="0" width="${maxU}" height="${maxV}" fill="#0f172a" stroke="#475569" stroke-width="${1.5 * invScale}" />`;
 
-            // 2. Grid Lines
+            // 2. Grid Lines (minor lines skipped when they would be < 5px apart on screen)
             const step = gridSnap;
+            const showMinor = (step / Math.max(0.01, pxU)) >= 5;
+            const labelFs = Math.max(10.5 * invScale, 9 * pxU);
             for (let u = 0; u <= maxU; u += step) {
                 const isMajor = (u % 100 === 0);
+                if (!isMajor && !showMinor) continue;
                 html += `<line x1="${u}" y1="0" x2="${u}" y2="${maxV}" stroke="${isMajor ? '#334155' : '#1e293b'}" stroke-width="${(isMajor ? 1.1 : 0.55) * invScale}" />`;
                 if (isMajor) {
-                    html += `<text x="${u}" y="${-7 * invScale}" fill="#94a3b8" font-size="${10.5 * invScale}" font-family="monospace" text-anchor="middle">${u}</text>`;
+                    if (bpVertical) {
+                        const ly = -4 * pxU;
+                        html += `<text x="${u}" y="${ly}" dy="${labelFs * 0.35}" fill="#94a3b8" font-size="${labelFs}" font-family="monospace" text-anchor="end"${upright(u, ly)}>${u}</text>`;
+                    } else {
+                        html += `<text x="${u}" y="${-7 * invScale}" fill="#94a3b8" font-size="${10.5 * invScale}" font-family="monospace" text-anchor="middle">${u}</text>`;
+                    }
                 }
             }
             for (let v = 0; v <= maxV; v += step) {
                 const isMajor = (v % 50 === 0);
+                if (!isMajor && !showMinor) continue;
                 html += `<line x1="0" y1="${v}" x2="${maxU}" y2="${v}" stroke="${isMajor ? '#334155' : '#1e293b'}" stroke-width="${(isMajor ? 1.1 : 0.55) * invScale}" />`;
             }
 
@@ -2416,25 +2551,45 @@ function renderBlueprintSVG() {
             if (!isPlan) {
                 if (SPEC.H >= 300) {
                     html += `<rect x="0" y="0" width="300" height="${maxV}" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" stroke-width="${1 * invScale}" stroke-dasharray="4,4" />`;
-                    html += `<text x="150" y="${maxV + 16 * invScale}" fill="#34d399" font-size="${10 * invScale}" text-anchor="middle">初賽測試台夾持區 (300mm)</text>`;
+                    const ty = bpVertical ? maxV + Math.max(22 * invScale, 14 * pxU) : maxV + 16 * invScale;
+                    html += `<text x="150" y="${ty}" fill="#34d399" font-size="${10 * invScale}" text-anchor="middle">初賽測試台夾持區 (300mm)</text>`;
                 }
 
-                const loadU = Math.max(0, SPEC.H - 75);
+                const loadU = Math.max(320, SPEC.H - 275);
                 html += `<line x1="${loadU}" y1="0" x2="${loadU}" y2="${maxV}" stroke="#f59e0b" stroke-width="${1.2 * invScale}" stroke-dasharray="3,3" />`;
-                html += `<text x="${loadU}" y="${maxV + 16 * invScale}" fill="#fbbf24" font-size="${9.5 * invScale}" text-anchor="middle">${SPEC.PRELIM_LOAD_KG}kg 掛載點 (${loadU}mm)</text>`;
+                if (bpVertical) {
+                    const ly = maxV + Math.max(12 * invScale, 8 * pxU);
+                    html += `<text x="${loadU}" y="${ly}" dy="${labelFs * 0.35}" fill="#fbbf24" font-size="${labelFs}" text-anchor="start"${upright(loadU, ly)}>${SPEC.PRELIM_LOAD_KG}kg</text>`;
+                } else {
+                    html += `<text x="${loadU}" y="${maxV + 16 * invScale}" fill="#fbbf24" font-size="${9.5 * invScale}" text-anchor="middle">${SPEC.PRELIM_LOAD_KG}kg 掛載點 (${loadU}mm)</text>`;
+                }
 
-                if ((currentPlane === 'left' || currentPlane === 'right') && SPEC.H >= 700) {
-                    const holeV = (maxV - 120) / 2;
-                    html += `<rect x="425" y="${holeV}" width="250" height="120" fill="rgba(239, 68, 68, 0.10)" stroke="#ef4444" stroke-width="${1.5 * invScale}" stroke-dasharray="6,3" />`;
-                    html += `<text x="550" y="${holeV + 60}" fill="#f87171" font-size="${10 * invScale}" font-weight="bold" text-anchor="middle">決賽索帶預留空間 (120×250mm 貫穿兩側)</text>`;
+                if (currentPlane === 'left' || currentPlane === 'right') {
+                    // Prelim 50x50mm transverse chain/rig opening (250..300mm from top, i.e. 900..950mm) per Drawing 001A/002
+                    if (SPEC.H >= 350) {
+                        const cU0 = SPEC.H - 300;
+                        const cV0 = (maxV - 50) / 2;
+                        html += `<rect x="${cU0}" y="${cV0}" width="50" height="50" fill="rgba(245, 158, 11, 0.16)" stroke="#f59e0b" stroke-width="${1.4 * invScale}" stroke-dasharray="4,2" />`;
+                        html += `<text x="${cU0 + 25}" y="${cV0 + 28}" fill="#fde68a" font-size="${7.5 * invScale}" font-weight="bold" text-anchor="middle"${upright(cU0 + 25, cV0 + 25)}>50×50</text>`;
+                    }
+                    // Final 120x250mm open-story space (400..700mm, parallel to shaking axis) per Drawing 001B/003
+                    if (SPEC.H >= 700) {
+                        const holeV = (maxV - 120) / 2;
+                        html += `<rect x="425" y="${holeV}" width="250" height="120" fill="rgba(239, 68, 68, 0.10)" stroke="#ef4444" stroke-width="${1.5 * invScale}" stroke-dasharray="6,3" />`;
+                        html += `<text x="550" y="${holeV + 60}" fill="#f87171" font-size="${10 * invScale}" font-weight="bold" text-anchor="middle">決賽預留空間 (120×250mm · 圖號003)</text>`;
+                    }
                 }
             } else {
-                const cx = (SPEC.W - 50) / 2;
-                const cz = (SPEC.D - 50) / 2;
-                html += `<rect x="${cx}" y="${cz}" width="50" height="50" fill="rgba(239, 68, 68, 0.16)" stroke="#ef4444" stroke-width="${1.5 * invScale}" stroke-dasharray="4,2" />`;
-                html += `<line x1="${cx}" y1="${cz}" x2="${cx + 50}" y2="${cz + 50}" stroke="rgba(239, 68, 68, 0.4)" stroke-width="${1 * invScale}" />`;
-                html += `<line x1="${cx + 50}" y1="${cz}" x2="${cx}" y2="${cz + 50}" stroke="rgba(239, 68, 68, 0.4)" stroke-width="${1 * invScale}" />`;
-                html += `<text x="${SPEC.W / 2}" y="${SPEC.D / 2 + 3}" fill="#fca5a5" font-size="${7.5 * invScale}" font-weight="bold" text-anchor="middle">50×50禁區</text>`;
+                const inChainBand = (planHeight >= SPEC.H - 302 && planHeight <= SPEC.H - 248);
+                if (inChainBand) {
+                    const cz = (SPEC.D - 50) / 2;
+                    html += `<rect x="0" y="${cz}" width="${SPEC.W}" height="50" fill="rgba(245, 158, 11, 0.18)" stroke="#f59e0b" stroke-width="${1.5 * invScale}" stroke-dasharray="4,2" />`;
+                    html += `<text x="${SPEC.W / 2}" y="${SPEC.D / 2 + 3}" fill="#fde68a" font-size="${7.5 * invScale}" font-weight="bold" text-anchor="middle">初賽鐵鏈貫穿道 (50mm)</text>`;
+                } else {
+                    const cx = (SPEC.W - 50) / 2, cz = (SPEC.D - 50) / 2;
+                    html += `<rect x="${cx}" y="${cz}" width="50" height="50" fill="rgba(148, 163, 184, 0.06)" stroke="#475569" stroke-width="${1 * invScale}" stroke-dasharray="3,3" />`;
+                    html += `<text x="${SPEC.W / 2}" y="${SPEC.D / 2 + 3}" fill="#64748b" font-size="${6.5 * invScale}" text-anchor="middle">${planHeight <= 5 ? '底板索帶區' : (planHeight >= SPEC.H - 5 ? '頂部法碼平台' : '中心參考線')}</text>`;
+                }
             }
 
             // 4. Render Sticks in current plane
@@ -2472,7 +2627,7 @@ function renderBlueprintSVG() {
                 else if (isOversized) strokeColor = '#c084fc';
                 else if (s.layers === 2) strokeColor = '#f59e0b';
 
-                const baseW = (s.layers === 2 ? 8 : 5.5) * invScale;
+                const baseW = Math.max((s.layers === 2 ? 8 : 5.5) * invScale, (s.layers === 2 ? 4 : 3) * pxU);
                 const dashAttr = (s.broken || isOversized) ? `stroke-dasharray="${6 * invScale},${4 * invScale}"` : '';
 
                 html += `<g class="${isFlashing ? 'flash-highlight' : ''}">`;
@@ -2500,6 +2655,7 @@ function renderBlueprintSVG() {
                     let deg = Math.atan2(p2.v - p1.v, p2.u - p1.u) * 180 / Math.PI;
                     if (deg > 90) deg -= 180;
                     if (deg <= -90) deg += 180;
+                    if (bpVertical && deg < 0) deg += 180; // keep badge text readable after rotation
 
                     const cat = stickCatalog[s.id];
                     const codeStr = cat ? cat.code : '';
@@ -2523,7 +2679,7 @@ function renderBlueprintSVG() {
                 const isJoint = (nodeDegree[n.id] || 0) >= 2;
                 const isBeingDragged = (draggingNodeId === n.id);
                 const isSelected = (selectedNodeId === n.id);
-                const r = (isPlan ? 3.5 : (isJoint ? 5.5 : 4.8)) * invScale;
+                const r = Math.max((isPlan ? 3.5 : (isJoint ? 5.5 : 4.8)) * invScale, (isJoint ? 4 : 3.5) * pxU);
 
                 if (currentTool === 'move' || isSelected) {
                     html += `<circle cx="${p.u}" cy="${p.v}" r="${r + (isBeingDragged || isSelected ? 8 : 4.5) * invScale}"
@@ -2556,36 +2712,70 @@ function renderBlueprintSVG() {
                 </g>`;
             });
 
-            // 6. Active Preview Line & Finger-Offset Laser Crosshair
+            // 6. Live drag preview lives in its own groups so a drag only redraws these
+            html += `<g id="bpPreview"></g></g><g id="bpOverlay" pointer-events="none"></g>`;
+            svg.innerHTML = html;
+            renderBlueprintOverlay();
+        }
+
+        // Draws the drag preview line, crosshair and the finger-clear callout.
+        // Cheap enough to run every animation frame while a finger is moving.
+        function renderBlueprintOverlay() {
+            const svg = document.getElementById('blueprintSvg');
+            if (!svg) return;
+            const prevG = svg.querySelector('#bpPreview');
+            const overG = svg.querySelector('#bpOverlay');
+            if (!prevG || !overG) return;
+
+            const { maxU, maxV } = getPlaneDims(currentPlane);
+            const invScale = 1 / Math.sqrt(getSvgZoomScale());
+            const pxU = getScreenUnitsPerPx();
+            let ph = '', oh = '';
+
             let activePoint = null;
+            let lenText = '';
             if (isDragging && currentTool === 'draw' && dragStartSnap && dragCurrentSnap) {
-                html += `<line x1="${dragStartSnap.u}" y1="${dragStartSnap.v}" x2="${dragCurrentSnap.u}" y2="${dragCurrentSnap.v}"
-                    stroke="#38bdf8" stroke-width="${4.5 * invScale}" stroke-dasharray="${6 * invScale},${4 * invScale}" stroke-linecap="round" pointer-events="none" />`;
-                html += `<circle cx="${dragStartSnap.u}" cy="${dragStartSnap.v}" r="${5.5 * invScale}" fill="#38bdf8" pointer-events="none" />`;
-                html += `<circle cx="${dragCurrentSnap.u}" cy="${dragCurrentSnap.v}" r="${5.5 * invScale}" fill="#f59e0b" pointer-events="none" />`;
+                const lw = Math.max(4.5 * invScale, 3 * pxU);
+                const cr = Math.max(5.5 * invScale, 5 * pxU);
+                ph += `<line x1="${dragStartSnap.u}" y1="${dragStartSnap.v}" x2="${dragCurrentSnap.u}" y2="${dragCurrentSnap.v}"
+                    stroke="#38bdf8" stroke-width="${lw}" stroke-dasharray="${2 * lw},${1.4 * lw}" stroke-linecap="round" />`;
+                ph += `<circle cx="${dragStartSnap.u}" cy="${dragStartSnap.v}" r="${cr}" fill="#38bdf8" />`;
+                ph += `<circle cx="${dragCurrentSnap.u}" cy="${dragCurrentSnap.v}" r="${cr}" fill="${dragCurrentSnap.snappedNodeId ? '#22d3ee' : '#f59e0b'}" stroke="${dragCurrentSnap.snappedNodeId ? '#ffffff' : 'none'}" stroke-width="${1.5 * pxU}" />`;
                 activePoint = dragCurrentSnap;
+                const len = Math.hypot(dragCurrentSnap.u - dragStartSnap.u, dragCurrentSnap.v - dragStartSnap.v);
+                lenText = `${len.toFixed(0)}mm`;
             } else if (isDragging && currentTool === 'move' && draggingNodeId) {
                 const dn = model.nodes.find(n => n.id === draggingNodeId);
                 if (dn) activePoint = nodeInPlane(dn);
             }
 
             if (activePoint) {
-                html += `<line x1="${activePoint.u}" y1="0" x2="${activePoint.u}" y2="${maxV}" stroke="#38bdf8" stroke-width="${0.9 * invScale}" stroke-dasharray="3,3" pointer-events="none" />`;
-                html += `<line x1="0" y1="${activePoint.v}" x2="${maxU}" y2="${activePoint.v}" stroke="#38bdf8" stroke-width="${0.9 * invScale}" stroke-dasharray="3,3" pointer-events="none" />`;
+                const cw = Math.max(0.9 * invScale, 1 * pxU);
+                ph += `<line x1="${activePoint.u}" y1="0" x2="${activePoint.u}" y2="${maxV}" stroke="#38bdf8" stroke-width="${cw}" stroke-dasharray="${3 * cw},${3 * cw}" />`;
+                ph += `<line x1="0" y1="${activePoint.v}" x2="${maxU}" y2="${activePoint.v}" stroke="#38bdf8" stroke-width="${cw}" stroke-dasharray="${3 * cw},${3 * cw}" />`;
 
                 if (isTouchDragActive) {
-                    const calloutY = activePoint.v > 35 * invScale ? activePoint.v - 26 * invScale : activePoint.v + 34 * invScale;
-                    const labelStr = `(${activePoint.u}, ${activePoint.v})`;
-                    const boxW = (labelStr.length * 6.2 + 10) * invScale;
-                    const boxH = 15 * invScale;
-                    html += `<g transform="translate(${activePoint.u}, ${calloutY})" pointer-events="none">
-                        <rect x="${-boxW / 2}" y="${-boxH / 2}" width="${boxW}" height="${boxH}" rx="${4 * invScale}" fill="#0284c7" stroke="#e0f2fe" stroke-width="${1 * invScale}" />
-                        <text x="0" y="${3 * invScale}" fill="#ffffff" font-size="${9.5 * invScale}" font-weight="bold" font-family="monospace" text-anchor="middle">${labelStr}</text>
+                    // Callout sized in screen pixels and lifted ~70px above the fingertip so it is never hidden
+                    const d = bpToDisp(activePoint.u, activePoint.v);
+                    const labelStr = `${lenText ? lenText + ' · ' : ''}(${Math.round(activePoint.u)}, ${Math.round(activePoint.v)})`;
+                    const fs = 13 * pxU;
+                    const boxW = (labelStr.length * 7.4 + 14) * pxU;
+                    const boxH = 22 * pxU;
+                    const lift = 70 * pxU;
+                    let cy = d.Y - lift;
+                    if (cy - boxH / 2 < svgViewBox.y + 4 * pxU) cy = d.Y + lift;
+                    let cx = d.X;
+                    cx = Math.max(svgViewBox.x + boxW / 2 + 4 * pxU, Math.min(svgViewBox.x + svgViewBox.w - boxW / 2 - 4 * pxU, cx));
+                    oh += `<line x1="${d.X}" y1="${d.Y}" x2="${cx}" y2="${cy}" stroke="#7dd3fc" stroke-width="${1 * pxU}" stroke-dasharray="${3 * pxU},${2 * pxU}" />`;
+                    oh += `<g transform="translate(${cx}, ${cy})">
+                        <rect x="${-boxW / 2}" y="${-boxH / 2}" width="${boxW}" height="${boxH}" rx="${6 * pxU}" fill="#0284c7" stroke="#e0f2fe" stroke-width="${1 * pxU}" />
+                        <text x="0" y="${fs * 0.36}" fill="#ffffff" font-size="${fs}" font-weight="bold" font-family="monospace" text-anchor="middle">${labelStr}</text>
                     </g>`;
                 }
             }
 
-            svg.innerHTML = html;
+            prevG.innerHTML = ph;
+            overG.innerHTML = oh;
         }
 
         // =========================================================================
@@ -2788,16 +2978,18 @@ function renderBlueprintSVG() {
                 envLine.position.set(0, H / 2, 0);
                 fixtureGroup.add(envLine);
 
-                // Central 50x50 clear vertical shaft guide
-                const shaftGeom = new THREE.BoxGeometry(50, H, 50);
-                const shaftMesh = new THREE.Mesh(
-                    shaftGeom,
-                    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.08, depthWrite: false })
-                );
-                shaftMesh.position.set(0, H / 2, 0);
-                fixtureGroup.add(shaftMesh);
+                // Prelim 50x50mm transverse chain/rig passage at y = H - 275 (900..950mm) per Drawing 001A/002
+                if (H >= 350) {
+                    const chainGeom = new THREE.BoxGeometry(W + 30, 50, 50);
+                    const chainMesh = new THREE.Mesh(
+                        chainGeom,
+                        new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.16, depthWrite: false })
+                    );
+                    chainMesh.position.set(0, H - 275, 0);
+                    fixtureGroup.add(chainMesh);
+                }
 
-                // Side tiedown clear zone (425..675mm, 120mm wide, through X)
+                // Final 120x250mm open-story space (425..675mm, parallel to Z shaking axis) per Drawing 001B/003
                 if (H >= 700) {
                     const holeGeom = new THREE.BoxGeometry(W + 30, 250, 120);
                     const holeMesh = new THREE.Mesh(
@@ -2819,24 +3011,34 @@ function renderBlueprintSVG() {
                 bench.position.set(W / 2 + 130, 150, 0);
                 fixtureGroup.add(bench);
 
-                // Hanging 4.85kg Load Assembly at y = H - 75 (hangs toward +X_local which is -Y_world!)
-                const loadY = Math.max(50, H - 75);
+                // Hanging 4.85kg Load Assembly at y = H - 275 (925mm, center of 50x50mm hole per Drawing 002)
+                const loadY = Math.max(320, H - 275);
                 const weightGrp = new THREE.Group();
                 weightGrp.name = 'prelimWeight';
 
-                const plate = new THREE.Mesh(
-                    new THREE.BoxGeometry(12, 46, D + 24),
+                // Top wooden loading plate + dial gauge indicator on -X_local (world +Y, top of horizontal beam)
+                const topLoadPlate = new THREE.Mesh(
+                    new THREE.BoxGeometry(12, 150, D + 16),
                     new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 })
                 );
-                plate.position.set(W / 2 + 12, loadY, 0);
-                weightGrp.add(plate);
+                topLoadPlate.position.set(-W / 2 - 8, loadY, 0);
+                weightGrp.add(topLoadPlate);
 
+                const gaugeStem = new THREE.Mesh(
+                    new THREE.CylinderGeometry(4, 4, 46, 10),
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.3 })
+                );
+                gaugeStem.rotation.z = Math.PI / 2;
+                gaugeStem.position.set(-W / 2 - 36, loadY, 0);
+                weightGrp.add(gaugeStem);
+
+                // Iron chain passing straight through the 50x50mm hole from top plate down toward +X_local (world -Y)
                 const chain = new THREE.Mesh(
-                    new THREE.CylinderGeometry(3, 3, 120, 8),
+                    new THREE.CylinderGeometry(3.5, 3.5, W + 140, 8),
                     new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 })
                 );
                 chain.rotation.z = Math.PI / 2;
-                chain.position.set(W / 2 + 72, loadY, 0);
+                chain.position.set(62, loadY, 0);
                 weightGrp.add(chain);
 
                 const massBlock = new THREE.Mesh(
@@ -2849,27 +3051,41 @@ function renderBlueprintSVG() {
 
                 fixtureGroup.add(weightGrp);
             } else if (simArena === 'final') {
-                // Shaking Table Base Plate
+                const animAxis = quakeActiveAnimAxis || (quakeAxis === 'x' ? 'x' : 'z');
+                // Shaking Table Base Plate (350x350mm official wooden baseplate)
                 const basePlate = new THREE.Mesh(
-                    new THREE.BoxGeometry(W + 180, 24, D + 180),
+                    new THREE.BoxGeometry(350, 20, 350),
                     new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.5, metalness: 0.2 })
                 );
-                basePlate.position.set(0, -14, 0);
+                basePlate.position.set(0, -12, 0);
                 fixtureGroup.add(basePlate);
 
-                // Top 3kg Eccentric Mass (+50mm in X)
-                const topPlate = new THREE.Mesh(
-                    new THREE.BoxGeometry(W + 20, 12, D + 20),
-                    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+                // Shaking-direction guide stripe on baseplate (red bar showing active shake axis)
+                const dirBar = new THREE.Mesh(
+                    animAxis === 'z' ? new THREE.BoxGeometry(10, 4, 330) : new THREE.BoxGeometry(330, 4, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xef4444 })
                 );
+                dirBar.position.set(animAxis === 'z' ? W / 2 + 65 : 0, 0, animAxis === 'z' ? 0 : D / 2 + 65);
+                fixtureGroup.add(dirBar);
+
+                // Top 60x6mm steel bar + 3kg eccentric mass (+50mm along active shaking axis per Drawing 003 & Page 21/23)
+                const topPlate = new THREE.Group();
                 topPlate.name = 'finalTopMass';
-                topPlate.position.set(0, H + 8, 0);
+                topPlate.position.set(0, H + 6, 0);
+
+                const steelBar = new THREE.Mesh(
+                    animAxis === 'z'
+                        ? new THREE.BoxGeometry(60, 8, D + 90)
+                        : new THREE.BoxGeometry(W + 90, 8, 60),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.65 })
+                );
+                topPlate.add(steelBar);
 
                 const eccMass = new THREE.Mesh(
                     new THREE.CylinderGeometry(40, 40, 66, 20),
                     new THREE.MeshStandardMaterial({ color: 0xa855f7, metalness: 0.5, roughness: 0.3 })
                 );
-                eccMass.position.set(50, 39, 0); // 50mm eccentricity
+                eccMass.position.set(animAxis === 'z' ? 0 : 50, 37, animAxis === 'z' ? 50 : 0); // 50mm eccentricity
                 topPlate.add(eccMass);
                 fixtureGroup.add(topPlate);
             }
@@ -2924,7 +3140,8 @@ function renderBlueprintSVG() {
                 rigGroup.position.set(-SPEC.H / 2, 260, 0);
             } else {
                 rigGroup.rotation.set(0, 0, 0);
-                rigGroup.position.set(quakeBaseShift, 0, 0);
+                if (quakeActiveAnimAxis === 'z') rigGroup.position.set(0, 0, quakeBaseShift);
+                else rigGroup.position.set(quakeBaseShift, 0, 0);
             }
         }
 
@@ -2950,7 +3167,8 @@ function renderBlueprintSVG() {
 
             // Move top mass or prelim hanging weight dynamically with displaced nodes
             if (simArena === 'final' && fixtureGroup) {
-                rigGroup.position.set(quakeBaseShift, 0, 0);
+                if (quakeActiveAnimAxis === 'z') rigGroup.position.set(0, 0, quakeBaseShift);
+                else rigGroup.position.set(quakeBaseShift, 0, 0);
                 const topMass = fixtureGroup.getObjectByName('finalTopMass');
                 if (topMass) {
                     const topNodes = model.nodes.filter(n => n.y >= SPEC.H - 5);
@@ -2970,7 +3188,7 @@ function renderBlueprintSVG() {
             } else if (simArena === 'prelim' && fixtureGroup) {
                 const pWeight = fixtureGroup.getObjectByName('prelimWeight');
                 if (pWeight) {
-                    const loadY = Math.max(50, SPEC.H - 75);
+                    const loadY = Math.max(320, SPEC.H - 275);
                     const nearNodes = model.nodes.filter(n => Math.abs(n.y - loadY) <= 120);
                     let avgDx = 0;
                     if (nearNodes.length > 0) {
@@ -3016,7 +3234,8 @@ function renderBlueprintSVG() {
                     wy = -pt.x + 260;
                     wz = pt.z;
                 } else {
-                    wx = pt.x + quakeBaseShift;
+                    if (quakeActiveAnimAxis === 'z') wz = pt.z + quakeBaseShift;
+                    else wx = pt.x + quakeBaseShift;
                 }
                 const dx = wx - cx, dy = wy - cy, dz = wz - cz;
                 const zCam = dx * fx + dy * fy + dz * fz;
@@ -3084,7 +3303,9 @@ function renderBlueprintSVG() {
                 update3DDeformedPositions();
             }
 
-            if (useCanvas2DFallback) {
+            if (document.hidden || !is3DViewportVisible()) {
+                // 3D panel hidden (e.g. phone 2D mode): skip GPU work so touch drawing stays smooth
+            } else if (useCanvas2DFallback) {
                 renderFallback2D3D();
             } else if (camera && renderer && scene) {
                 camera.position.set(
@@ -3131,12 +3352,16 @@ function renderBlueprintSVG() {
             let totalLen = 0;
             let maxSingleStickLen = 0;
             let doubleLayerCount = 0;
-            let centerShaftBlocked = false;
-            let sideHoleBlocked = false;
+            let chainHoleBlocked = false;
+            let sideHoleBlockedCenter = false;
+            let sideHoleBlockedLow = false;
+            let sideHoleBlockedHigh = false;
+            let baseEdgeCount = 0;
+            let topEdgeCount = 0;
 
             const maxRawStock = Math.max(...rawStocks.filter(st => st.qty > 0).map(st => st.length), 1200);
-            const cxMin = (SPEC.W - 50) / 2, cxMax = (SPEC.W + 50) / 2;
             const czMin = (SPEC.D - 50) / 2, czMax = (SPEC.D + 50) / 2;
+            const chainYMin = Math.max(300, SPEC.H - 300), chainYMax = Math.max(350, SPEC.H - 250);
             const holeZMin = (SPEC.D - 120) / 2, holeZMax = (SPEC.D + 120) / 2;
 
             model.sticks.forEach(s => {
@@ -3148,23 +3373,26 @@ function renderBlueprintSVG() {
                 if (len > maxSingleStickLen) maxSingleStickLen = len;
                 if (layers === 2) doubleLayerCount++;
 
-                // Check 50x50 central shaft clearance (in XZ projection)
-                if (segmentIntersectsRect2D(n1.x, n1.z, n2.x, n2.z, cxMin, czMin, cxMax, czMax)) {
-                    centerShaftBlocked = true;
-                }
+                if (n1.y <= 3 && n2.y <= 3 && len >= 20) baseEdgeCount++;
+                if (n1.y >= SPEC.H - 5 && n2.y >= SPEC.H - 5 && len >= 20) topEdgeCount++;
 
-                // Check 120x250mm side tiedown opening through Left/Right faces (y in 425..675, z in holeZMin..holeZMax)
-                const onLeftOrRight = (Math.abs(n1.x) <= 5 && Math.abs(n2.x) <= 5) ||
-                                      (Math.abs(n1.x - SPEC.W) <= 5 && Math.abs(n2.x - SPEC.W) <= 5) ||
-                                      (Math.min(n1.x, n2.x) < SPEC.W - 5 && Math.max(n1.x, n2.x) > 5);
-                if (SPEC.H >= 700 && onLeftOrRight) {
-                    const isFrontBackFace = (Math.abs(n1.z - SPEC.D) <= 3 && Math.abs(n2.z - SPEC.D) <= 3) ||
-                                            (Math.abs(n1.z) <= 3 && Math.abs(n2.z) <= 3);
-                    if (!isFrontBackFace && segmentIntersectsRect2D(n1.y, n1.z, n2.y, n2.z, 425, holeZMin, 675, holeZMax)) {
-                        sideHoleBlocked = true;
+                const isFrontBackFace = (Math.abs(n1.z - SPEC.D) <= 3 && Math.abs(n2.z - SPEC.D) <= 3) ||
+                                        (Math.abs(n1.z) <= 3 && Math.abs(n2.z) <= 3);
+
+                if (!isFrontBackFace) {
+                    // Check prelim 50x50mm transverse chain passage (y in H-300..H-250 = 900..950mm, z in 50..100mm) per Drawing 001A/002
+                    if (SPEC.H >= 350 && segmentIntersectsRect2D(n1.y, n1.z, n2.y, n2.z, chainYMin, czMin, chainYMax, czMax)) {
+                        chainHoleBlocked = true;
+                    }
+                    // Check final 120x250mm open space inside 400..700mm (any 250mm clear window passes) per Drawing 001B/003
+                    if (SPEC.H >= 700) {
+                        if (segmentIntersectsRect2D(n1.y, n1.z, n2.y, n2.z, 425, holeZMin, 675, holeZMax)) sideHoleBlockedCenter = true;
+                        if (segmentIntersectsRect2D(n1.y, n1.z, n2.y, n2.z, 400, holeZMin, 650, holeZMax)) sideHoleBlockedLow = true;
+                        if (segmentIntersectsRect2D(n1.y, n1.z, n2.y, n2.z, 450, holeZMin, 700, holeZMax)) sideHoleBlockedHigh = true;
                     }
                 }
             });
+            const sideHoleBlocked = (SPEC.H >= 700) && sideHoleBlockedCenter && sideHoleBlockedLow && sideHoleBlockedHigh;
 
             // Bounding box & connectivity check
             let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -3211,12 +3439,14 @@ function renderBlueprintSVG() {
                 }
             }
 
+            const topCount = model.nodes.filter(n => n.y >= SPEC.H - 5).length;
             const weightGrams = totalLen * SPEC.AREA * SPEC.DENSITY * 1000;
             const lenOk = totalLen > 0 && totalLen <= SPEC.MAX_LEN_MM;
             const singleStockOk = maxSingleStickLen <= maxRawStock + 0.5;
-            const shaftOk = !centerShaftBlocked;
+            const shaftOk = !chainHoleBlocked;
             const sideHoleOk = !sideHoleBlocked;
-            const structOk = baseCount >= 4 && connectedToTop;
+            const platformsOk = baseCount >= 4 && topCount >= 4 && baseEdgeCount >= 4 && topEdgeCount >= 4;
+            const structOk = platformsOk && connectedToTop;
 
             // Update Header Status Pills
             const hdrLen = document.getElementById('hdr-length');
@@ -3248,18 +3478,20 @@ function renderBlueprintSVG() {
                 },
                 {
                     ok: structOk,
-                    title: '底座四角支撐與連續傳力',
-                    detail: structOk ? `底座 ${baseCount} 個節點穩固貫通至頂部` : `底座節點不足 (${baseCount}/4) 或結構斷開`
+                    title: '頂/底完整平台與連續傳力 (圖號001)',
+                    detail: structOk
+                        ? `頂/底 150×150 平台完整（底${baseEdgeCount}邊／頂${topEdgeCount}邊），貫通傳力`
+                        : (!connectedToTop ? '結構底座未貫通至頂部！' : `頂或底平台框未閉合（底${baseEdgeCount}/4邊、頂${topEdgeCount}/4邊）`)
                 },
                 {
                     ok: shaftOk,
-                    title: '中心 50×50mm 貫穿鐵鏈空間',
-                    detail: shaftOk ? '中心通道暢通無阻' : '有水平橫桿穿過中心 50×50 禁區！'
+                    title: `初賽 50×50mm 鐵鏈孔 (${chainYMin}~${chainYMax}mm)`,
+                    detail: shaftOk ? '左/右面 900~950mm 垂直貫穿孔暢通（圖號002）' : `左/右面 ${chainYMin}~${chainYMax}mm 中央 50×50 鐵鏈孔被阻擋！`
                 },
                 {
                     ok: sideHoleOk,
-                    title: '左/右側面 120×250mm 決賽索帶孔',
-                    detail: sideHoleOk ? '400~700mm 側面索帶空間已預留' : '左/右側面 425~675mm 有木條阻擋索帶！'
+                    title: '左/右側面 120×250mm 決賽預留空間',
+                    detail: sideHoleOk ? '400~700mm 震動方向開口已預留（圖號003）' : '左/右側面 400~700mm 未留出 120×250mm 空間！'
                 }
             ];
 
@@ -3536,7 +3768,7 @@ function renderBlueprintSVG() {
 
             // Recover element axial forces, bending moments, stresses & Euler buckling ratios
             const stickResults = {};
-            const K_eff = 0.85; // Semi-rigid cyanoacrylate wood joint effective length factor
+            const K_eff = 0.85; // Semi-rigid Pattex contact-adhesive wood joint effective length factor
 
             for (let item of elemCache) {
                 const { s, i1, i2, el } = item;
@@ -3671,12 +3903,15 @@ function renderBlueprintSVG() {
                 return;
             }
 
-            // Distribute 4.85kg downward load (+X_local = downward in horizontal prelim rig) near y = H - 75mm
-            const loadY = Math.max(320, SPEC.H - 75);
+            // Distribute 4.85kg downward load (+X_local = downward in horizontal prelim rig) at y = H - 275mm (925mm per Drawing 002)
+            const loadY = Math.max(320, SPEC.H - 275);
             const totalForceN = SPEC.PRELIM_LOAD_KG * 9.81;
 
-            // Find closest available height band >= 350mm
-            let targetNodes = model.nodes.filter(n => Math.abs(n.y - loadY) <= 55);
+            // Find closest available height band framing the 50x50mm loading hole (900..950mm)
+            let targetNodes = model.nodes.filter(n => Math.abs(n.y - loadY) <= 40);
+            if (targetNodes.length === 0) {
+                targetNodes = model.nodes.filter(n => Math.abs(n.y - loadY) <= 85);
+            }
             if (targetNodes.length === 0) {
                 const freeNodes = model.nodes.filter(n => n.y > 302);
                 if (freeNodes.length === 0) {
@@ -3717,12 +3952,11 @@ function renderBlueprintSVG() {
                 if (score > worstScore) { worstScore = score; worstStick = s; }
             });
 
-            // Tip deflection at top (y >= H - 10)
-            const tipNodes = model.nodes.filter(n => n.y >= SPEC.H - 15);
-            const sampleTips = tipNodes.length > 0 ? tipNodes : targetNodes;
+            // Gauge deflection measured directly at the 925mm loading point per Drawing 002
+            const sampleGauge = targetNodes;
             let tipDefl = 0;
-            sampleTips.forEach(n => { tipDefl += Math.abs(sol.dispMap[n.id]?.dx || 0); });
-            tipDefl /= Math.max(1, sampleTips.length);
+            sampleGauge.forEach(n => { tipDefl += Math.abs(sol.dispMap[n.id]?.dx || 0); });
+            tipDefl /= Math.max(1, sampleGauge.length);
 
             const passed = brokenCount === 0 && tipDefl < 80;
             const statusText = brokenCount > 0
@@ -3766,7 +4000,31 @@ function renderBlueprintSVG() {
 
             rebuild3DModel(true);
             renderBlueprintSVG();
-            showToast(passed ? `初賽測試通過！頂端下墜僅 ${tipDefl.toFixed(2)} mm` : "初賽測試出現壓桿挫屈或斷裂，請按「定位弱點」檢視！");
+            showToast(passed ? `初賽測試通過！掛載點 (${loadY}mm) 下墜僅 ${tipDefl.toFixed(2)} mm` : "初賽測試出現壓桿挫屈或斷裂，請按「定位弱點」檢視！");
+        }
+
+        function setQuakeAxis(axis) {
+            quakeAxis = (axis === 'x' || axis === 'both') ? axis : 'z';
+            quakeActiveAnimAxis = (quakeAxis === 'x') ? 'x' : 'z';
+            ['z', 'x', 'both'].forEach(k => {
+                const btn = document.getElementById('qaxis-' + k);
+                if (!btn) return;
+                if (k === quakeAxis) {
+                    btn.className = 'py-1 rounded-md bg-purple-600 text-white font-bold border border-purple-400/60 transition';
+                } else {
+                    btn.className = 'py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition';
+                }
+            });
+            const hint = document.getElementById('lbl-quake-axis-hint');
+            if (hint) {
+                hint.innerText = quakeAxis === 'z'
+                    ? '沿開口弱軸'
+                    : (quakeAxis === 'x' ? '沿完整強軸' : '取兩軸最壞值');
+            }
+            if (simArena === 'final') {
+                if (quakeRunning) evaluateSeismicSnapshot(false);
+                rebuild3DModel(true);
+            }
         }
 
         function updateQuakeParams() {
@@ -3777,6 +4035,93 @@ function renderBlueprintSVG() {
             if (la) la.innerText = `${quakeAmp} mm`;
             if (lf) lf.innerText = `${quakeFreq.toFixed(1)} Hz`;
             if (quakeRunning) evaluateSeismicSnapshot(false);
+        }
+
+        function solveSeismicSingleAxis(axis, baseNodes, topNodes, effMassKg, topMassKg) {
+            const isZ = (axis === 'z');
+            // 1. Unit lateral load (10N) along active shaking axis to determine natural frequency f1
+            const unitForces = {};
+            topNodes.forEach(n => {
+                unitForces[n.id] = isZ ? [0, 0, 10 / topNodes.length, 0, 0, 0] : [10 / topNodes.length, 0, 0, 0, 0, 0];
+            });
+            const unitSol = solveSpaceFrameFEM(baseNodes, unitForces);
+            if (!unitSol) return null;
+
+            let avgUnitDisp = 0;
+            topNodes.forEach(n => {
+                const d = unitSol.dispMap[n.id];
+                avgUnitDisp += Math.abs(isZ ? (d?.dz || 0) : (d?.dx || 0));
+            });
+            avgUnitDisp = Math.max(1e-4, avgUnitDisp / topNodes.length);
+            const kLat = 10 / (avgUnitDisp * 1e-3); // N/m
+
+            // 1b. P-Delta global sway stability index: theta = W / (kLat * H)
+            const Wtop = topMassKg * 9.81;
+            const H_m = Math.max(0.2, SPEC.H * 1e-3);
+            const pDeltaTheta = Wtop / Math.max(1e-3, kLat * H_m);
+            const globalSwayUnstable = pDeltaTheta >= 0.85;
+            const pDeltaAmp = globalSwayUnstable ? 8.0 : (1 / Math.max(0.15, 1 - pDeltaTheta));
+            const kLatEff = Math.max(1e-3, kLat * Math.max(0.05, 1 - pDeltaTheta));
+            const natFreq = (1 / (2 * Math.PI)) * Math.sqrt(kLatEff / effMassKg);
+
+            // 2. Dynamic Amplification Factor (damping zeta = 0.05)
+            const zeta = 0.05;
+            const r = quakeFreq / Math.max(0.15, natFreq);
+            const steadyDaf = 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2));
+            const daf = Math.min(6.0, globalSwayUnstable ? 6.0 : steadyDaf);
+
+            // 3. Static eccentric 3kg gravity load (50mm eccentricity along active axis per Page 23)
+            const cx = SPEC.W / 2, cz = SPEC.D / 2;
+            let sumSq = 0;
+            topNodes.forEach(n => { sumSq += Math.pow((isZ ? n.z - cz : n.x - cx), 2); });
+
+            const statForces = {};
+            topNodes.forEach(n => {
+                const coordOff = isZ ? (n.z - cz) : (n.x - cx);
+                // F_i = W/n + W·e·coordOff/Σ(coordOff²) → ΣF_i = W and ΣF_i·coordOff = W·50mm
+                const fy = -(Wtop / topNodes.length) - (sumSq > 10 ? (Wtop * 50 * coordOff) / sumSq : 0);
+                const mFallback = sumSq > 10 ? 0 : -(Wtop * 50) / topNodes.length;
+                statForces[n.id] = isZ ? [0, fy, 0, mFallback, 0, 0] : [0, fy, 0, 0, 0, mFallback];
+            });
+            const statSol = solveSpaceFrameFEM(baseNodes, statForces);
+
+            // 4. Peak dynamic horizontal inertial force + 15mm accidental torsional eccentricity (10% of width)
+            const aBase = Math.pow(2 * Math.PI * quakeFreq, 2) * (quakeAmp * 1e-3); // m/s^2
+            const fSeis = effMassKg * aBase * daf * pDeltaAmp;
+            const torqueEcc = topMassKg * aBase * daf * pDeltaAmp * 15; // N*mm accidental torsion about Y
+            let sumR2 = 0;
+            topNodes.forEach(n => { sumR2 += Math.pow(n.x - cx, 2) + Math.pow(n.z - cz, 2); });
+
+            const dynForces = {};
+            topNodes.forEach(n => {
+                const rx = n.x - cx, rz = n.z - cz;
+                const tFx = sumR2 > 10 ? (-rz * torqueEcc) / sumR2 : 0;
+                const tFz = sumR2 > 10 ? (rx * torqueEcc) / sumR2 : 0;
+                dynForces[n.id] = isZ
+                    ? [tFx, 0, fSeis / topNodes.length + tFz, 0, 0, 0]
+                    : [fSeis / topNodes.length + tFx, 0, tFz, 0, 0, 0];
+            });
+            const dynSol = solveSpaceFrameFEM(baseNodes, dynForces);
+
+            // Per-stick envelope for this axis
+            const stickEnv = {};
+            let maxScore = 0;
+            model.sticks.forEach(s => {
+                const sr = statSol.stickResults[s.id] || { axialN: 0, stress: 0, bucklingRatio: 0, Pcr: 1e6 };
+                const dr = dynSol.stickResults[s.id] || { axialN: 0, stress: 0, bucklingRatio: 0, Pcr: 1e6 };
+                const peakStress = sr.stress + dr.stress;
+                const worstCompN = Math.min(sr.axialN - Math.abs(dr.axialN), sr.axialN + Math.abs(dr.axialN));
+                const peakBuck = worstCompN < 0 ? Math.abs(worstCompN) / Math.max(1e-6, sr.Pcr) : 0;
+                const score = Math.max(peakStress / SPEC.ULT_STRESS, peakBuck);
+                if (score > maxScore) maxScore = score;
+                stickEnv[s.id] = { peakStress, peakBuck, score };
+            });
+
+            return {
+                axis, kLat, pDeltaTheta, globalSwayUnstable, natFreq, daf,
+                statDisp: statSol.dispMap, dynDisp: dynSol.dispMap,
+                stickEnv, maxScore: globalSwayUnstable ? Math.max(maxScore, pDeltaTheta + 10) : maxScore
+            };
         }
 
         function evaluateSeismicSnapshot(recordLog = true) {
@@ -3796,68 +4141,30 @@ function renderBlueprintSVG() {
             const topMassKg = 3.0;
             const effMassKg = topMassKg + 0.24 * towerMassKg;
 
-            // 1. Unit lateral load (10N) to determine natural frequency f1
-            const unitForces = {};
-            topNodes.forEach(n => { unitForces[n.id] = [10 / topNodes.length, 0, 0, 0, 0, 0]; });
-            const unitSol = solveSpaceFrameFEM(baseNodes, unitForces);
-            if (!unitSol) return false;
+            const axesToRun = quakeAxis === 'both' ? ['z', 'x'] : [quakeAxis];
+            const runs = axesToRun.map(ax => solveSeismicSingleAxis(ax, baseNodes, topNodes, effMassKg, topMassKg)).filter(Boolean);
+            if (runs.length === 0) return false;
 
-            let avgUnitDx = 0;
-            topNodes.forEach(n => { avgUnitDx += Math.abs(unitSol.dispMap[n.id]?.dx || 0); });
-            avgUnitDx = Math.max(1e-4, avgUnitDx / topNodes.length);
-            const kLat = 10 / (avgUnitDx * 1e-3); // N/m
-            const natFreq = (1 / (2 * Math.PI)) * Math.sqrt(kLat / effMassKg);
+            // Governing axis = highest demand (or lowest natural frequency if tied)
+            runs.sort((a, b) => (b.maxScore - a.maxScore) || (a.natFreq - b.natFreq));
+            const gov = runs[0];
+            quakeActiveAnimAxis = gov.axis;
 
-            // 2. Dynamic Amplification Factor (damping zeta = 0.05)
-            const zeta = 0.05;
-            const r = quakeFreq / Math.max(0.15, natFreq);
-            const daf = Math.min(6.0, 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2)));
+            quakeStatDisp = gov.statDisp;
+            quakeDynDisp = gov.dynDisp;
 
-            // 3. Static eccentric 3kg gravity load (eccentricity +50mm in X)
-            const Wtop = topMassKg * 9.81;
-            const cx = SPEC.W / 2;
-            let sumSqX = 0;
-            topNodes.forEach(n => { sumSqX += Math.pow(n.x - cx, 2); });
-
-            const statForces = {};
-            topNodes.forEach(n => {
-                const factor = sumSqX > 10 ? (1 + ((n.x - cx) * 50) / sumSqX) : 1;
-                const fy = -(Wtop / topNodes.length) * factor;
-                const mz = sumSqX > 10 ? 0 : -(Wtop * 50) / topNodes.length;
-                statForces[n.id] = [0, fy, 0, 0, 0, mz];
-            });
-            const statSol = solveSpaceFrameFEM(baseNodes, statForces);
-
-            // 4. Peak dynamic horizontal inertial force + 50mm eccentric torsional torque
-            const aBase = Math.pow(2 * Math.PI * quakeFreq, 2) * (quakeAmp * 1e-3); // m/s^2
-            const fSeis = effMassKg * aBase * daf;
-            const torqueEcc = topMassKg * aBase * daf * 50; // N*mm torsional moment about Y
-            let sumR2 = 0;
-            topNodes.forEach(n => { sumR2 += Math.pow(n.x - cx, 2) + Math.pow(n.z - SPEC.D / 2, 2); });
-
-            const dynForces = {};
-            topNodes.forEach(n => {
-                const rx = n.x - cx, rz = n.z - SPEC.D / 2;
-                const tFx = sumR2 > 10 ? (-rz * torqueEcc) / sumR2 : 0;
-                const tFz = sumR2 > 10 ? (rx * torqueEcc) / sumR2 : 0;
-                dynForces[n.id] = [fSeis / topNodes.length + tFx, 0, tFz, 0, 0, 0];
-            });
-            const dynSol = solveSpaceFrameFEM(baseNodes, dynForces);
-
-            quakeStatDisp = statSol.dispMap;
-            quakeDynDisp = dynSol.dispMap;
-
-            // Combine worst-case envelope (Static ± Dynamic)
+            // Combine worst-case envelope across tested axis/axes
             let maxStress = 0, maxBuck = 0, brokenCount = 0;
             let worstStick = null, worstScore = -1;
 
             model.sticks.forEach(s => {
-                const sr = statSol.stickResults[s.id] || { axialN: 0, stress: 0, bucklingRatio: 0, Pcr: 1e6 };
-                const dr = dynSol.stickResults[s.id] || { axialN: 0, stress: 0, bucklingRatio: 0, Pcr: 1e6 };
-
-                const peakStress = sr.stress + dr.stress;
-                const worstCompN = Math.min(sr.axialN - Math.abs(dr.axialN), sr.axialN + Math.abs(dr.axialN));
-                const peakBuck = worstCompN < 0 ? Math.abs(worstCompN) / Math.max(1e-6, sr.Pcr) : 0;
+                let peakStress = 0, peakBuck = 0;
+                runs.forEach(run => {
+                    const e = run.stickEnv[s.id];
+                    if (!e) return;
+                    if (e.peakStress > peakStress) peakStress = e.peakStress;
+                    if (e.peakBuck > peakBuck) peakBuck = e.peakBuck;
+                });
 
                 s.stress = peakStress;
                 s.bucklingRatio = peakBuck;
@@ -3871,15 +4178,39 @@ function renderBlueprintSVG() {
                 if (score > worstScore) { worstScore = score; worstStick = s; }
             });
 
-            quakeBroken = brokenCount > 0;
+            const globalSwayUnstable = gov.globalSwayUnstable;
+            const pDeltaTheta = gov.pDeltaTheta;
+            const kLat = gov.kLat;
+            const natFreq = gov.natFreq;
+            const daf = gov.daf;
+            const axisTag = gov.axis === 'z' ? 'Z軸(開口面)' : 'X軸(完整面)';
+
+            if (globalSwayUnstable) {
+                const nodeMap = {};
+                model.nodes.forEach(n => nodeMap[n.id] = n);
+                model.sticks.forEach(s => {
+                    const a = nodeMap[s.n1], b = nodeMap[s.n2];
+                    if (a && b && Math.abs(b.y - a.y) > Math.hypot(b.x - a.x, b.z - a.z)) {
+                        s.bucklingRatio = Math.max(s.bucklingRatio || 0, pDeltaTheta);
+                        s.broken = true;
+                        s.failureMode = '整體P-Δ側傾';
+                        if (s.bucklingRatio > maxBuck) maxBuck = s.bucklingRatio;
+                    }
+                });
+                brokenCount = model.sticks.filter(s => s.broken).length;
+            }
+
+            quakeBroken = brokenCount > 0 || globalSwayUnstable;
             const ratioVal = comp.weightGrams > 0 ? (3000 / comp.weightGrams) : 0;
             const ratioStr = quakeBroken ? '未達標' : `${ratioVal.toFixed(1)}× (${comp.weightGrams.toFixed(0)}g)`;
-            const statusStr = quakeBroken
-                ? `❌ 震毀 (${brokenCount}根${worstStick?.failureMode || '損壞'})`
-                : (Math.abs(quakeFreq - natFreq) < 0.35 ? '⚠️ 接近共振但存活' : '✅ 完美抵抗地震');
+            const statusStr = globalSwayUnstable
+                ? `❌ 整體失穩側傾 (P-Δ θ=${pDeltaTheta.toFixed(2)})`
+                : (quakeBroken
+                    ? `❌ 震毀 (${brokenCount}根${worstStick?.failureMode || '損壞'})`
+                    : (Math.abs(quakeFreq - natFreq) < 0.35 ? '⚠️ 接近共振但存活' : '✅ 完美抵抗地震'));
 
             document.getElementById('final-stress').innerText = `${maxStress.toFixed(1)} MPa / ${(maxBuck * 100).toFixed(0)}%`;
-            document.getElementById('final-natfreq').innerText = `${natFreq.toFixed(2)} Hz`;
+            document.getElementById('final-natfreq').innerText = `${natFreq.toFixed(2)} Hz (${gov.axis.toUpperCase()})`;
             document.getElementById('final-ratio').innerText = ratioStr;
             const stEl = document.getElementById('final-status');
             stEl.innerText = statusStr;
@@ -3890,14 +4221,16 @@ function renderBlueprintSVG() {
                 const cat = stickCatalog[worstStick.id];
                 const codeLabel = cat ? `[${cat.code}] ${cat.planeLabel} (${cat.heightText})` : `木條 #${worstStick.id}`;
                 diagEl.classList.remove('hidden');
-                diagEl.innerHTML = quakeBroken
-                    ? `🔍 <strong>抗震弱點 ${codeLabel}：</strong>${worstStick.failureMode}（峰值 ${worstStick.stress.toFixed(1)} MPa，挫屈 ${(worstStick.bucklingRatio * 100).toFixed(0)}%）。建議於底層 0~300mm 加設 X 斜撐或雙層角柱抗扭轉！`
-                    : `🏆 <strong>表現評估：</strong>自然頻率 f₁ = ${natFreq.toFixed(2)} Hz（遠離 ${quakeFreq.toFixed(1)} Hz 地震頻率，放大倍率僅 ${daf.toFixed(2)}×）。最大受力件為 ${codeLabel}。`;
+                diagEl.innerHTML = globalSwayUnstable
+                    ? `🔍 <strong>${axisTag} 整體側傾倒塌（P-Δ 失穩）：</strong>該方向剛度過低（k = ${kLat.toFixed(0)} N/m，穩定係數 θ = W/(kH) = ${pDeltaTheta.toFixed(2)} ≥ 0.85），無法穩定承托頂部 3kg 配重！請加設<strong>三角形斜撐</strong>或於 400~700mm 開口角柱作雙層加固。`
+                    : (quakeBroken
+                    ? `🔍 <strong>${axisTag} 抗震弱點 ${codeLabel}：</strong>${worstStick.failureMode}（峰值 ${worstStick.stress.toFixed(1)} MPa，挫屈 ${(worstStick.bucklingRatio * 100).toFixed(0)}%）。建議於 400~700mm 開口段角柱改雙層並加強 400/700mm 橫框，或於底層 0~300mm 加 X 斜撐！`
+                    : `🏆 <strong>${axisTag} 表現評估：</strong>自然頻率 f₁ = ${natFreq.toFixed(2)} Hz（放大倍率 ${daf.toFixed(2)}×，P-Δ 係數 θ = ${pDeltaTheta.toFixed(3)}）。最大受力件為 ${codeLabel}。`);
             }
 
             lastFinalSummary = {
                 peakStress: `${maxStress.toFixed(1)} MPa (挫屈${(maxBuck * 100).toFixed(0)}%)`,
-                natFreq: `${natFreq.toFixed(2)} Hz`,
+                natFreq: `${natFreq.toFixed(2)} Hz (${axisTag})`,
                 ratio: ratioStr,
                 status: statusStr
             };
@@ -3905,7 +4238,7 @@ function renderBlueprintSVG() {
             if (recordLog) {
                 recordTestHistory({
                     type: 'final',
-                    label: `決賽 ${quakeAmp}mm/${quakeFreq.toFixed(1)}Hz`,
+                    label: `決賽[${gov.axis.toUpperCase()}] ${quakeAmp}mm/${quakeFreq.toFixed(1)}Hz`,
                     time: new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
                     metrics: `f₁=${natFreq.toFixed(2)}Hz · ${maxStress.toFixed(1)}MPa · 比值 ${ratioStr}`,
                     weight: comp.weightGrams.toFixed(0),
@@ -3915,6 +4248,7 @@ function renderBlueprintSVG() {
                 });
             }
 
+            rebuild3DFixtures();
             renderBlueprintSVG();
             update3DDeformedPositions();
             return true;
@@ -4197,7 +4531,7 @@ function renderBlueprintSVG() {
                     role = '水平橫隔斜撐';
                     cutType = 'mitre';
                     netCutLen = Math.max(10, Math.round((L - 6) * 10) / 10);
-                    cutGuide = `兩端於水平面斜切 ${ang.toFixed(1)}°（實切約 ${netCutLen.toFixed(1)}mm），頂緊水平橫框內角，同時切勿侵入中心 50×50mm 禁區。${doubleNote}`;
+                    cutGuide = `兩端於水平面斜切 ${ang.toFixed(1)}°（實切約 ${netCutLen.toFixed(1)}mm），頂緊水平橫框內角，同時留意 900~950mm 初賽 50×50mm 鐵鏈通道勿受阻。${doubleNote}`;
                 } else if (rec.isHorizontal) {
                     role = rec.prefix === 'P' ? '水平橫隔桿' : '橫向連桿';
                     cutType = 'flat';
@@ -4922,8 +5256,8 @@ function renderBlueprintSVG() {
 
             drawElevationPanel('front', '正面立面圖 (Front Elevation)', 44, 116, 980, 195);
             drawElevationPanel('back',  '背面立面圖 (Back Elevation)',  44, 326, 980, 195);
-            drawElevationPanel('left',  '左側面立面圖 (Left Elevation - 留意 400~700mm 索帶空間)',  44, 536, 980, 195);
-            drawElevationPanel('right', '右側面立面圖 (Right Elevation - 留意 400~700mm 索帶空間)', 44, 746, 980, 195);
+            drawElevationPanel('left',  '左側面立面圖 (Left - 400~700mm 決賽開口 · 900~950mm 鐵鏈孔)',  44, 536, 980, 195);
+            drawElevationPanel('right', '右側面立面圖 (Right - 400~700mm 決賽開口 · 900~950mm 鐵鏈孔)', 44, 746, 980, 195);
 
             const rx = 1044, rw = 512;
             ctx.strokeStyle = '#0f172a';
@@ -5222,7 +5556,8 @@ function renderBlueprintSVG() {
 
             requestAnimationFrame(() => {
                 resize3DViewport();
-                applySvgViewBox();
+                if (computeBpVertical() !== bpVertical) resetSvgView();
+                else applySvgViewBox();
             });
         }
 
@@ -5367,7 +5702,7 @@ function renderBlueprintSVG() {
                     {
                         title: '步驟 1：左側 90° 平切硬黏的嚴重缺陷',
                         desc: '看畫面左側：如果斜撐不斜切、直接 90° 平剪斜靠在角柱上，木條與角柱之間只有「一條極細的尖角線」接觸，兩側留下巨大的紅色三角形空隙！',
-                        tip: '⚠️ 膠水迷思：用大量白膠或快乾膠填滿空隙不但無法提供強度，還會令模型無謂增重，且乾燥後極脆易裂。',
+                        tip: '⚠️ 膠水迷思：大會提供的是「百得膠（Pattex 萬能膠）」，屬柔性接觸膠——靠大面積壓合才有力，切忌塗一大坨填補虛位空隙，否則乾後鬆軟且無謂增重。',
                         cam: { theta: 0.15, phi: 1.48, radius: 185 },
                         svgLabel: '左：平切尖角空隙 vs 右：斜切準備'
                     },
@@ -6205,7 +6540,8 @@ function renderBlueprintSVG() {
 
         function restoreAutoSaveIfPresent() {
             try {
-                const raw = localStorage.getItem(AUTO_SAVE_STORAGE_KEY);
+                // triggerAutoSave() writes AUTOSAVE_KEY; fall back to the legacy key for old saves
+                const raw = localStorage.getItem(AUTOSAVE_KEY) || localStorage.getItem(AUTO_SAVE_STORAGE_KEY);
                 if (!raw) return false;
                 const parsed = JSON.parse(raw);
                 if (!parsed || !Array.isArray(parsed.sticks) || parsed.sticks.length === 0) return false;
