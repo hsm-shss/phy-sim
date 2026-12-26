@@ -216,7 +216,7 @@
                 <span>✂️</span>
                 <span class="hidden sm:inline">編號與切法</span>
             </button>
-            <button onclick="openTutorialModal('methodA')" class="px-2 sm:px-2.5 py-1 sm:py-1.5 bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition" title="6×6mm 桐木條斜切、錯層搭接與入榫 3D 動畫教學">
+            <button onclick="openTutorialModal('mitre')" class="px-2 sm:px-2.5 py-1 sm:py-1.5 bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition" title="新手砌割與百得膠黏合 3D 動畫教學">
                 <span>🪵</span>
                 <span class="hidden sm:inline">3D接駁教學</span>
             </button>
@@ -717,7 +717,7 @@
                     <span>✂️</span> 每條木條編號、專屬切法、省料劃線與 1:1 施工圖
                 </h2>
                 <div class="flex items-center gap-1.5 sm:gap-2">
-                    <button onclick="openTutorialModal('methodA')" class="px-2.5 py-1.5 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/50 text-indigo-200 font-semibold rounded-lg text-[11px] sm:text-xs transition">
+                    <button onclick="openTutorialModal('mitre')" class="px-2.5 py-1.5 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/50 text-indigo-200 font-semibold rounded-lg text-[11px] sm:text-xs transition">
                         🪵 觀看 3D 切法教學
                     </button>
                     <button onclick="printConstructionBlueprint()" class="px-2.5 sm:px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg text-[11px] sm:text-xs shadow transition">
@@ -922,42 +922,60 @@
         </div>
     </div>
 
-    <!-- Modal 5: Integrated 3D Interactive Balsa Joint Craftsmanship Tutorial -->
-    <div id="tutorialModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-slate-950 border border-slate-700 rounded-2xl w-full max-w-6xl h-[94vh] h-[94dvh] flex flex-col overflow-hidden shadow-2xl">
+    <!-- Modal 5: Integrated 3D Interactive Balsa Cutting & Assembly Tutorial (Beginner-Friendly Edition) -->
+    <div id="tutorialModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center p-1.5 sm:p-4">
+        <div class="bg-slate-950 border border-slate-700 rounded-2xl w-full max-w-6xl h-[95vh] h-[95dvh] flex flex-col overflow-hidden shadow-2xl">
             <!-- Tutorial Header -->
             <div class="bg-slate-900 border-b border-slate-800 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0">
                     <h2 class="text-xs sm:text-sm md:text-base font-bold text-white flex items-center gap-1.5 truncate">
                         <span>🪵</span>
-                        <span class="truncate">6×6mm 桐木條接駁與入榫 3D 互動動畫教學</span>
+                        <span class="truncate">新手砌割與百得膠接駁 3D 互動教學（只留最佳做法）</span>
                     </h2>
-                    <p class="text-[10px] sm:text-xs text-slate-400 truncate">單指拖曳旋轉 360° · 雙指縮放 · 隨時切換方法與分解步驟</p>
+                    <p class="text-[10px] sm:text-xs text-slate-400 truncate">按 1 → 2 → 3 順序學習 · 單指旋轉 3D 模型 · 內含百得膠黏法與自檢清單</p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="tutToggleExplodedView()" id="tutBtnExplode" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-[11px] sm:text-xs font-bold transition">
+                    <button onclick="tutToggleToolsDrawer()" id="tutBtnTools" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 text-[11px] sm:text-xs font-semibold transition">
+                        🧰 工具與膠水貼士
+                    </button>
+                    <button onclick="tutToggleExplodedView()" id="tutBtnExplode" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-[11px] sm:text-xs font-bold transition">
                         💥 拆解透視
                     </button>
-                    <button onclick="closeTutorialModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition">
-                        返回設計器 ✕
+                    <button onclick="closeTutorialModal()" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition">
+                        返回 ✕
                     </button>
                 </div>
             </div>
 
-            <!-- Tutorial Method Selector Tabs -->
+            <!-- Collapsible Beginner Tools & Pattex Glue Cheat Sheet -->
+            <div id="tutToolsDrawer" class="hidden bg-slate-900/95 border-b border-sky-800/50 px-3 sm:px-4 py-2.5 text-[11px] sm:text-xs text-slate-200 shrink-0">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 space-y-0.5">
+                        <div class="font-bold text-amber-300">🔪 1. 必備工具與切割手勢</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">切割墊板（必帶）、鋼尺、鋒利鎅刀（每切 15 刀折換新刀片）、<strong>240 號砂紙</strong>貼在平木塊上作打磨塊。切木條要<strong>輕劃 3~4 刀</strong>，切勿一刀死力壓扁木纖維。</p>
+                    </div>
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 space-y-0.5">
+                        <div class="font-bold text-sky-300">🧴 2. 百得膠（萬能膠）黃金 3 步</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed"><strong>① 兩面薄塗</strong>（唔好塗一大坨）→ <strong>② 靜待 1~3 分鐘至半乾唔黏手</strong> → <strong>③ 對準一次壓實 10 秒</strong>。接觸面積越大越穩，所以「側面搭接」同「斜切」特別關鍵！</p>
+                    </div>
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 space-y-0.5">
+                        <div class="font-bold text-emerald-300">📐 3. 防歪防黐枱秘技</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">將 1:1 設計圖平鋪枱面，上覆一層<strong>保鮮紙或牛油紙</strong>（百得膠唔易黐死），再用大頭針或重物壓住角柱定型，完成一面徹底乾透（約 15 分鐘）再立體組合。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tutorial Method Selector Tabs (3 Curated Best Methods Only) -->
             <div class="bg-slate-950 border-b border-slate-800 px-2 py-1.5 shrink-0">
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                    <button onclick="tutSelectMethod('methodA')" id="tut-tab-methodA" class="tut-tab-active px-2 py-1.5 rounded-xl border border-slate-700 text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1">
-                        <span>⭐ 方法 A：一通兩斷＋補片</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                    <button onclick="tutSelectMethod('mitre')" id="tut-tab-mitre" class="tut-tab-active px-2.5 py-1.5 rounded-xl border border-slate-700 text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                        <span>1️⃣ 基本功：切割、打磨與百得膠</span>
                     </button>
-                    <button onclick="tutSelectMethod('methodB')" id="tut-tab-methodB" class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1">
-                        <span>⭐ 方法 B：單層框背面搭接</span>
+                    <button onclick="tutSelectMethod('methodB')" id="tut-tab-methodB" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                        <span>2️⃣ ⭐ 新手首選：X 斜撐背面搭接</span>
                     </button>
-                    <button onclick="tutSelectMethod('halfLap')" id="tut-tab-halfLap" class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1">
-                        <span>❌ 傳統半搭接入榫</span>
-                    </button>
-                    <button onclick="tutSelectMethod('mitre')" id="tut-tab-mitre" class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1">
-                        <span>📐 斜切 vs 平切對比</span>
+                    <button onclick="tutSelectMethod('methodA')" id="tut-tab-methodA" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                        <span>3️⃣ 進階平齊：一通兩斷＋補片</span>
                     </button>
                 </div>
             </div>
@@ -965,11 +983,11 @@
             <!-- Tutorial Main Interactive Workspace -->
             <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
                 <!-- Left: 3D Stage -->
-                <div class="relative flex-1 min-h-[42%] lg:h-full bg-[#060b16] overflow-hidden">
+                <div class="relative flex-1 min-h-[36%] lg:h-full bg-[#060b16] overflow-hidden">
                     <div id="tutStage3d" class="w-full h-full"></div>
 
-                    <div id="tutVerdictBadge" class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 text-[11px] font-bold shadow-lg pointer-events-none">
-                        ⭐ 首選推薦 · 剛度 100% · 平面完全齊整
+                    <div id="tutVerdictBadge" class="hidden sm:block absolute top-2.5 left-2.5 max-w-[58%] px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 text-[10px] sm:text-[11px] font-bold shadow-lg pointer-events-none">
+                        ⭐ 必學基本功
                     </div>
 
                     <div class="absolute top-2.5 right-2.5 flex items-center gap-1 bg-slate-900/85 backdrop-blur border border-slate-700/80 p-1 rounded-xl shadow-lg">
@@ -979,48 +997,59 @@
                         <button onclick="tutSetCamView('side')" id="tut-cam-side" class="px-2 py-1 rounded-lg border border-transparent text-slate-300 hover:text-white text-[10px] sm:text-[11px] font-medium transition">側面厚度</button>
                     </div>
 
-                    <div class="absolute bottom-2.5 left-2.5 bg-slate-900/85 backdrop-blur border border-slate-700/80 px-2.5 py-1 rounded-lg text-[10px] text-slate-300 flex flex-wrap items-center gap-2.5 pointer-events-none">
+                    <div id="tutLegendBar" class="absolute bottom-2 left-2.5 bg-slate-900/85 backdrop-blur border border-slate-700/80 px-2.5 py-1 rounded-lg text-[10px] text-slate-300 flex flex-wrap items-center gap-2.5 pointer-events-none">
                         <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#e7c17a] inline-block border border-slate-600"></i>通長主斜撐</span>
                         <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#f59e0b] inline-block border border-slate-600"></i>第二根斜撐</span>
-                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#38bdf8] inline-block border border-slate-600"></i>補片 / 膠合面</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#38bdf8] inline-block border border-slate-600"></i>百得膠合面 / 補片</span>
                     </div>
                 </div>
 
-                <!-- Right: Step Controls & Synchronized 2D Cross-Section -->
-                <div class="w-full lg:w-[390px] xl:w-[430px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col shrink-0 max-h-[54%] lg:max-h-full overflow-y-auto">
-                    <div class="p-3 border-b border-slate-800 bg-slate-950/60 space-y-2 shrink-0">
-                        <div class="grid grid-cols-4 gap-1">
-                            <button onclick="tutGoToStep(0)" id="tut-step-btn-0" class="tut-step-pill-active py-1.5 rounded-lg border border-slate-700 text-[11px] transition">步驟 1</button>
-                            <button onclick="tutGoToStep(1)" id="tut-step-btn-1" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] transition">步驟 2</button>
-                            <button onclick="tutGoToStep(2)" id="tut-step-btn-2" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] transition">步驟 3</button>
-                            <button onclick="tutGoToStep(3)" id="tut-step-btn-3" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] transition">受力測試</button>
-                        </div>
+                <!-- Right: Detailed Step-by-Step Guide & Synchronized 2D Diagram -->
+                <div class="w-full lg:w-[430px] xl:w-[470px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col shrink-0 max-h-[62%] lg:max-h-full overflow-y-auto">
+                    <div class="p-2.5 sm:p-3 border-b border-slate-800 bg-slate-950/70 space-y-2 shrink-0 sticky top-0 z-10">
+                        <div id="tutStepPills" class="grid grid-cols-5 gap-1"></div>
                         <div class="flex items-center gap-1.5">
-                            <button onclick="tutPrevStep()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">◀ 上一步</button>
-                            <button onclick="tutToggleAutoPlay()" id="tutBtnAutoPlay" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">▶ 自動播放動畫</button>
-                            <button onclick="tutNextStep()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">下一步 ▶</button>
+                            <button onclick="tutPrevStep()" id="tutBtnPrev" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-xs font-semibold text-slate-200 transition">◀ 上一步</button>
+                            <button onclick="tutToggleAutoPlay()" id="tutBtnAutoPlay" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">▶ 自動播放</button>
+                            <button onclick="tutNextStep()" id="tutBtnNext" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white text-xs font-semibold transition">下一步 ▶</button>
                         </div>
                     </div>
 
                     <div class="p-3 sm:p-4 space-y-3 flex-1">
+                        <!-- Step Header + Lead Summary -->
                         <div class="space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
-                                <h3 id="tutStepTitle" class="text-sm sm:text-base font-bold text-sky-300">步驟 1</h3>
-                                <span id="tutStepTag" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-mono text-amber-300 shrink-0">Step 1 / 4</span>
+                                <span id="tutStepKeyBadge" class="px-2 py-0.5 rounded-md bg-sky-950 border border-sky-700/60 text-[10px] font-semibold text-sky-300">重點</span>
+                                <span id="tutStepTag" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-mono text-amber-300 shrink-0">步驟 1 / 5</span>
                             </div>
-                            <p id="tutStepDesc" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed"></p>
+                            <h3 id="tutStepTitle" class="text-sm sm:text-base font-bold text-white leading-snug">步驟 1</h3>
+                            <p id="tutStepDesc" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed"></p>
                         </div>
 
-                        <div id="tutStepTipBox" class="p-2.5 rounded-xl bg-slate-950 border border-sky-800/60 text-[11px] sm:text-xs text-sky-200 leading-relaxed"></div>
+                        <!-- Detailed Micro-Steps Checklist -->
+                        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 sm:p-3 space-y-2">
+                            <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
+                                <span>📋</span><span>跟著做：詳細動作分解</span>
+                            </div>
+                            <ol id="tutStepBullets" class="space-y-1.5 text-xs text-slate-200 leading-relaxed list-none pl-0"></ol>
+                        </div>
 
+                        <!-- Self-Check Pass Standard & Mistake Warning -->
+                        <div class="grid grid-cols-1 gap-2">
+                            <div id="tutStepCheckBox" class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-700/50 text-[11px] sm:text-xs text-emerald-200 leading-relaxed"></div>
+                            <div id="tutStepTipBox" class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-700/50 text-[11px] sm:text-xs text-amber-200 leading-relaxed"></div>
+                        </div>
+
+                        <!-- Synchronized 2D Diagram -->
                         <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
                             <div class="flex items-center justify-between text-[11px]">
-                                <span class="font-bold text-amber-300">📐 同步 2D 剖面與厚度示意圖 (mm)</span>
-                                <span id="tutSvgViewLabel" class="text-[10px] text-slate-400 font-mono">剖面示意</span>
+                                <span class="font-bold text-amber-300">📐 同步 2D 剖面／圖解 (mm)</span>
+                                <span id="tutSvgViewLabel" class="text-[10px] text-slate-400 font-mono">圖解</span>
                             </div>
-                            <svg id="tutCrossSectionSvg" viewBox="0 0 360 120" class="w-full h-28 sm:h-32 bg-[#0b1220] rounded-lg border border-slate-800/80"></svg>
+                            <svg id="tutCrossSectionSvg" viewBox="0 0 320 116" class="w-full h-28 sm:h-32 bg-[#0b1220] rounded-lg border border-slate-800/80"></svg>
                         </div>
 
+                        <!-- Method Suitability Cards -->
                         <div id="tutMethodStats" class="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]"></div>
                     </div>
                 </div>
@@ -5573,159 +5602,272 @@ function renderBlueprintSVG() {
         // 15. INTEGRATED 3D BALSA JOINT CRAFTSMANSHIP TUTORIAL ENGINE (NAMESPACED)
         // =========================================================================
         const TUTORIAL_DATA = {
-            methodA: {
-                verdictText: '⭐ 首選推薦 · 剛度 100% · 平面完全齊整',
-                verdictClass: 'bg-emerald-950/90 border-emerald-500/60 text-emerald-300',
+            mitre: {
+                verdictText: '1️⃣ 動手前必學 · 安全切割 · 百得膠正確黏法',
+                verdictClass: 'bg-amber-950/90 border-amber-500/60 text-amber-300',
                 stats: [
-                    { label: '抗彎/挫屈剛度', value: '100%', color: 'text-emerald-400' },
-                    { label: '外框厚度', value: '6mm (平齊)', color: 'text-sky-300' },
-                    { label: '施工難度', value: '中等', color: 'text-amber-300' }
+                    { label: '適合對象', value: '所有新手', color: 'text-emerald-400' },
+                    { label: '斜切接觸面積', value: '50.9 mm² (+41%)', color: 'text-amber-300' },
+                    { label: '百得膠秘訣', value: '兩面薄塗等半乾', color: 'text-sky-300' }
                 ],
                 steps: [
                     {
-                        title: '步驟 1：放置「通長主斜撐」（不切斷）',
-                        desc: '先挑選紋理筆直、較硬的一根 6×6mm 桐木條作為「通長主斜撐」（淺黃色）。兩端依夾角精準斜切（45°），完全頂緊在角柱與橫樑的內角並黏牢。',
-                        tip: '💡 重點：這根主斜撐從頭到尾 100% 完整，絕不開任何凹槽，保有完整的抗壓與抗挫屈強度。',
-                        cam: { theta: 0.42, phi: 1.25, radius: 225 },
-                        svgLabel: '正面平齊示意'
+                        pill: '1.切木',
+                        badge: '工具：切割墊板＋鋼尺＋利刀',
+                        title: '步驟 1：量度與「輕劃多刀」切木法',
+                        desc: '桐木條很軟，新手最常一刀用力壓下去把木條壓扁、切口歪斜。正確做法是先多留 1~2mm 餘量，分幾刀輕劃切斷。',
+                        bullets: [
+                            '把木條放平在切割墊板（Cutting Mat）上，對照「編號與切法」表用鉛筆畫出切割線，刻意<strong>多留 1~2mm</strong> 作打磨餘量。',
+                            '用鋼尺壓緊木條（手指遠離刀鋒），鎅刀垂直貼緊尺邊<strong>輕劃第 1 刀</strong>定位，再重複輕劃 <strong>3~4 刀</strong>自然切斷。',
+                            '每切約 15~20 刀就折斷一格新刀片；鈍刀會把 6×6mm 切口撕爛起毛。',
+                            '切完立即用鉛筆在木條側面寫上編號（例如 <code>F3</code>），避免百多條木料撈亂。'
+                        ],
+                        check: '✅ 合格標準：切口平整、邊緣沒有被壓扁變細，木條仍保持完整 6×6mm 方正截面。',
+                        tip: '⚠️ 賽例與避坑：切勿用剪刀剪桐木（一定會壓扁開裂），亦切勿在木條中間挖凹槽做「半搭接入榫」——挖走一半厚度會令剛度暴跌 87.5%！',
+                        cam: { theta: 0.15, phi: 1.44, radius: 192 },
+                        svgLabel: '正確切法：多刀輕劃 vs 壓扁錯誤'
                     },
                     {
-                        title: '步驟 2：第二根斜撐「從中切斷」緊密對接',
-                        desc: '將第二根斜撐（深橙色）分成上下兩段，端頭依交叉角度平齊修磨，緊緊頂貼在第一根通長主斜撐的左右兩側上膠固定。此時四面完全處於同一平面！',
-                        tip: '💡 重點：受壓時兩段橙色木條會「木對木」直接頂實主斜撐；但單靠端面膠水抗拉仍偏弱，必須做下一步的補片！',
-                        cam: { theta: 0.25, phi: 1.38, radius: 210 },
-                        svgLabel: '交叉中心對接'
+                        pill: '2.斜切磨平',
+                        badge: '關鍵：接觸面積 +41.4%',
+                        title: '步驟 2：45° 斜切並用 240 號砂紙修至無縫',
+                        desc: '看 3D 右側（正確）與左側（錯誤）對比：斜撐若 90° 平切，只靠一條尖角線頂住角柱，留下紅色大空隙；按角度斜切後整個端面緊貼角位。',
+                        bullets: [
+                            '在 1:1 設計圖上把斜撐直接疊放於角位上方，用鉛筆沿著角柱與橫樑的邊緣<strong>直接畫出準確斜線</strong>（比量角器更準）。',
+                            '沿鉛筆線外 1mm 以「輕劃多刀」切出斜面（常見正方形格為 45°）。',
+                            '將 <strong>240 號砂紙</strong>貼在平直小木塊上，把斜切端頭輕輕來回打磨 5~8 下，邊磨邊放回角位試位。',
+                            '磨至不落膠也能<strong>「剛剛好緊卡入角位、幾乎不見透光縫隙」</strong>即完成。'
+                        ],
+                        check: '✅ 合格標準：乾試（未上膠）時斜撐能穩穩夾在角位中，端面緊貼角柱與橫樑，沒有三角形空隙。',
+                        tip: '💡 小技巧：打磨時木條要垂直於砂紙塊移動，避免磨成弧形；切短了 1mm 就寧可重切，不要勉強用膠水填縫。',
+                        cam: { theta: -0.22, phi: 1.40, radius: 185 },
+                        svgLabel: '45° 斜切面無縫頂緊 (+41.4% 面積)'
                     },
                     {
-                        title: '步驟 3：背面（模型內側）加貼薄木補片',
-                        desc: '鏡頭已自動轉向模型內側背面！用一小段約 25mm 長的餘料削薄至 2.5~3mm 厚（藍色透明片），橫跨黏貼在被切斷的兩段斜撐背面，將整組交叉點牢牢鎖成一體。',
-                        tip: '⚠️ 賽例貼士：補片務必貼在「模型內側（朝塔心方向）」，確保外框表面平滑且絕不超出 150±5mm 尺寸限制！',
-                        cam: { theta: Math.PI - 0.52, phi: 1.28, radius: 195 },
-                        svgLabel: '橫切剖面（背面補片）'
+                        pill: '3.百得膠',
+                        badge: '大會指定：Pattex 萬能膠',
+                        title: '步驟 3：百得膠「薄塗・等半乾・壓緊」三步曲',
+                        desc: '大會派發的是黃色「百得膠（Pattex Contact Adhesive）」而非快乾膠！新手最常「剛塗濕膠就貼上」，結果一鬆手就滑位又不夠力。',
+                        bullets: [
+                            '<strong>① 兩面薄塗</strong>：用牙籤或小木片在「兩個要貼合的接觸面」各塗上一層<strong>均勻薄膠</strong>（像塗薄牛油，不要一大坨溢出來）。',
+                            '<strong>② 靜待半乾（關鍵！）</strong>：放在旁邊等約 <strong>1~3 分鐘</strong>，用手指背輕觸膠面覺得「微黏但不拉絲、不沾手」。',
+                            '<strong>③ 對準一次壓實</strong>：兩面對準位置放下去（萬能膠一碰即黏，不可亂移），用手指用力壓緊 <strong>10 秒</strong>排出空氣。',
+                            '接點剛黏好已有約 7 成定位力，但仍需平放靜置 <strong>15 分鐘以上</strong>才移動整片桁架。'
+                        ],
+                        check: '✅ 合格標準：接縫處沒有一大團黃色膠瘤，輕推木條不會移位或彈開。',
+                        tip: '⚠️ 最常見致命錯誤：用大量百得膠去填平切口空隙！厚膠乾後依然像軟膠般有彈性，初賽掛 4.85kg 時會明顯下墜甚至滑脫。',
+                        cam: { theta: -0.05, phi: 1.45, radius: 175 },
+                        svgLabel: '百得膠黃金 3 步（薄塗→等半乾→壓實）'
                     },
                     {
-                        title: '步驟 4：受力驗證 — 抗壓與抗拉雙滿分',
-                        desc: '施加壓力與拉力時（綠色箭頭）：通長主斜撐直接承受壓力並受中點側向支撐（有效長度減半、挫屈強度大增 4 倍），拉力則經由背面補片大面積側面膠合平順傳遞。',
-                        tip: '✅ 結論：零開槽、零削弱、外框不凸出，同時兼顧最高抗壓剛度與抗拉連續性，最適合用於正面與背面主受力面！',
-                        cam: { theta: 0.55, phi: 1.18, radius: 215 },
-                        svgLabel: '受力路徑剖面'
+                        pill: '4.角板補強',
+                        badge: '受拉端防脫落必做',
+                        title: '步驟 4：內側背面加貼「餘料角板／補片」',
+                        desc: '鏡頭已轉到背面！45° 斜切在受壓時很穩，但當地牛震動拉扯時，木條端面容易被拉開。在內側背面多貼一塊小木片，就能把「端面硬拉」變成超強「側面剪力黏合」。',
+                        bullets: [
+                            '從剛才切剩的 6×6mm 廢料中，撿一小段約 <strong>20~25mm 長</strong>的餘料（不用浪費新木條）。',
+                            '安全起見，新手<strong>可以直接用原厚 6mm 短木塊</strong>貼在內側背面；熟手亦可用鎅刀削成約 2.5~3mm 薄片減輕重量。',
+                            '同樣用百得膠「兩面薄塗 → 等半乾 → 壓緊 10 秒」，跨過斜撐與角柱／橫樑的接縫黏牢。',
+                            '所有補片一律貼在<strong>模型內側（朝塔心方向）</strong>，切勿貼在最外表面。'
+                        ],
+                        check: '✅ 合格標準：模型外表面完全平整不超出 150±5mm，內側補片同時壓住斜撐與外框兩邊至少各 10mm。',
+                        tip: '💡 賽例提醒：2026 賽例允許在「接駁位置」使用修薄或重疊補片，且只需貼在最受力的主節點（例如 300mm 夾持邊界、400/700mm 開口上下角位）已足夠！',
+                        cam: { theta: Math.PI + 0.35, phi: 1.34, radius: 185 },
+                        svgLabel: '內側背面補片把拉力轉為側面剪力'
+                    },
+                    {
+                        pill: '5.受力驗證',
+                        badge: '為何基本功決定勝負',
+                        title: '步驟 5：受力對比 — 看看平切與斜切的差別',
+                        desc: '觀察 3D 受力動畫：左側未斜切的木條因為只有尖角受力，壓力一來便壓扁桐木並滑脫；右側 45° 斜切＋百得膠＋內側補片紋絲不動！',
+                        bullets: [
+                            '把完成的一面桁架平放在 1:1 設計圖上覆核：長度是否 1200±5mm、闊度是否 150±5mm。',
+                            '用三角尺貼住角柱與橫樑，檢查每個框格是否保持 90° 直角、沒有扭曲翹起。',
+                            '學會這 4 步基本功後，直接按上方分頁 <strong>「2️⃣ 新手首選：X 斜撐背面搭接」</strong> 學整幅 X 交叉斜撐的做法！'
+                        ],
+                        check: '✅ 準備就緒：你已掌握安全切木、45° 磨平、百得膠黏法與補片技巧，可以開始組裝 X 斜撐！',
+                        tip: '🏆 過來人經驗：比賽日製作時間有限（9:00–17:00），賽前先在家切好木條並寫好編號（賽例容許預先剪裁，但只能在比賽日現場黏合），當日就能從容黏出精品！',
+                        cam: { theta: 0.22, phi: 1.36, radius: 195 },
+                        svgLabel: '壓力下：左平切滑脫 vs 右斜切穩固'
                     }
                 ]
             },
             methodB: {
-                verdictText: '⭐ 免雙層方框 · 零開槽 · 側面超大面積膠合',
+                verdictText: '2️⃣ ⭐ 新手首選 · 最易上手 · 百得膠黏合力最強',
                 verdictClass: 'bg-sky-950/90 border-sky-500/60 text-sky-300',
                 stats: [
-                    { label: '方框需求', value: '單層即可', color: 'text-emerald-400' },
-                    { label: '總疊層厚度', value: '12mm (內縮)', color: 'text-sky-300' },
-                    { label: '施工速度', value: '極快', color: 'text-amber-300' }
+                    { label: '新手推薦度', value: '★★★★★ 首選', color: 'text-emerald-400' },
+                    { label: '總厚度 (向內)', value: '12mm (外框平齊)', color: 'text-sky-300' },
+                    { label: '施工速度', value: '極快・零開槽', color: 'text-amber-300' }
                 ],
                 steps: [
                     {
-                        title: '步驟 1：單層方框 ＋ 第 1 根斜撐平齊框內',
-                        desc: '只需要普通的「單層 6mm 方框」！先將第一根完整斜撐（淺黃色）兩端 45° 斜切，平齊黏在方框平面內。前方紅色半透明面為 150mm 外框紅線，絕不可向外凸出。',
-                        tip: '💡 釋疑：完全不需要為了錯層而造內外兩層方框！下一步會直接利用單層角柱的背面作黏合面。',
-                        cam: { theta: 0.55, phi: 1.25, radius: 225 },
-                        svgLabel: '單層方框與第 1 根斜撐'
+                        pill: '1.拼外框',
+                        badge: '平鋪 1:1 設計圖施工',
+                        title: '步驟 1：先在 1:1 設計圖上拼出「單層 6mm 外框」',
+                        desc: '完全不需要做雙層外框！先把角柱和橫樑平鋪在 1:1 設計圖上黏成單層平面方框。畫面紅色半透明面就是 150mm 外框界線，所有木條都絕不可凸出此面。',
+                        bullets: [
+                            '將列印好的 1:1 設計圖平鋪枱面，上面覆蓋一層<strong>保鮮紙或牛油紙</strong>，防止百得膠黏住圖紙。',
+                            '依編號擺放左右兩條角柱與上下橫樑（全部 90° 平切對齊），用重物或大頭針壓在木條旁固定。',
+                            '用百得膠「兩面薄塗 → 等半乾 → 壓緊 10 秒」把橫樑頂緊黏在兩條角柱之間，形成單層 6mm 方框。',
+                            '靜置 5~10 分鐘讓外框定型，確保四角呈標準 90°。'
+                        ],
+                        check: '✅ 合格標準：外框完全平貼枱面不翹起，外闊精準 150mm（不超 155mm）。',
+                        tip: '💡 為何這方法最啱新手？因為不需要在兩條斜撐中間切開對接，也不必開槽，就算斜切角度差了 1~2° 仍非常穩固！',
+                        cam: { theta: 0.48, phi: 1.26, radius: 228 },
+                        svgLabel: '步驟 1：單層 6mm 外框貼齊紅線'
                     },
                     {
-                        title: '步驟 2：第 2 根斜撐「略為加長」直接貼在單層方框背面',
-                        desc: '第二根斜撐（深橙色）不必切斷、不必開槽，只需稍微留長一點，向模型內側退後 6mm，直接跨貼在「單層角柱與橫樑的內側背面」上（角位多餘尖角修齊即可）。',
-                        tip: '⚠️ 3D 轉角貼士：若相鄰兩面在同一層都做錯層，其中一面的斜撐端頭縮短 6mm 即可避開內角相撞；在 0~700mm 雙層角柱段更能直接貼合內層角柱！',
-                        cam: { theta: Math.PI - 0.58, phi: 1.28, radius: 215 },
-                        svgLabel: '背面搭接（直接貼於單層角柱背面）'
+                        pill: '2.主斜撐',
+                        badge: '框內平齊・整條不切斷',
+                        title: '步驟 2：裝入第 1 根「框內主斜撐」（淺黃色）',
+                        desc: '先在單層方框平面內，裝入第一條完整的對角斜撐（淺黃色）。它兩端 45° 斜切緊卡角位，外表面與方框完全平齊。',
+                        bullets: [
+                            '揀選一根紋理筆直的 6×6mm 木條，疊在方框對角線上畫出兩端斜切線。',
+                            '按「基本功」用鎅刀多刀輕劃切出 45° 斜面，再以 240 號砂紙修磨至<strong>乾試能緊卡入方框內角</strong>。',
+                            '兩端接觸面與角位內壁塗上薄百得膠，靜待 1~3 分鐘半乾後壓入框內定位。',
+                            '用手掌平壓整面，確保主斜撐與外框表面<strong>完全平齊（不凸出紅線）</strong>。'
+                        ],
+                        check: '✅ 合格標準：主斜撐整條完整無切斷，從側面摸過去與角柱完全平齊。',
+                        tip: '⚠️ 留意方向：如果這面是雙層角柱區（0~700mm），先黏好外層方框與主斜撐，再在背面貼內層角柱與第 2 根斜撐。',
+                        cam: { theta: 0.42, phi: 1.24, radius: 222 },
+                        svgLabel: '步驟 2：第 1 根斜撐 45° 平齊框內'
                     },
                     {
-                        title: '步驟 3：兩端角位 ＋ 中央「三點側面木紋大面積膠合」',
-                        desc: '請看背面 3 處發亮的藍色膠合面！第二根斜撐會同時與「左上角單層框背面」、「中央第一根斜撐背面」及「右下角單層框背面」大面積貼緊，完全不用做複雜的內角斜切！',
-                        tip: '💡 力學優勢：端頭變成「側面貼側面（Lap Joint）」搭接，抗拉扯與抗剪強度比傳統端面頂接強 3 倍以上！',
+                        pill: '3.背面斜撐',
+                        badge: '整條不切斷・免精準斜切',
+                        title: '步驟 3：翻到內側背面，直接疊放第 2 根「整條斜撐」',
+                        desc: '鏡頭已轉到模型內側背面！第 2 根斜撐（深橙色）不必切斷、不必挖槽，只需比框內略長約 6~8mm，整條直接橫跨貼在單層方框與第 1 根斜撐的內側背面！',
+                        bullets: [
+                            '把已定型的方框輕輕翻面（或待組裝前先把背面朝上平放）。',
+                            '將第 2 根 6×6mm 木條直接斜放在另一條對角線背面，讓兩端<strong>完整覆蓋在單層角柱與橫樑的背面</strong>（切法表已自動幫你加長 4mm）。',
+                            '兩端若稍微伸出外框邊緣，用鉛筆沿外框邊緣畫線，以鎅刀將突出來的尖角切齊即可——完全不用做高難度內角斜切！',
+                            '確認木條是貼在<strong>朝向塔心的內側</strong>，外表面仍保持 150mm 尺寸不變。'
+                        ],
+                        check: '✅ 合格標準：第 2 根整條連續不斷，兩端平齊外框外緣沒有伸出框外，向內退後 6mm。',
+                        tip: '💡 距離安心檢查：內退 6mm 後總厚度為 12mm，只佔 150mm 闊度的一小角；但記得在左／右面 400~700mm 開口與 900~950mm 鐵鏈孔區域不要加斜撐！',
+                        cam: { theta: Math.PI - 0.56, phi: 1.28, radius: 215 },
+                        svgLabel: '步驟 3：第 2 根整條不切斷貼於背面'
+                    },
+                    {
+                        pill: '4.三點壓合',
+                        badge: '百得膠最強黏合方式',
+                        title: '步驟 4：三處藍色接觸面「大面積百得膠壓合」',
+                        desc: '看背面發亮的 3 塊藍色區域！這正是本方法最適合百得膠（萬能膠）的原因：兩端與中央全部變成「側面平貼側面（Lap Joint）」的大面積膠合，抗拉抗剪比端面黏接強 3 倍以上！',
+                        bullets: [
+                            '在背面 <strong>3 個接觸位置</strong>畫上鉛筆記號：① 左上角框背面、② 中央交叉點、③ 右下角框背面。',
+                            '在「框＋第 1 根斜撐」的 3 處記號，以及「第 2 根斜撐對應貼合面」上，均勻<strong>薄塗百得膠</strong>。',
+                            '<strong>耐心等 1~3 分鐘至膠面半乾不黏手</strong>（千萬別心急立刻貼）。',
+                            '對準位置一次放下，用兩隻手指依序把左上、中央、右下 3 個點<strong>各用力壓實 10 秒</strong>，再用重書平壓 10 分鐘。'
+                        ],
+                        check: '✅ 合格標準：3 個接觸點緊密貼死沒有縫隙，中央交叉點牢牢鎖在一起互相防彎。',
+                        tip: '⚠️ 3D 立體組合轉角貼士：把「正面／背面」與「左／右側面」黏成 3D 塔身時，若相鄰兩面在同一格都用了背面搭接，把側面那條背面斜撐的兩端縮短 6mm，就能輕鬆避開內角相撞！',
                         cam: { theta: Math.PI - 0.85, phi: 1.24, radius: 205 },
-                        svgLabel: '三點大面積側面膠合（免雙層框）'
+                        svgLabel: '步驟 4：左上＋中央＋右下三點側面膠合'
                     },
                     {
-                        title: '步驟 4：受力驗證 — 雙倍連續抗拉抗壓',
-                        desc: '震動或載重來回拉扯時，兩根斜撐皆為完整連續木纖維，且透過單層角柱背面直接傳力，彼此在中心點互相拉住防止挫屈；製作速度極快且零開槽失誤風險。',
-                        tip: '✅ 結論：只需單層方框、免開槽、免做精準內角斜切，內退 6mm 後距中心 50×50mm 掛鏈孔仍有 63mm 裕度！',
+                        pill: '5.受力驗證',
+                        badge: '拉壓雙滿分・推薦主力做法',
+                        title: '步驟 5：受力驗證 — 為何這是新手最佳方案',
+                        desc: '觀察 3D 受力箭頭：無論初賽單向受彎，還是決賽地震台左右來回震盪，兩條斜撐都保有 100% 完整木纖維，並在正中央互相拉住，將壓桿有效長度減半、抗挫屈能力直接提升 4 倍！',
+                        bullets: [
+                            '<strong>零開槽風險</strong>：不用削薄木條，完全不會發生切裂報廢。',
+                            '<strong>最配百得膠特性</strong>：側面大面積壓合最能發揮萬能膠的剪力黏合強度。',
+                            '<strong>極高效率</strong>：每格 X 斜撐只需 3~4 分鐘就能做完，8 小時比賽日有充足時間做好 4 面與細部檢查。'
+                        ],
+                        check: '✅ 完成！正面、背面、以及左／右面非開孔區都強烈推薦優先採用此方法。',
+                        tip: '💡 何時改用「3️⃣ 一通兩斷＋補片」？只有當你想令外觀四面完全 6mm 平齊（角逐最佳外觀獎），或某個位置內側空間緊逼時才需要改用方法 3。',
                         cam: { theta: 0.78, phi: 1.22, radius: 220 },
-                        svgLabel: '單層方框背面搭接總成驗證'
+                        svgLabel: '步驟 5：雙完整纖維＋三點大面積膠合'
                     }
                 ]
             },
-            halfLap: {
-                verdictText: '❌ 強烈不建議 · 剛度暴跌 87.5% · 一壓即斷',
-                verdictClass: 'bg-red-950/90 border-red-500/70 text-red-300',
+            methodA: {
+                verdictText: '3️⃣ 進階平齊 · 剛度 100% · 表面 6mm 完全齊整',
+                verdictClass: 'bg-emerald-950/90 border-emerald-500/60 text-emerald-300',
                 stats: [
-                    { label: '剩餘抗彎剛度', value: '僅 12.5%', color: 'text-red-400' },
-                    { label: '手工開槽耗時', value: '極長/易劈裂', color: 'text-amber-400' },
-                    { label: '實戰建議', value: '切勿使用', color: 'text-red-400' }
+                    { label: '抗彎/挫屈剛度', value: '100%', color: 'text-emerald-400' },
+                    { label: '總厚度', value: '6mm (平齊)', color: 'text-sky-300' },
+                    { label: '施工難度', value: '中等 (較費時)', color: 'text-amber-300' }
                 ],
                 steps: [
                     {
-                        title: '步驟 1：在兩根 6mm 木條中段各挖走一半厚度 (3mm)',
-                        desc: '傳統木工做法是在兩根斜撐正中央各自用美工刀挖去 3mm 深凹槽（紅色飛出方塊）。但 6mm 桐木條極細極軟，挖去一半後中間只剩 3mm 薄片！',
-                        tip: '⚠️ 現場慘況：桐木纖維極鬆散，用刀手切 3mm 直角槽時非常容易令木條順著木紋直接劈裂報廢。',
-                        cam: { theta: 0.65, phi: 1.25, radius: 205 },
-                        svgLabel: '側面剖面：各削去 3mm'
+                        pill: '1.主斜撐',
+                        badge: '先做單層外框＋主桿',
+                        title: '步驟 1：裝入第 1 根「通長主斜撐」（整條不切斷）',
+                        desc: '如果希望桁架兩面都保持 6mm 薄度與極致美觀，就用「一通兩斷＋補片」。第一步跟方法 2 相同：先黏好單層外框，再把第 1 根完整主斜撐（淺黃色）45° 斜切裝入框內。',
+                        bullets: [
+                            '把已黏好的單層 6mm 方框平放在墊了保鮮紙的 1:1 設計圖上。',
+                            '量度並切出第 1 根通長主斜撐，兩端用 240 號砂紙磨至 45° 無縫卡入對角。',
+                            '用百得膠（薄塗 → 等 1~3 分鐘半乾 → 壓實 10 秒）把主斜撐固定在方框平面內。',
+                            '<strong>切記：這根主斜撐由頭到尾 100% 完整，絕對不要在中間鋸出凹槽！</strong>'
+                        ],
+                        check: '✅ 合格標準：主斜撐筆直平齊框內，沒有彎曲或凸出外框表面。',
+                        tip: '💡 選料貼士：同一批桐木條軟硬不一，用手指輕按挑出「最硬、最直」的木條來做這根通長主斜撐，抗壓效果最好。',
+                        cam: { theta: 0.42, phi: 1.25, radius: 225 },
+                        svgLabel: '步驟 1：通長主斜撐平齊框內'
                     },
                     {
-                        title: '步驟 2：凹凸凹槽強行卡合上膠',
-                        desc: '將兩根被削薄一半的木條互相卡合。表面看起來平整，但實際上桐木邊緣極易壓扁產生虛位空隙，且木纖維已被徹底切斷了一半。',
-                        tip: '💡 工程真相：原本連續承力的外層纖維被硬生生切斷，所有彎矩都會集中在凹槽直角邊緣（應力集中）。',
-                        cam: { theta: 0.35, phi: 1.32, radius: 195 },
-                        svgLabel: '卡合後截面僅剩 3mm 連通'
+                        pill: '2.切兩段',
+                        badge: '精準量度・零空隙對接',
+                        title: '步驟 2：第 2 根斜撐「從中切兩段」緊密頂接',
+                        desc: '將第 2 根斜撐（深橙色）分成左上、右下兩半段，外端 45° 頂入框角，內端平齊（或按交叉角修磨）緊緊頂貼在主斜撐的左右兩側！',
+                        bullets: [
+                            '把整條待切木條疊在另一條對角線上，同時畫出<strong>外框角位斜線</strong>與<strong>碰到主斜撐邊緣的內端切割線</strong>。',
+                            '照線切出「副桿段 A」與「副桿段 B」兩小段（各多留 1mm 餘量）。',
+                            '用 240 號砂紙逐段試位打磨，直至兩段放入後能<strong>完全頂實外框內角與主斜撐側面</strong>（看 3D 發亮藍色接縫）。',
+                            '在兩段端面與接觸處薄塗百得膠，等 1~3 分鐘半乾後壓入定型。'
+                        ],
+                        check: '✅ 合格標準：兩段副桿連成一直線沒有錯開，端頭與主斜撐之間完全看不到透光縫。',
+                        tip: '⚠️ 千萬別停在這一步！兩段副桿單靠端面頂著主斜撐「受壓很穩，但受拉極易被拉開」，必須接著做步驟 4 的背面補片！',
+                        cam: { theta: 0.25, phi: 1.38, radius: 210 },
+                        svgLabel: '步驟 2：副桿分兩段緊頂主斜撐兩側'
                     },
                     {
-                        title: '步驟 3：力學公式解析 — 為何剛度暴跌 87.5%？',
-                        desc: '正方形截面慣性矩為 I = bh³/12（與厚度三次方成正比）。當厚度 h 從 6mm 減半至 3mm，剛度變成 (1/2)³ = 1/8，即瞬間損失了 87.5% 抗彎與抗挫屈能力！',
-                        tip: '⚠️ 致命位置：斜撐正中央本來就是受壓最容易彎折挫屈的「腹點」，在最危險的地方把木條削薄一半等於自造折痕！',
-                        cam: { theta: 1.08, phi: 1.32, radius: 195 },
-                        svgLabel: '慣性矩暴跌：6³=216 → 3³=27'
+                        pill: '3.查平齊',
+                        badge: '外框 150±5mm 檢核',
+                        title: '步驟 3：壓平檢查兩面完全 6mm 齊整',
+                        desc: '趁補片還沒貼之前，先將整片框格平放桌面檢查：主桿與兩段副桿應處於同一 6mm 平面上，用手背掃過正面完全平滑不刮手。',
+                        bullets: [
+                            '將桁架平壓在桌面，目測側面確認沒有任何一段副桿翹高或凹陷。',
+                            '用尺檢查外框對角線是否相等（確保方框沒變成平行四邊形）。',
+                            '把這面平放靜置 <strong>5 分鐘</strong>讓膠合初步穩固，再輕輕翻到背面準備貼補片。'
+                        ],
+                        check: '✅ 合格標準：從側面看整組交叉呈一條平整的 6mm 直線，絕不超出 150mm 紅線。',
+                        tip: '💡 小提醒：若發現某段切短了超過 1mm 留下大縫，現在趁膠未全硬拆出來重切一小段，比勉強補救好得多。',
+                        cam: { theta: 0.08, phi: 1.48, radius: 205 },
+                        svgLabel: '步驟 3：正面檢核完全 6mm 平齊'
                     },
                     {
-                        title: '步驟 4：施加壓力 — 沿 3mm 切口瞬間折斷！',
-                        desc: '一旦進行初賽 4.85kg 靜力測試或決賽地震台晃動，受壓木條會直接從中央 3mm 脆弱切口處彎折爆裂，導致整層斜撐失效倒塌！',
-                        tip: '🚫 總結：切勿在 6×6mm 桐木條上做半搭接入榫！請改用上方「方法 A」或「方法 B」。',
-                        cam: { theta: 0.62, phi: 1.22, radius: 215 },
-                        svgLabel: '紅區切口處直接斷裂'
-                    }
-                ]
-            },
-            mitre: {
-                verdictText: '📐 斜切接觸面積 +41.4% · 木對木頂緊傳壓',
-                verdictClass: 'bg-amber-950/90 border-amber-500/60 text-amber-300',
-                stats: [
-                    { label: '平切接觸面積', value: '線接觸 (極小)', color: 'text-red-400' },
-                    { label: '45° 斜切面積', value: '50.9 mm²', color: 'text-emerald-400' },
-                    { label: '面積提升幅度', value: '+41.4%', color: 'text-amber-300' }
-                ],
-                steps: [
-                    {
-                        title: '步驟 1：左側 90° 平切硬黏的嚴重缺陷',
-                        desc: '看畫面左側：如果斜撐不斜切、直接 90° 平剪斜靠在角柱上，木條與角柱之間只有「一條極細的尖角線」接觸，兩側留下巨大的紅色三角形空隙！',
-                        tip: '⚠️ 膠水迷思：大會提供的是「百得膠（Pattex 萬能膠）」，屬柔性接觸膠——靠大面積壓合才有力，切忌塗一大坨填補虛位空隙，否則乾後鬆軟且無謂增重。',
-                        cam: { theta: 0.15, phi: 1.48, radius: 185 },
-                        svgLabel: '左：平切尖角空隙 vs 右：斜切準備'
+                        pill: '4.貼補片',
+                        badge: '最關鍵一步：鎖死拉力',
+                        title: '步驟 4：翻到內側背面，橫跨貼上「鎖緊補片」',
+                        desc: '鏡頭已轉到模型內側背面！這塊藍色補片就是把切開的兩段副桿重新「縫合」成一條連續拉力桿的關鍵靈魂。',
+                        bullets: [
+                            '取一段約 <strong>25~30mm 長</strong>的桐木餘料作為補片（新手可<strong>直接用 6×6mm 原厚短木條</strong>免削薄割手；熟手可削薄至 2.5~3mm 減重）。',
+                            '把補片沿著「被切斷的副桿方向」橫跨擺在背面中央，確保兩端各蓋住兩段副桿至少 <strong>10mm</strong>。',
+                            '在補片貼合面及交叉點背面（主桿＋兩段副桿）均勻薄塗百得膠，<strong>靜待 1~3 分鐘半乾</strong>。',
+                            '一次對準用力壓緊 <strong>15 秒</strong>，並確保補片一律位於<strong>模型內側（朝塔心）</strong>。'
+                        ],
+                        check: '✅ 合格標準：補片同時牢牢黏住「副桿 A ＋ 主桿 ＋ 副桿 B」三者，外側表面仍完全平齊美觀。',
+                        tip: '✅ 為何這步必做？百得膠在側面大面積膠合的抗剪強度極高，加上補片後，副桿受拉時力量直接經補片繞過主桿平順傳遞，絕不會從中間拉斷！',
+                        cam: { theta: Math.PI - 0.52, phi: 1.28, radius: 195 },
+                        svgLabel: '步驟 4：內側背面橫跨補片鎖成一體'
                     },
                     {
-                        title: '步驟 2：右側 45° 精準斜切（接觸面積增 41.4%）',
-                        desc: '看畫面右側：將斜撐兩端依夾角斜切 45°，接觸面完全貼合角柱與橫樑（綠色發光面），接觸面積由 36mm² 放大至 50.9mm²（增幅 +41.4%），達到真正的「木對木」頂緊！',
-                        tip: '💡 實作技巧：先用美工刀斜切，再用貼了 240 號砂紙的小木塊輕輕修磨至「不塗膠也能無縫卡入角位」。',
-                        cam: { theta: -0.25, phi: 1.42, radius: 185 },
-                        svgLabel: '45° 斜切面無縫頂緊角位'
-                    },
-                    {
-                        title: '步驟 3：內側加貼角板補片克服端面抗拉弱點',
-                        desc: '斜切能完美傳遞「壓力」，但若斜撐承受「拉力」，木材切口端面吸膠強、抗拉偏弱。在右側角位背面貼上一塊小薄片（藍色），即可將拉力轉化為超強側面剪力黏合！',
-                        tip: '💡 省料妙招：直接利用裁切剩下的廢料短段削薄當角位補片，零額外材料成本！',
-                        cam: { theta: Math.PI + 0.35, phi: 1.35, radius: 185 },
-                        svgLabel: '右側角位背面補片加強抗拉'
-                    },
-                    {
-                        title: '步驟 4：施加軸向壓力對比結果',
-                        desc: '同時對左右兩組施加壓力：左側 90° 平切因為尖角應力集中，柔軟桐木被壓扁並發生滑脫崩開；右側 45° 斜切＋角位補片則紋絲不動，穩定將力量導入角柱！',
-                        tip: '✅ 結論：「編號與切法」表已自動算出每條木條的精準斜切角，製作日務必按角度斜切並用砂紙修平！',
-                        cam: { theta: 0.22, phi: 1.36, radius: 195 },
-                        svgLabel: '壓力下平切滑脫 vs 斜切穩固'
+                        pill: '5.受力驗證',
+                        badge: '外觀與剛度雙贏',
+                        title: '步驟 5：受力驗證與最佳使用位置',
+                        desc: '看 3D 綠色與藍色受力箭頭：壓力由完整主斜撐直接承受並受中央支撐不挫屈，拉力則經背面補片大面積傳遞，強度 100% 且外框完全平齊！',
+                        bullets: [
+                            '<strong>最佳使用位置</strong>：角逐「最佳外觀獎」的外露主面，或鄰近開孔／夾持邊界不想增加太多厚度之處。',
+                            '<strong>新手省時搭配</strong>：如果製作時間緊張，建議<strong>優先用方法 2（背面搭接）</strong>完成大部分格位，只在有需要平齊的格位用方法 3。',
+                            '<strong>切記底線</strong>：無論方法 2 或方法 3，都比「中間挖槽半搭接」強 8 倍以上，絕不要走回頭路挖槽！'
+                        ],
+                        check: '✅ 恭喜掌握全部最佳砌割工法！現在可關閉教學，打開「✂️ 編號與切法」按表備料。',
+                        tip: '📐 最後檢查：所有木條編號表都會顯示每條木條的「淨切長度」與「斜切角度」，記得帶同列印好的 1:1 設計圖及切割墊板前往製作日！',
+                        cam: { theta: 0.55, phi: 1.18, radius: 215 },
+                        svgLabel: '步驟 5：抗壓抗拉雙滿分・剛度 100%'
                     }
                 ]
             }
@@ -5748,7 +5890,7 @@ function renderBlueprintSVG() {
 
         function tutLerp(a, b, t) { return a + (b - a) * t; }
 
-        function openTutorialModal(initialMethod = 'methodA') {
+        function openTutorialModal(initialMethod = 'mitre') {
             const modal = document.getElementById('tutorialModal');
             if (!modal) return;
             modal.classList.remove('hidden');
@@ -5759,7 +5901,7 @@ function renderBlueprintSVG() {
                 tutLastTime = performance.now();
                 requestAnimationFrame(tutAnimateLoop);
             }
-            tutSelectMethod(TUTORIAL_DATA[initialMethod] ? initialMethod : 'methodA');
+            tutSelectMethod(TUTORIAL_DATA[initialMethod] ? initialMethod : 'mitre');
             requestAnimationFrame(tutResizeStage);
             setTimeout(tutResizeStage, 90);
         }
@@ -5916,32 +6058,6 @@ function renderBlueprintSVG() {
                 const a4 = tutCreateArrow(CYAN); a4.position.set(42, -42, -14); a4.rotation.z = -3 * Math.PI / 4;
                 tutParts.arrows.add(a1, a2, a3, a4);
                 tutRoot.add(tutParts.arrows);
-            } else if (methodKey === 'halfLap') {
-                tutParts.frame = tutBuildFrame(); tutRoot.add(tutParts.frame);
-                tutParts.s1Left = new THREE.Group();
-                tutParts.s1Left.add(tutCreatePoly(TUT_D1_BL, 6, -3, M1), tutCreatePoly(TUT_DIAMOND, 3, -3, 0xfca5a5));
-                tutParts.s1Right = new THREE.Group();
-                tutParts.s1Right.add(tutCreatePoly(TUT_D1_TR, 6, -3, M1));
-                tutRoot.add(tutParts.s1Left, tutParts.s1Right);
-
-                tutParts.s2Top = new THREE.Group();
-                tutParts.s2Top.add(tutCreatePoly(TUT_D2_TL, 6, -3, M2), tutCreatePoly(TUT_DIAMOND, 3, 0, 0xfca5a5));
-                tutParts.s2Bot = new THREE.Group();
-                tutParts.s2Bot.add(tutCreatePoly(TUT_D2_BR, 6, -3, M2));
-                tutRoot.add(tutParts.s2Top, tutParts.s2Bot);
-
-                tutParts.wasteFront = tutCreatePoly(TUT_DIAMOND, 3, 0, RED, { transparent: true, opacity: 0.85, edgeColor: 0xffffff });
-                tutParts.wasteBack = tutCreatePoly(TUT_DIAMOND, 3, -3, RED, { transparent: true, opacity: 0.85, edgeColor: 0xffffff });
-                tutRoot.add(tutParts.wasteFront, tutParts.wasteBack);
-
-                tutParts.dangerRing = new THREE.Mesh(new THREE.TorusGeometry(11, 1.3, 12, 32), new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.85 }));
-                tutRoot.add(tutParts.dangerRing);
-
-                tutParts.arrows = new THREE.Group();
-                const a1 = tutCreateArrow(RED); a1.position.set(-40, -40, 10); a1.rotation.z = -Math.PI / 4;
-                const a2 = tutCreateArrow(RED); a2.position.set(40, 40, 10); a2.rotation.z = 3 * Math.PI / 4;
-                tutParts.arrows.add(a1, a2);
-                tutRoot.add(tutParts.arrows);
             } else if (methodKey === 'mitre') {
                 const bg = new THREE.Group(); bg.position.set(-46, -10, 0);
                 const bc = tutCreateBox(8, 86, 8, 0x64748b); bc.position.set(-22, 16, 0);
@@ -5970,6 +6086,7 @@ function renderBlueprintSVG() {
             const expZ = tutExploded ? 16 : 0;
 
             if (tutMethod === 'methodA' && tutParts.diag1) {
+                // 5 steps: 0=主斜撐, 1=切兩段頂接, 2=檢核6mm平齊, 3=背面補片, 4=受力驗證
                 tutParts.diag1.position.z = tutLerp(tutParts.diag1.position.z, 0, 0.14);
                 const s2 = tutStep >= 1;
                 tutParts.diag2A.visible = s2; tutParts.diag2B.visible = s2;
@@ -5983,10 +6100,10 @@ function renderBlueprintSVG() {
                 tutParts.buttA.visible = s2; tutParts.buttB.visible = s2;
                 tutParts.buttA.material.opacity = 0.45 + 0.45 * pulse; tutParts.buttB.material.opacity = 0.45 + 0.45 * pulse;
 
-                const sp = tutStep >= 2;
+                const sp = tutStep >= 3;
                 tutParts.patch.visible = sp;
                 tutParts.patch.position.z = tutLerp(tutParts.patch.position.z, sp ? (-4.3 - expZ * 1.15) : -36, 0.12);
-                const sl = tutStep === 3;
+                const sl = tutStep === 4;
                 tutParts.arrows.visible = sl;
                 if (sl) {
                     const sc = 1 + 0.1 * Math.sin(tutClock * 6);
@@ -6000,14 +6117,22 @@ function renderBlueprintSVG() {
                     tutParts.diag2B.material.color.setHex(0xf59e0b);
                 }
             } else if (tutMethod === 'methodB' && tutParts.diag1) {
+                // 5 steps: 0=單層外框+紅線, 1=裝第1根主斜撐, 2=背面第2根整條, 3=三點百得膠面, 4=受力驗證
                 tutParts.limitPlane.position.z = tutLerp(tutParts.limitPlane.position.z, 3.6 + expZ * 0.9, 0.12);
-                const s2 = tutStep >= 1;
+                const s1 = tutStep >= 1;
+                tutParts.diag1.visible = s1;
+                tutParts.diag1.position.z = tutLerp(tutParts.diag1.position.z, s1 ? 0 : 28, 0.14);
+
+                const s2 = tutStep >= 2;
                 tutParts.diag2.visible = s2;
-                tutParts.diag2.position.z = tutLerp(tutParts.diag2.position.z, s2 ? -expZ : -38, 0.12);
-                tutParts.glueGroup.visible = tutStep >= 2;
-                tutParts.glueGroup.position.z = tutLerp(tutParts.glueGroup.position.z, -expZ * 0.5, 0.12);
+                const gluePeek = (tutStep === 3) ? 5.5 : 0;
+                tutParts.diag2.position.z = tutLerp(tutParts.diag2.position.z, s2 ? -(expZ + gluePeek) : -38, 0.12);
+
+                tutParts.glueGroup.visible = tutStep >= 3;
+                tutParts.glueGroup.position.z = tutLerp(tutParts.glueGroup.position.z, -(expZ + gluePeek) * 0.5, 0.12);
                 tutParts.gluePads.forEach(p => { p.material.opacity = 0.5 + 0.45 * pulse; });
-                const sl = tutStep === 3;
+
+                const sl = tutStep === 4;
                 tutParts.arrows.visible = sl;
                 if (sl) {
                     const sc = 1 + 0.1 * Math.sin(tutClock * 6);
@@ -6018,36 +6143,15 @@ function renderBlueprintSVG() {
                     tutParts.diag1.material.color.setHex(0xe7c17a);
                     tutParts.diag2.material.color.setHex(0xf59e0b);
                 }
-            } else if (tutMethod === 'halfLap' && tutParts.s1Left) {
-                const sw = tutStep === 0;
-                tutParts.wasteFront.visible = sw; tutParts.wasteBack.visible = sw;
-                if (sw) { const pop = 8 + 14 * pulse; tutParts.wasteFront.position.z = pop; tutParts.wasteBack.position.z = -pop; }
-                const sep = (sw ? 14 : 0) + expZ * 0.9;
-                tutParts.s1Left.position.z = tutLerp(tutParts.s1Left.position.z, -sep * 0.5, 0.12);
-                tutParts.s1Right.position.z = tutLerp(tutParts.s1Right.position.z, -sep * 0.5, 0.12);
-                tutParts.s2Top.position.z = tutLerp(tutParts.s2Top.position.z, sep * 0.5, 0.12);
-                tutParts.s2Bot.position.z = tutLerp(tutParts.s2Bot.position.z, sep * 0.5, 0.12);
-                tutParts.dangerRing.visible = tutStep >= 2;
-                tutParts.dangerRing.scale.setScalar(0.92 + 0.2 * pulse);
-                const snap = tutStep === 3;
-                tutParts.arrows.visible = snap;
-                if (snap) {
-                    const amt = Math.max(0, ((Math.sin(tutClock * 3.0) + 1) * 0.5 - 0.25) / 0.75);
-                    tutParts.s1Left.rotation.y = amt * 0.32; tutParts.s1Right.rotation.y = -amt * 0.32;
-                    tutParts.s2Top.rotation.x = amt * 0.22; tutParts.s2Bot.rotation.x = -amt * 0.22;
-                } else {
-                    tutParts.s1Left.rotation.y = tutLerp(tutParts.s1Left.rotation.y, 0, 0.15);
-                    tutParts.s1Right.rotation.y = tutLerp(tutParts.s1Right.rotation.y, 0, 0.15);
-                    tutParts.s2Top.rotation.x = tutLerp(tutParts.s2Top.rotation.x, 0, 0.15);
-                    tutParts.s2Bot.rotation.x = tutLerp(tutParts.s2Bot.rotation.x, 0, 0.15);
-                }
             } else if (tutMethod === 'mitre' && tutParts.badBrace) {
+                // 5 steps: 0=切木對比, 1=45°斜切貼合, 2=百得膠薄塗壓實, 3=背面角板補片, 4=受力驗證
                 tutParts.badGap.material.opacity = 0.4 + 0.5 * pulse;
                 tutParts.goodContact.visible = tutStep >= 1;
+                tutParts.goodContact.material.color.setHex(tutStep === 2 ? 0x38bdf8 : 0x10b981);
                 tutParts.goodContact.material.opacity = 0.55 + 0.45 * pulse;
-                tutParts.cornerPatch.visible = tutStep >= 2;
-                tutParts.cornerPatch.position.z = tutLerp(tutParts.cornerPatch.position.z, tutStep >= 2 ? (-expZ * 0.8) : -28, 0.12);
-                const sl = tutStep === 3;
+                tutParts.cornerPatch.visible = tutStep >= 3;
+                tutParts.cornerPatch.position.z = tutLerp(tutParts.cornerPatch.position.z, tutStep >= 3 ? (-expZ * 0.8) : -28, 0.12);
+                const sl = tutStep === 4;
                 tutParts.badArrow.visible = sl; tutParts.goodArrow.visible = sl;
                 if (sl) {
                     const slip = Math.max(0, Math.sin(tutClock * 3.2));
@@ -6201,89 +6305,131 @@ function renderBlueprintSVG() {
             tutRenderer.setSize(w, h);
         }
 
+        function tutToggleToolsDrawer() {
+            const d = document.getElementById('tutToolsDrawer');
+            const b = document.getElementById('tutBtnTools');
+            if (!d) return;
+            const isHidden = d.classList.toggle('hidden');
+            if (b) {
+                b.classList.toggle('bg-sky-700', !isHidden);
+                b.classList.toggle('text-white', !isHidden);
+                b.classList.toggle('bg-slate-800', isHidden);
+                b.classList.toggle('text-sky-300', isHidden);
+            }
+            requestAnimationFrame(tutResizeStage);
+        }
+
         function tutBuildCrossSectionInnerSVG(methodKey, stepIdx) {
             const bg = `<rect x="0" y="0" width="320" height="116" rx="6" fill="#0b1220" />`;
 
             if (methodKey === 'methodA') {
                 const showButt = stepIdx >= 1;
-                const showPatch = stepIdx >= 2;
-                const showForce = stepIdx === 3;
+                const showPatch = stepIdx >= 3;
+                const showForce = stepIdx === 4;
                 return bg + `
-                    <line x1="16" y1="30" x2="304" y2="30" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4,3" />
-                    <text x="298" y="23" fill="#f87171" font-size="9" text-anchor="end">外框 150mm 平齊線 (絕不凸出)</text>
-                    <rect x="24" y="34" width="24" height="24" fill="#64748b" stroke="#0f172a" />
-                    <rect x="272" y="34" width="24" height="24" fill="#64748b" stroke="#0f172a" />
-                    <rect x="136" y="34" width="48" height="24" fill="${showForce ? '#34d399' : '#e7c17a'}" stroke="#0f172a" stroke-width="1.2" />
-                    <text x="160" y="49" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">主桿 6mm</text>
+                    <line x1="16" y1="26" x2="304" y2="26" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4,3" />
+                    <text x="298" y="19" fill="#f87171" font-size="8.5" text-anchor="end">外框 150mm 平齊紅線 (絕不外凸)</text>
+                    <rect x="24" y="30" width="24" height="24" fill="#64748b" stroke="#0f172a" />
+                    <rect x="272" y="30" width="24" height="24" fill="#64748b" stroke="#0f172a" />
+                    <rect x="136" y="30" width="48" height="24" fill="${showForce ? '#34d399' : '#e7c17a'}" stroke="#0f172a" stroke-width="1.2" />
+                    <text x="160" y="45" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">主桿 6mm</text>
                     ${showButt ? `
-                        <rect x="52" y="34" width="82" height="24" fill="${showForce ? '#34d399' : '#f59e0b'}" stroke="#0f172a" stroke-width="1.2" />
-                        <rect x="186" y="34" width="82" height="24" fill="${showForce ? '#34d399' : '#f59e0b'}" stroke="#0f172a" stroke-width="1.2" />
-                        <line x1="135" y1="32" x2="135" y2="60" stroke="#38bdf8" stroke-width="2.2" />
-                        <line x1="185" y1="32" x2="185" y2="60" stroke="#38bdf8" stroke-width="2.2" />
-                        <text x="93" y="49" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">副桿段 A</text>
-                        <text x="227" y="49" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">副桿段 B</text>
+                        <rect x="52" y="30" width="82" height="24" fill="${showForce ? '#34d399' : '#f59e0b'}" stroke="#0f172a" stroke-width="1.2" />
+                        <rect x="186" y="30" width="82" height="24" fill="${showForce ? '#34d399' : '#f59e0b'}" stroke="#0f172a" stroke-width="1.2" />
+                        <line x1="135" y1="28" x2="135" y2="56" stroke="#38bdf8" stroke-width="2.2" />
+                        <line x1="185" y1="28" x2="185" y2="56" stroke="#38bdf8" stroke-width="2.2" />
+                        <text x="93" y="45" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">副桿段 A</text>
+                        <text x="227" y="45" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">副桿段 B</text>
                     ` : ''}
                     ${showPatch ? `
-                        <rect x="86" y="60" width="148" height="14" rx="2" fill="#38bdf8" fill-opacity="0.88" stroke="#e0f2fe" stroke-width="1.2" />
-                        <text x="160" y="70" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">背面內側薄木補片 (25×6×2.5mm)</text>
+                        <rect x="86" y="56" width="148" height="16" rx="2" fill="#38bdf8" fill-opacity="0.88" stroke="#e0f2fe" stroke-width="1.2" />
+                        <text x="160" y="67" fill="#0f172a" font-size="8.2" font-weight="bold" text-anchor="middle">背面內側補片 (25~30mm 餘料鎖緊)</text>
                     ` : ''}
                     ${showForce ? `
-                        <path d="M56,94 L126,94" stroke="#38bdf8" stroke-width="2.5" />
-                        <polygon points="50,94 60,89 60,99" fill="#38bdf8" />
-                        <path d="M194,94 L264,94" stroke="#38bdf8" stroke-width="2.5" />
-                        <polygon points="270,94 260,89 260,99" fill="#38bdf8" />
-                        <text x="160" y="97" fill="#6ee7b7" font-size="9" font-weight="bold" text-anchor="middle">拉力由補片平順傳遞 · 剛度 100%</text>
-                    ` : `<text x="160" y="99" fill="#94a3b8" font-size="9" text-anchor="middle">方向：上方為模型外側 / 下方為塔心內側</text>`}
+                        <path d="M56,92 L126,92" stroke="#38bdf8" stroke-width="2.5" />
+                        <polygon points="50,92 60,87 60,97" fill="#38bdf8" />
+                        <path d="M194,92 L264,92" stroke="#38bdf8" stroke-width="2.5" />
+                        <polygon points="270,92 260,87 260,97" fill="#38bdf8" />
+                        <text x="160" y="95" fill="#6ee7b7" font-size="8.8" font-weight="bold" text-anchor="middle">拉力由補片平順傳遞 · 剛度 100%</text>
+                    ` : `<text x="160" y="98" fill="#94a3b8" font-size="8.8" text-anchor="middle">方向：上方為模型外側 / 下方為塔心內側</text>`}
                 `;
             }
 
             if (methodKey === 'methodB') {
-                const showD2 = stepIdx >= 1;
-                const showGlue = stepIdx >= 2;
+                const showD1 = stepIdx >= 1;
+                const showD2 = stepIdx >= 2;
+                const showGlue = stepIdx >= 3;
                 return bg + `
-                    <line x1="16" y1="22" x2="304" y2="22" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="4,3" />
-                    <text x="298" y="16" fill="#f87171" font-size="8.5" text-anchor="end">外框 150mm 紅線 (絕不外凸)</text>
-                    <rect x="26" y="26" width="28" height="22" fill="#64748b" stroke="#0f172a" />
-                    <rect x="266" y="26" width="28" height="22" fill="#64748b" stroke="#0f172a" />
-                    <rect x="56" y="26" width="208" height="22" fill="#e7c17a" stroke="#0f172a" />
-                    <text x="40" y="40" fill="#f8fafc" font-size="8" text-anchor="middle">單層框</text>
-                    <text x="280" y="40" fill="#f8fafc" font-size="8" text-anchor="middle">單層框</text>
-                    <text x="160" y="40" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">第 1 根斜撐 (6mm 平齊框內)</text>
+                    <line x1="16" y1="20" x2="304" y2="20" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="4,3" />
+                    <text x="298" y="14" fill="#f87171" font-size="8.5" text-anchor="end">外框 150mm 紅線 (絕不外凸)</text>
+                    <rect x="26" y="24" width="28" height="22" fill="#64748b" stroke="#0f172a" />
+                    <rect x="266" y="24" width="28" height="22" fill="#64748b" stroke="#0f172a" />
+                    <text x="40" y="38" fill="#f8fafc" font-size="8" text-anchor="middle">單層框</text>
+                    <text x="280" y="38" fill="#f8fafc" font-size="8" text-anchor="middle">單層框</text>
+                    ${showD1 ? `
+                        <rect x="56" y="24" width="208" height="22" fill="${stepIdx === 4 ? '#34d399' : '#e7c17a'}" stroke="#0f172a" />
+                        <text x="160" y="38" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">第 1 根斜撐 (6mm 平齊框內)</text>
+                    ` : `<text x="160" y="38" fill="#64748b" font-size="8.5" text-anchor="middle">先在 1:1 圖上拼好單層 6mm 外框</text>`}
                     ${showD2 ? `
-                        <rect x="26" y="52" width="268" height="22" fill="#f59e0b" stroke="#0f172a" />
-                        <text x="160" y="66" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">第 2 根整條不切斷 · 內退 6mm 直接貼背面</text>
+                        <rect x="26" y="51" width="268" height="22" fill="${stepIdx === 4 ? '#38bdf8' : '#f59e0b'}" stroke="#0f172a" />
+                        <text x="160" y="65" fill="#0f172a" font-size="8.3" font-weight="bold" text-anchor="middle">第 2 根整條不切斷 · 內退 6mm 貼背面</text>
                     ` : ''}
                     ${showGlue ? `
-                        <rect x="26" y="47" width="28" height="6" fill="#38bdf8" />
-                        <rect x="136" y="47" width="48" height="6" fill="#38bdf8" />
-                        <rect x="266" y="47" width="28" height="6" fill="#38bdf8" />
-                        <text x="160" y="92" fill="#7dd3fc" font-size="9" font-weight="bold" text-anchor="middle">藍色：左角柱 + 中央 + 右角柱「三點大面積側面膠合」</text>
-                        <text x="160" y="106" fill="#6ee7b7" font-size="8.5" text-anchor="middle">總厚 12mm (距中心 50×50 禁區仍餘 63mm，免造雙層框)</text>
-                    ` : `<text x="160" y="99" fill="#94a3b8" font-size="9" text-anchor="middle">不需雙層外框！直接利用單層角柱內側背面搭接</text>`}
+                        <rect x="26" y="45" width="28" height="6" fill="#38bdf8" />
+                        <rect x="136" y="45" width="48" height="6" fill="#38bdf8" />
+                        <rect x="266" y="45" width="28" height="6" fill="#38bdf8" />
+                        <text x="160" y="91" fill="#7dd3fc" font-size="8.8" font-weight="bold" text-anchor="middle">藍色：左角柱＋中央＋右角柱「三點百得膠壓合」</text>
+                        <text x="160" y="106" fill="#6ee7b7" font-size="8.2" text-anchor="middle">總厚 12mm（全部向內縮，外框完全合規）</text>
+                    ` : `<text x="160" y="98" fill="#94a3b8" font-size="8.8" text-anchor="middle">免雙層外框・免開槽・最配合百得膠側面黏力</text>`}
                 `;
             }
 
-            if (methodKey === 'halfLap') {
-                const showDanger = stepIdx >= 2;
+            // Tab 1 ('mitre'): 5-step beginner basics diagrams
+            if (stepIdx === 0) {
                 return bg + `
-                    <rect x="26" y="24" width="268" height="32" fill="#e7c17a" stroke="#0f172a" />
-                    <rect x="130" y="24" width="60" height="16" fill="#ef4444" fill-opacity="0.35" stroke="#ef4444" stroke-dasharray="3,2" />
-                    <text x="160" y="35" fill="#fca5a5" font-size="8" font-weight="bold" text-anchor="middle">挖走 3mm</text>
-                    <rect x="130" y="40" width="60" height="16" fill="#f59e0b" stroke="#0f172a" />
-                    <text x="160" y="51" fill="#0f172a" font-size="8" font-weight="bold" text-anchor="middle">僅剩 3mm</text>
-                    <text x="76" y="44" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">原厚 6mm</text>
-                    <text x="244" y="44" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">原厚 6mm</text>
-                    ${showDanger ? `
-                        <path d="M130,22 L130,58 M190,22 L190,58" stroke="#ef4444" stroke-width="2" />
-                        <text x="160" y="79" fill="#f87171" font-size="9.5" font-weight="bold" text-anchor="middle">慣性矩 I = bh³/12：6³=216 → 3³=27 (剛度暴跌 87.5%!)</text>
-                        <text x="160" y="98" fill="#fca5a5" font-size="8.5" text-anchor="middle">❌ 腹點最易挫屈位置反而最薄，一壓即沿直角切口劈斷</text>
-                    ` : `<text x="160" y="88" fill="#fca5a5" font-size="9" text-anchor="middle">手工削去 6mm 桐木的一半厚度極易順木紋劈裂</text>`}
+                    <text x="160" y="18" fill="#fbbf24" font-size="9.5" font-weight="bold" text-anchor="middle">🔪 安全切木：多刀輕劃 vs 一刀死力壓扁</text>
+                    <rect x="22" y="36" width="118" height="26" fill="#e7c17a" stroke="#0f172a" />
+                    <line x1="100" y1="26" x2="100" y2="70" stroke="#34d399" stroke-width="2" stroke-dasharray="3,2" />
+                    <text x="80" y="52" fill="#0f172a" font-size="8.5" font-weight="bold" text-anchor="middle">6×6mm 方正</text>
+                    <text x="80" y="82" fill="#6ee7b7" font-size="8.5" font-weight="bold" text-anchor="middle">✅ 輕劃 3~4 刀切斷</text>
+                    <text x="80" y="96" fill="#94a3b8" font-size="7.8" text-anchor="middle">先多留 1~2mm 再用砂紙磨平</text>
+
+                    <line x1="160" y1="26" x2="160" y2="104" stroke="#334155" stroke-dasharray="3,3" />
+                    <path d="M182,36 L252,36 L264,45 L264,53 L252,62 L182,62 Z" fill="#f59e0b" stroke="#0f172a" />
+                    <path d="M266,43 L282,49 L266,55" fill="none" stroke="#ef4444" stroke-width="2" />
+                    <text x="238" y="82" fill="#f87171" font-size="8.5" font-weight="bold" text-anchor="middle">❌ 剪刀／鈍刀一刀壓</text>
+                    <text x="238" y="96" fill="#fca5a5" font-size="7.8" text-anchor="middle">切口壓扁起毛，黏接無力</text>
                 `;
             }
 
-            // mitre comparison
-            const showPatch = stepIdx >= 2;
-            const showFail = stepIdx === 3;
+            if (stepIdx === 2) {
+                return bg + `
+                    <text x="160" y="18" fill="#7dd3fc" font-size="9.5" font-weight="bold" text-anchor="middle">🧴 百得膠（Pattex 萬能膠）黃金 3 步</text>
+                    <rect x="14" y="30" width="88" height="62" rx="6" fill="#0f172a" stroke="#38bdf8" />
+                    <text x="58" y="48" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">① 兩面薄塗</text>
+                    <text x="58" y="64" fill="#cbd5e1" font-size="7.8" text-anchor="middle">兩個接觸面各塗</text>
+                    <text x="58" y="77" fill="#cbd5e1" font-size="7.8" text-anchor="middle">薄薄一層勿堆膠</text>
+
+                    <text x="111" y="64" fill="#94a3b8" font-size="12" text-anchor="middle">→</text>
+
+                    <rect x="118" y="30" width="88" height="62" rx="6" fill="#0f172a" stroke="#f59e0b" />
+                    <text x="162" y="48" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">② 等 1~3 分鐘</text>
+                    <text x="162" y="64" fill="#cbd5e1" font-size="7.8" text-anchor="middle">靜待半乾不黏手</text>
+                    <text x="162" y="77" fill="#cbd5e1" font-size="7.8" text-anchor="middle">(最關鍵一步！)</text>
+
+                    <text x="215" y="64" fill="#94a3b8" font-size="12" text-anchor="middle">→</text>
+
+                    <rect x="222" y="30" width="84" height="62" rx="6" fill="#0f172a" stroke="#10b981" />
+                    <text x="264" y="48" fill="#34d399" font-size="9" font-weight="bold" text-anchor="middle">③ 壓實 10 秒</text>
+                    <text x="264" y="64" fill="#cbd5e1" font-size="7.8" text-anchor="middle">對準一次壓緊</text>
+                    <text x="264" y="77" fill="#cbd5e1" font-size="7.8" text-anchor="middle">靜置 15 分鐘定型</text>
+
+                    <text x="160" y="108" fill="#94a3b8" font-size="8" text-anchor="middle">切忌濕膠直接硬黏或用厚膠填補空隙</text>
+                `;
+            }
+
+            const showPatch = stepIdx >= 3;
+            const showFail = stepIdx === 4;
             return bg + `
                 <line x1="160" y1="10" x2="160" y2="106" stroke="#334155" stroke-width="1" stroke-dasharray="3,3" />
                 <text x="80" y="18" fill="#f87171" font-size="9" font-weight="bold" text-anchor="middle">❌ 左：90° 平切 (尖角空隙)</text>
@@ -6301,48 +6447,58 @@ function renderBlueprintSVG() {
                 <polygon points="196,76 216,76 286,28 274,18 196,56" fill="${showFail ? '#34d399' : '#e7c17a'}" stroke="#0f172a" />
                 <polyline points="196,56 196,76 216,76" fill="none" stroke="#10b981" stroke-width="3" />
                 ${showPatch ? `<polygon points="184,88 228,88 184,44" fill="#38bdf8" fill-opacity="0.45" stroke="#7dd3fc" stroke-width="1.2" />` : ''}
-                <text x="244" y="105" fill="#6ee7b7" font-size="8" text-anchor="middle">${showPatch ? '面貼合 50.9mm² + 背面角板' : '木對木頂緊 (50.9mm²)'}</text>
+                <text x="244" y="105" fill="#6ee7b7" font-size="8" text-anchor="middle">${showPatch ? '面貼合 50.9mm² + 內側補片' : '木對木頂緊 (50.9mm²)'}</text>
             `;
         }
 
         function tutSelectMethod(methodKey) {
-            if (!TUTORIAL_DATA[methodKey]) return;
+            if (!TUTORIAL_DATA[methodKey]) methodKey = 'mitre';
             tutStopAutoPlay();
             tutMethod = methodKey;
             tutStep = 0;
             tutExploded = false;
 
             const activeClasses = {
-                methodA: 'bg-emerald-600 text-white border-emerald-400 shadow',
+                mitre:   'bg-amber-600 text-white border-amber-400 shadow',
                 methodB: 'bg-sky-600 text-white border-sky-400 shadow',
-                halfLap: 'bg-red-600 text-white border-red-400 shadow',
-                mitre:   'bg-amber-600 text-white border-amber-400 shadow'
+                methodA: 'bg-emerald-600 text-white border-emerald-400 shadow'
             };
 
-            ['methodA', 'methodB', 'halfLap', 'mitre'].forEach(k => {
-                const btn = tutEl('tutTab-' + k, 'tut-tab-' + k, 'btnTut-' + k);
+            ['mitre', 'methodB', 'methodA'].forEach(k => {
+                const btn = tutEl('tut-tab-' + k, 'tutTab-' + k);
                 if (!btn) return;
-                btn.className = `px-2.5 py-1.5 rounded-lg border text-[11px] sm:text-xs font-semibold transition whitespace-nowrap ${
+                btn.className = `px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
                     k === methodKey
                         ? activeClasses[k]
-                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                        : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700'
                 }`;
             });
 
             const data = TUTORIAL_DATA[methodKey];
-            const verdict = tutEl('tutVerdictBadge', 'tut-verdict-badge', 'tutVerdict', 'tut-verdict');
+            const verdict = tutEl('tutVerdictBadge');
             if (verdict) {
                 verdict.innerText = data.verdictText;
-                verdict.className = `px-2.5 py-1 rounded-lg border text-[11px] font-bold ${data.verdictClass}`;
+                verdict.className = `hidden sm:block absolute top-2.5 left-2.5 max-w-[58%] px-2.5 py-1 rounded-lg border text-[10px] sm:text-[11px] font-bold shadow-lg pointer-events-none ${data.verdictClass}`;
             }
 
-            const statsBox = tutEl('tutStatsGrid', 'tutStats', 'tut-stats', 'tutMetricGrid');
+            const statsBox = tutEl('tutMethodStats', 'tutStatsGrid');
             if (statsBox) {
                 statsBox.innerHTML = data.stats.map(st => `
-                    <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-center">
+                    <div class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-center">
                         <div class="text-[10px] text-slate-400">${st.label}</div>
-                        <div class="text-xs font-bold font-mono ${st.color}">${st.value}</div>
+                        <div class="text-[11px] font-bold font-mono ${st.color}">${st.value}</div>
                     </div>
+                `).join('');
+            }
+
+            // Build step pills dynamically for this method
+            const pillsBox = document.getElementById('tutStepPills');
+            if (pillsBox) {
+                pillsBox.style.gridTemplateColumns = `repeat(${data.steps.length}, minmax(0, 1fr))`;
+                pillsBox.innerHTML = data.steps.map((sItem, idx) => `
+                    <button onclick="tutGoToStep(${idx})" id="tut-step-btn-${idx}" class="py-1.5 px-1 rounded-lg border text-[10px] sm:text-[11px] font-semibold transition truncate">
+                        ${sItem.pill || ('步驟 ' + (idx + 1))}
+                    </button>
                 `).join('');
             }
 
@@ -6357,46 +6513,65 @@ function renderBlueprintSVG() {
             tutStep = Math.max(0, Math.min(total - 1, stepIdx));
             const st = data.steps[tutStep];
 
-            const titleEl = tutEl('tutStepTitle', 'tut-step-title');
-            const descEl = tutEl('tutStepDesc', 'tut-step-desc');
-            const tipEl = tutEl('tutStepTip', 'tut-step-tip');
-            const cntEl = tutEl('tutStepCounter', 'tutStepBadge', 'tut-step-counter', 'tutStepNum');
-            const dotsEl = tutEl('tutStepDots', 'tut-step-dots', 'tutProgressDots');
-            const lblEl = tutEl('tutSvgLabel', 'tut-svg-label', 'tutDiagramLabel');
-            const svgEl = tutEl('tutCrossSectionSvg', 'tutSectionSvg', 'tutDiagramSvg', 'tut-svg', 'tutSvgContainer');
+            const titleEl = tutEl('tutStepTitle');
+            const badgeEl = tutEl('tutStepKeyBadge');
+            const descEl = tutEl('tutStepDesc');
+            const bulletsEl = tutEl('tutStepBullets');
+            const checkEl = tutEl('tutStepCheckBox');
+            const tipEl = tutEl('tutStepTipBox', 'tutStepTip');
+            const cntEl = tutEl('tutStepTag', 'tutStepCounter');
+            const lblEl = tutEl('tutSvgViewLabel', 'tutSvgLabel');
+            const svgEl = tutEl('tutCrossSectionSvg');
 
             if (titleEl) titleEl.innerText = st.title;
+            if (badgeEl) badgeEl.innerText = st.badge || '步驟重點';
             if (descEl) descEl.innerText = st.desc;
-            if (tipEl) tipEl.innerText = st.tip;
+            if (bulletsEl) {
+                bulletsEl.innerHTML = (st.bullets || []).map((b, i) => `
+                    <li class="flex items-start gap-2">
+                        <span class="shrink-0 w-4 h-4 mt-0.5 rounded-full bg-sky-500/20 border border-sky-500/50 text-sky-300 text-[10px] font-mono font-bold flex items-center justify-center">${i + 1}</span>
+                        <span>${b}</span>
+                    </li>
+                `).join('');
+            }
+            if (checkEl) {
+                checkEl.innerText = st.check || '';
+                checkEl.classList.toggle('hidden', !st.check);
+            }
+            if (tipEl) {
+                tipEl.innerText = st.tip || '';
+                tipEl.classList.toggle('hidden', !st.tip);
+            }
             if (cntEl) cntEl.innerText = `步驟 ${tutStep + 1} / ${total}`;
             if (lblEl) lblEl.innerText = st.svgLabel || '';
 
-            if (dotsEl) {
-                dotsEl.innerHTML = data.steps.map((_, idx) => `
-                    <button onclick="tutGoToStep(${idx})" class="h-2 rounded-full transition-all ${
-                        idx === tutStep ? 'w-6 bg-sky-400' : 'w-2 bg-slate-600 hover:bg-slate-400'
-                    }" title="跳至步驟 ${idx + 1}"></button>
-                `).join('');
+            // Highlight active step pill
+            for (let i = 0; i < total; i++) {
+                const pb = document.getElementById('tut-step-btn-' + i);
+                if (!pb) continue;
+                if (i === tutStep) {
+                    pb.className = 'tut-step-pill-active py-1.5 px-1 rounded-lg border text-[10px] sm:text-[11px] font-bold transition truncate';
+                } else if (i < tutStep) {
+                    pb.className = 'py-1.5 px-1 rounded-lg bg-emerald-950/50 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900/50 text-[10px] sm:text-[11px] font-medium transition truncate';
+                } else {
+                    pb.className = 'py-1.5 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] sm:text-[11px] font-medium transition truncate';
+                }
             }
 
             if (svgEl) {
                 const inner = tutBuildCrossSectionInnerSVG(tutMethod, tutStep);
-                if (svgEl.tagName.toLowerCase() === 'svg') {
-                    svgEl.setAttribute('viewBox', '0 0 320 116');
-                    svgEl.innerHTML = inner;
-                } else {
-                    svgEl.innerHTML = `<svg viewBox="0 0 320 116" class="w-full h-full">${inner}</svg>`;
-                }
+                svgEl.setAttribute('viewBox', '0 0 320 116');
+                svgEl.innerHTML = inner;
             }
 
-            const prevBtn = tutEl('tutBtnPrev', 'tut-btn-prev');
-            const nextBtn = tutEl('tutBtnNext', 'tut-btn-next');
+            const prevBtn = tutEl('tutBtnPrev');
+            const nextBtn = tutEl('tutBtnNext');
             if (prevBtn) prevBtn.disabled = (tutStep === 0);
             if (nextBtn) nextBtn.disabled = (tutStep === total - 1);
 
-            const expBtn = tutEl('tutBtnExplode', 'tut-btn-explode', 'btnTutExplode');
+            const expBtn = tutEl('tutBtnExplode');
             if (expBtn) {
-                expBtn.innerText = tutExploded ? '🧲 還原組裝' : '💥 爆炸拆解';
+                expBtn.innerText = tutExploded ? '🧲 還原組裝' : '💥 拆解透視';
             }
 
             tutCamGoal = { ...st.cam };
@@ -6419,9 +6594,9 @@ function renderBlueprintSVG() {
 
         function tutToggleExplode() {
             tutExploded = !tutExploded;
-            const expBtn = tutEl('tutBtnExplode', 'tut-btn-explode', 'btnTutExplode');
+            const expBtn = tutEl('tutBtnExplode');
             if (expBtn) {
-                expBtn.innerText = tutExploded ? '🧲 還原組裝' : '💥 爆炸拆解';
+                expBtn.innerText = tutExploded ? '🧲 還原組裝' : '💥 拆解透視';
                 expBtn.classList.toggle('bg-amber-600', tutExploded);
                 expBtn.classList.toggle('text-white', tutExploded);
             }
@@ -6432,8 +6607,8 @@ function renderBlueprintSVG() {
                 clearInterval(tutAutoTimer);
                 tutAutoTimer = null;
             }
-            const btn = tutEl('tutBtnAuto', 'tut-btn-auto', 'btnTutAuto', 'tutBtnPlay');
-            if (btn) btn.innerText = '▶ 自動演示';
+            const btn = tutEl('tutBtnAutoPlay', 'tutBtnAuto');
+            if (btn) btn.innerText = '▶ 自動播放';
         }
 
         function tutToggleAutoPlay() {
@@ -6441,12 +6616,12 @@ function renderBlueprintSVG() {
                 tutStopAutoPlay();
                 return;
             }
-            const btn = tutEl('tutBtnAuto', 'tut-btn-auto', 'btnTutAuto', 'tutBtnPlay');
-            if (btn) btn.innerText = '⏸ 暫停演示';
+            const btn = tutEl('tutBtnAutoPlay', 'tutBtnAuto');
+            if (btn) btn.innerText = '⏸ 暫停播放';
             tutAutoTimer = setInterval(() => {
-                const total = TUTORIAL_DATA[tutMethod]?.steps.length || 4;
+                const total = TUTORIAL_DATA[tutMethod]?.steps.length || 5;
                 tutGoToStep((tutStep + 1) % total);
-            }, 3800);
+            }, 5000);
         }
 
         function tutSetCamPreset(preset) {
