@@ -481,7 +481,7 @@
                     </p>
                     <div class="bg-slate-950 p-2 rounded-lg border border-slate-800 space-y-1 font-mono text-[11px]">
                         <div class="flex justify-between">
-                            <span class="text-slate-400">掛載點下墜 (925mm):</span>
+                            <span id="prelim-defl-label" class="text-slate-400">掛載點下墜 (925mm):</span>
                             <span id="prelim-deflection" class="text-emerald-400 font-bold">0.00 mm</span>
                         </div>
                         <div class="flex justify-between">
@@ -1362,6 +1362,8 @@
             if (noteEl) {
                 noteEl.innerText = `← 底座 0mm (初賽夾持區 0~300mm) ······· 掛載點 ${loadY}mm (50×50孔) ··· 頂部 ${H}mm →`;
             }
+            const pdl = document.getElementById('prelim-defl-label');
+            if (pdl) pdl.innerText = `掛載點下墜 (${loadY}mm):`;
 
             const qSec = document.getElementById('quickSectionButtons');
             if (qSec) {
@@ -1819,12 +1821,14 @@
             });
 
             if (type === 'warren_truss' || type === 'x_brace_pro') {
-                // 3. Intermediate Horizontal Rings
+                // 3. Intermediate Horizontal Rings (double-layer Left/Right portal beams at 400 & 700mm in x_brace_pro for max 60mm/2Hz Z-axis seismic resistance)
                 levels.forEach(y => {
                     if (y === 0 || y === H) return;
                     for (let k = 0; k < 4; k++) {
                         const nextK = (k + 1) % 4;
-                        addStickBetweenCoords({ x: c[k].x, y, z: c[k].z }, { x: c[nextK].x, y, z: c[nextK].z }, 1);
+                        const isSideBeam = (k === 1 || k === 3);
+                        const beamLayers = (type === 'x_brace_pro' && isSideBeam && (y === 400 || y === 700)) ? 2 : 1;
+                        addStickBetweenCoords({ x: c[k].x, y, z: c[k].z }, { x: c[nextK].x, y, z: c[nextK].z }, beamLayers);
                     }
                 });
 
@@ -3435,9 +3439,9 @@ function renderBlueprintSVG() {
             const spanH = model.nodes.length ? (maxY - minY) : 0;
             const spanD = model.nodes.length ? (maxZ - minZ) : 0;
             const dimsOk = model.sticks.length > 0 &&
-                Math.abs(spanW - SPEC.W) <= 5.5 &&
-                Math.abs(spanD - SPEC.D) <= 5.5 &&
-                Math.abs(spanH - SPEC.H) <= 5.5;
+                Math.abs(spanW - SPEC.W) <= 5.05 &&
+                Math.abs(spanD - SPEC.D) <= 5.05 &&
+                Math.abs(spanH - SPEC.H) <= 5.05;
 
             // Graph connectivity from base to top
             let connectedToTop = false;
@@ -3515,7 +3519,7 @@ function renderBlueprintSVG() {
                 {
                     ok: shaftOk,
                     title: `初賽 50×50mm 鐵鏈孔 (${chainYMin}~${chainYMax}mm)`,
-                    detail: shaftOk ? '左/右面 900~950mm 垂直貫穿孔暢通（圖號002）' : `左/右面 ${chainYMin}~${chainYMax}mm 中央 50×50 鐵鏈孔被阻擋！`
+                    detail: shaftOk ? `左/右面 ${chainYMin}~${chainYMax}mm 垂直貫穿孔暢通（圖號002）` : `左/右面 ${chainYMin}~${chainYMax}mm 中央 50×50 鐵鏈孔被阻擋！`
                 },
                 {
                     ok: sideHoleOk,
@@ -4593,7 +4597,7 @@ function renderBlueprintSVG() {
                         const overlapLen = Math.round((L + 4) * 10) / 10;
                         netCutLen = overlapLen;
                         tutorialMethod = 'methodB';
-                        cutGuide = `【推薦方法B】整條不切斷，略加長至 ${overlapLen.toFixed(1)}mm 向內退 6mm 直接貼在單層方框與 ${rec.crossPartnerCode} 背面（免雙層框、免斜切）；或【方法A】從中切兩段斜切 ${ang.toFixed(1)}° 頂接＋背面貼 25mm 薄補片。${doubleNote}`;
+                        cutGuide = `【新手首選：背面搭接】整條不切斷，略加長至 ${overlapLen.toFixed(1)}mm 向內退 6mm 直接百得膠壓貼於單層框與 ${rec.crossPartnerCode} 背面（最易最穩）；或【進階平齊：一通兩斷＋補片】從中切兩段斜切 ${ang.toFixed(1)}° 頂接＋背面貼 25mm 補片。${doubleNote}`;
                     } else if (rec.crossRole === 'x_split') {
                         role = 'X斜撐・中心對接段';
                         cutType = 'x_split';
@@ -5211,14 +5215,40 @@ function renderBlueprintSVG() {
                     ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
                     ctx.fillRect(boxX + padL, boxY + padT, 300 * scaleU, plotH);
                 }
-                if ((planeKey === 'left' || planeKey === 'right') && SPEC.H >= 700) {
-                    const holeV = (maxV - 120) / 2;
-                    ctx.fillStyle = 'rgba(239, 68, 68, 0.10)';
-                    ctx.fillRect(boxX + padL + 425 * scaleU, boxY + padT + holeV * scaleV, 250 * scaleU, 120 * scaleV);
-                    ctx.strokeStyle = '#ef4444';
-                    ctx.setLineDash([5, 3]);
-                    ctx.strokeRect(boxX + padL + 425 * scaleU, boxY + padT + holeV * scaleV, 250 * scaleU, 120 * scaleV);
+                // Prelim load centerline (y = H - 275 = 925mm per Drawing 002)
+                if (SPEC.H >= 350) {
+                    const loadX = boxX + padL + Math.max(320, SPEC.H - 275) * scaleU;
+                    ctx.strokeStyle = '#d97706';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(loadX, boxY + padT);
+                    ctx.lineTo(loadX, boxY + padT + plotH);
+                    ctx.stroke();
                     ctx.setLineDash([]);
+                }
+                if (planeKey === 'left' || planeKey === 'right') {
+                    // Prelim 50x50mm transverse chain hole (900..950mm)
+                    if (SPEC.H >= 350) {
+                        const cU0 = SPEC.H - 300;
+                        const cV0 = (maxV - 50) / 2;
+                        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+                        ctx.fillRect(boxX + padL + cU0 * scaleU, boxY + padT + cV0 * scaleV, 50 * scaleU, 50 * scaleV);
+                        ctx.strokeStyle = '#d97706';
+                        ctx.setLineDash([4, 2]);
+                        ctx.strokeRect(boxX + padL + cU0 * scaleU, boxY + padT + cV0 * scaleV, 50 * scaleU, 50 * scaleV);
+                        ctx.setLineDash([]);
+                    }
+                    // Final 120x250mm open space (425..675mm)
+                    if (SPEC.H >= 700) {
+                        const holeV = (maxV - 120) / 2;
+                        ctx.fillStyle = 'rgba(239, 68, 68, 0.10)';
+                        ctx.fillRect(boxX + padL + 425 * scaleU, boxY + padT + holeV * scaleV, 250 * scaleU, 120 * scaleV);
+                        ctx.strokeStyle = '#ef4444';
+                        ctx.setLineDash([5, 3]);
+                        ctx.strokeRect(boxX + padL + 425 * scaleU, boxY + padT + holeV * scaleV, 250 * scaleU, 120 * scaleV);
+                        ctx.setLineDash([]);
+                    }
                 }
 
                 // Outer frame outline
@@ -5352,7 +5382,7 @@ function renderBlueprintSVG() {
             ctx.fillRect(26, 956, 1548, 98);
             ctx.fillStyle = '#0f172a';
             ctx.font = 'bold 15px sans-serif';
-            ctx.fillText('實作提醒：1) 雙層木條請向模型內側重疊黏合，確保外寬不超 150±5mm；2) 製作日可列印本圖作 1:1 參考圖紙。', 48, 990);
+            ctx.fillText('實作提醒：1) 雙層木條向內側黏合不超 150±5mm；2) 百得膠請兩面薄塗等半乾再壓實 10 秒；3) 左/右面須留 400~700mm 開口及 900~950mm 鐵鏈孔。', 48, 990);
             ctx.font = '14px sans-serif';
             ctx.fillStyle = '#475569';
             ctx.fillText('組員簽署：______________________    指導老師審閱：______________________    模擬器版本：2026 專業工程版', 48, 1026);
