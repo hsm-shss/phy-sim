@@ -35,6 +35,56 @@
             background: #64748b;
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
+<style>
+/* phy-sim clip fix: photoelectric */
+@media (max-width: 900px) {
+  body {
+    height: auto !important;
+    min-height: 100vh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  main.flex-1.flex {
+    flex-direction: column !important;
+    overflow: visible !important;
+  }
+  main.flex-1.flex > .flex-1.relative {
+    width: 100% !important;
+    min-height: 420px;
+    height: 58vh;
+    flex: none !important;
+  }
+  aside.w-96 {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+</style>
+
 </head>
 
 <body class="bg-slate-900 text-slate-100 h-screen flex flex-col overflow-hidden relative">
@@ -50,7 +100,7 @@
     </div>
 
     <!-- Header -->
-    <header class="bg-slate-800 border-b border-slate-700 p-4 flex items-center justify-between shrink-0">
+    <header class="bg-slate-800 border-b border-slate-700 p-4 flex items-center justify-between shrink-0"><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
         <div class="flex items-center gap-3">
             <div
                 class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/20">

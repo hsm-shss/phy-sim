@@ -27,7 +27,7 @@
 
         header {
             width: 100%;
-            max-width: 1200px;
+            max-width: min(1200px, 100%);
             position: relative;
             margin-bottom: 10px;
         }
@@ -68,7 +68,7 @@
             gap: 20px;
             justify-content: center;
             width: 100%;
-            max-width: 1200px;
+            max-width: min(1200px, 100%);
         }
 
         /* Simulation Area */
@@ -173,10 +173,44 @@
             header { padding-right: 72px; }
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+
+/* phy-sim root box */
+html, body { max-width: 100%; box-sizing: border-box; }
+*, *:before, *:after { box-sizing: inherit; }
+/* phy-sim overflow fix */
+@media (max-width: 900px) {
+  body { padding: 8px !important; align-items: stretch !important; }
+  header, .container { max-width: 100% !important; width: 100% !important; }
+  .sim-panel, .controls, .control-group { min-width: 0 !important; width: 100% !important; flex: 1 1 100% !important; }
+  .controls { grid-template-columns: 1fr !important; }
+  .lang-toggle { position: static !important; justify-content: center; margin-bottom: 8px; }
+  canvas#simCanvas { max-width: 100% !important; height: auto !important; }
+}
+
+</style>
 </head>
 <body>
 
-    <header>
+    <header><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
         <h1 data-i18n="headerTitle">Vertical Motion &amp; Parachute Simulator</h1>
         <div class="lang-toggle" aria-label="Language selector">
             <button type="button" class="lang-btn" data-lang="en-US">EN</button>
@@ -188,7 +222,7 @@
 
         <!-- Left Side: Simulation & Controls -->
         <div class="sim-panel">
-            <canvas id="simCanvas" width="400" height="500"></canvas>
+            <canvas id="simCanvas" width="400" height="500" style="width:100%;max-width:400px;height:auto"></canvas>
 
             <div class="legend">
                 <div class="legend-item"><div class="dot" style="background:red;"></div><span data-i18n="legendGravity">Gravity (Fg)</span></div>

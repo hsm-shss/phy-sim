@@ -35,22 +35,33 @@
             border-radius: 2px;
         }
     </style>
+<style>
+.phy-sim-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #60a5fa;border-radius:10px;color:#93c5fd;background:rgba(15,23,42,.75);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;z-index:60}
+html,body{max-width:100%;overflow-x:hidden}
+/* reflection responsive header */
+@media (max-width: 640px) {
+  header h1[data-i18n="headerTitle"] { font-size: 0.95rem; line-height: 1.25; }
+}
+</style>
 </head>
 <body class="bg-slate-900 text-slate-200 font-sans h-screen flex flex-col overflow-hidden relative">
 
-    <header class="bg-slate-800 border-b border-slate-700 p-4 shadow-md z-10 flex justify-between items-center shrink-0">
-        <div class="flex items-center gap-3">
-            <i class="fa-solid fa-lightbulb text-yellow-400 text-xl"></i>
-            <h1 class="text-xl font-bold tracking-wide text-white" data-i18n="headerTitle">Physics Lab: Reflection of Light</h1>
-        </div>
-        <div class="flex items-center gap-3">
-            <div class="flex gap-2">
-                <button type="button" data-lang-switch="en-US" class="px-3 py-1 text-xs font-semibold border border-slate-600 rounded-full bg-white/70 text-slate-700 hover:bg-white hover:text-slate-900 transition" data-i18n="languageButtonEnglish">EN</button>
-                <button type="button" data-lang-switch="zh-HK" class="px-3 py-1 text-xs font-semibold border border-slate-600 rounded-full bg-white/70 text-slate-700 hover:bg-white hover:text-slate-900 transition" data-i18n="languageButtonChinese">繁</button>
+    <header class="bg-slate-800 border-b border-slate-700 p-3 sm:p-4 shadow-md z-10 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                <i class="fa-solid fa-lightbulb text-yellow-400 text-xl shrink-0"></i>
+                <h1 class="text-base sm:text-xl font-bold tracking-wide text-white min-w-0 break-words leading-snug" data-i18n="headerTitle">Physics Lab: Reflection of Light</h1>
+                <a href="../index.html" class="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-blue-400 text-blue-200 hover:bg-slate-700 text-sm font-bold whitespace-nowrap shrink-0">← 返回主頁</a>
             </div>
-            <button id="reset-button" class="bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm px-3 py-1.5 rounded transition flex items-center gap-2">
-                <i class="fa-solid fa-rotate-right"></i> <span data-i18n="resetButton">Reset</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+                <div class="flex gap-2">
+                    <button type="button" data-lang-switch="en-US" class="px-3 py-1 text-xs font-semibold border border-slate-600 rounded-full bg-white/70 text-slate-700 hover:bg-white hover:text-slate-900 transition" data-i18n="languageButtonEnglish">EN</button>
+                    <button type="button" data-lang-switch="zh-HK" class="px-3 py-1 text-xs font-semibold border border-slate-600 rounded-full bg-white/70 text-slate-700 hover:bg-white hover:text-slate-900 transition" data-i18n="languageButtonChinese">繁</button>
+                </div>
+                <button id="reset-button" class="bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm px-3 py-1.5 rounded transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-rotate-right"></i> <span data-i18n="resetButton">Reset</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -89,6 +100,7 @@
                         <div class="text-center">
                             <div class="text-xs text-slate-400 mb-1" data-i18n="reflectionLabel">Angle of reflection (θᵣ)</div>
                             <div class="text-2xl font-mono font-bold text-blue-400" id="angle-reflection">0°</div>
+                    <p id="mirror-side-status" class="text-xs text-amber-300 mt-2 leading-snug"></p>
                         </div>
                     </div>
                     <div class="mt-3 text-center text-xs text-slate-500 italic" data-i18n="validationText">
@@ -267,7 +279,7 @@
             setLanguage(initialLang, true);
         }
 
-        let state = {
+        window.state = {
             lightSource: { x: 100, y: 100, radius: 15, isDragging: false },
             mirror: { x: 0, y: 0, length: 200, angleDeg: 0, width: 10, isDragging: false },
             rayTarget: { x: 0, y: 0 },
@@ -352,44 +364,69 @@
             const p1 = { x: state.mirror.x - dx, y: state.mirror.y - dy };
             const p2 = { x: state.mirror.x + dx, y: state.mirror.y + dy };
 
+            // Front-face normal (reflective side). Canvas y grows downward, so angle 0 fronts upward (toward typical light).
+            // Hatch is drawn opposite the normal (back / wall side).
+            const nx = Math.sin(angleRad);
+            const ny = -Math.cos(angleRad);
+
             const dirVector = {
                 x: state.mirror.x - state.lightSource.x,
                 y: state.mirror.y - state.lightSource.y
             };
-            const len = Math.sqrt(dirVector.x**2 + dirVector.y**2);
+            const len = Math.sqrt(dirVector.x ** 2 + dirVector.y ** 2) || 1;
             const normalizedDir = { x: dirVector.x / len, y: dirVector.y / len };
 
             state.intersection = getIntersection(state.lightSource, normalizedDir, p1, p2);
 
+            const statusEl = document.getElementById('mirror-side-status');
+
             if (state.intersection) {
-                let nx = -Math.sin(angleRad);
-                let ny = Math.cos(angleRad);
-                const dot = normalizedDir.x * nx + normalizedDir.y * ny;
-                if (dot > 0) {
-                    nx = -nx;
-                    ny = -ny;
+                const toLightX = state.lightSource.x - state.intersection.x;
+                const toLightY = state.lightSource.y - state.intersection.y;
+                const side = toLightX * nx + toLightY * ny;
+                const onFront = side > 1e-6;
+                const onBack = side < -1e-6;
+
+                if (onFront) {
+                    const dotInc = -(normalizedDir.x * nx + normalizedDir.y * ny);
+                    const clamped = Math.max(-1, Math.min(1, dotInc));
+                    const incAngleDeg = toDeg(Math.acos(clamped));
+                    const reflectX = normalizedDir.x - 2 * (normalizedDir.x * nx + normalizedDir.y * ny) * nx;
+                    const reflectY = normalizedDir.y - 2 * (normalizedDir.x * nx + normalizedDir.y * ny) * ny;
+
+                    ui.incidenceAngle.textContent = incAngleDeg.toFixed(1) + "°";
+                    ui.reflectionAngle.textContent = incAngleDeg.toFixed(1) + "°";
+                    if (statusEl) statusEl.textContent = "";
+
+                    state.calc = {
+                        p1, p2,
+                        normal: { x: nx, y: ny },
+                        reflectDir: { x: reflectX, y: reflectY },
+                        incAngleDeg,
+                        absorbed: false
+                    };
+                } else {
+                    // Back / edge: absorb. Ray must not reflect or continue through the wall.
+                    ui.incidenceAngle.textContent = "--";
+                    ui.reflectionAngle.textContent = "--";
+                    if (statusEl) {
+                        statusEl.textContent = onBack
+                            ? "背面（陰影面）吸收光線：唔會反射，亦唔會穿牆。"
+                            : "";
+                    }
+                    state.calc = {
+                        p1, p2,
+                        normal: { x: nx, y: ny },
+                        reflectDir: null,
+                        incAngleDeg: null,
+                        absorbed: true
+                    };
                 }
-
-                const dotInc = -(normalizedDir.x * nx + normalizedDir.y * ny);
-                const incAngleRad = Math.acos(dotInc);
-                const incAngleDeg = toDeg(incAngleRad);
-
-                const reflectX = normalizedDir.x - 2 * (normalizedDir.x * nx + normalizedDir.y * ny) * nx;
-                const reflectY = normalizedDir.y - 2 * (normalizedDir.x * nx + normalizedDir.y * ny) * ny;
-
-                ui.incidenceAngle.textContent = incAngleDeg.toFixed(1) + "°";
-                ui.reflectionAngle.textContent = incAngleDeg.toFixed(1) + "°";
-
-                state.calc = {
-                    p1, p2,
-                    normal: { x: nx, y: ny },
-                    reflectDir: { x: reflectX, y: reflectY },
-                    incAngleDeg
-                };
             } else {
-                state.calc = { p1, p2, normal: null };
+                state.calc = { p1, p2, normal: { x: nx, y: ny }, reflectDir: null, absorbed: false };
                 ui.incidenceAngle.textContent = "--";
                 ui.reflectionAngle.textContent = "--";
+                if (statusEl) statusEl.textContent = "";
             }
         }
 
@@ -397,7 +434,7 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawGrid();
 
-            const { p1, p2, normal, reflectDir, incAngleDeg } = state.calc || {};
+            const { p1, p2, normal, reflectDir, incAngleDeg, absorbed } = state.calc || {};
 
             ctx.shadowBlur = 10;
             ctx.shadowColor = 'rgba(59, 130, 246, 0.5)';
@@ -435,13 +472,19 @@
             if (state.intersection) {
                 const hit = state.intersection;
 
+                // Incident ray always stops at the mirror — never continues through the wall
                 ctx.beginPath();
                 ctx.moveTo(state.lightSource.x, state.lightSource.y);
                 ctx.lineTo(hit.x, hit.y);
-                ctx.strokeStyle = '#facc15';
+                ctx.strokeStyle = absorbed ? 'rgba(250, 204, 21, 0.55)' : '#facc15';
                 ctx.lineWidth = 3;
                 ctx.stroke();
-                drawArrow(state.lightSource, hit, '#facc15');
+                drawArrow(state.lightSource, hit, absorbed ? 'rgba(250, 204, 21, 0.7)' : '#facc15');
+
+                ctx.fillStyle = absorbed ? '#f97316' : '#fde68a';
+                ctx.beginPath();
+                ctx.arc(hit.x, hit.y, 5, 0, Math.PI * 2);
+                ctx.fill();
 
                 if (ui.showNormal.checked && normal) {
                     const normalLen = 80;
@@ -457,26 +500,34 @@
                     ctx.fillText('N', hit.x + normal.x * (normalLen+10), hit.y + normal.y * (normalLen+10));
                 }
 
-                const rayLen = ui.infiniteRay.checked ? 2000 : 300;
-                const refEnd = {
-                    x: hit.x + reflectDir.x * rayLen,
-                    y: hit.y + reflectDir.y * rayLen
-                };
+                if (!absorbed && reflectDir) {
+                    const rayLen = ui.infiniteRay.checked ? 2000 : 300;
+                    const refEnd = clipRayToCanvas(hit, reflectDir, rayLen);
 
-                ctx.beginPath();
-                ctx.moveTo(hit.x, hit.y);
-                ctx.lineTo(refEnd.x, refEnd.y);
-                const rayGrad = ctx.createLinearGradient(hit.x, hit.y, refEnd.x, refEnd.y);
-                rayGrad.addColorStop(0, 'rgba(250, 204, 21, 1)');
-                rayGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
-                ctx.strokeStyle = rayGrad;
-                ctx.lineWidth = 3;
-                ctx.stroke();
-                drawArrow(hit, {x: hit.x + reflectDir.x * 100, y: hit.y + reflectDir.y * 100}, '#facc15');
+                    ctx.beginPath();
+                    ctx.moveTo(hit.x, hit.y);
+                    ctx.lineTo(refEnd.x, refEnd.y);
+                    const rayGrad = ctx.createLinearGradient(hit.x, hit.y, refEnd.x, refEnd.y);
+                    rayGrad.addColorStop(0, 'rgba(250, 204, 21, 1)');
+                    rayGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+                    ctx.strokeStyle = rayGrad;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    drawArrow(hit, {x: hit.x + reflectDir.x * 100, y: hit.y + reflectDir.y * 100}, '#facc15');
 
-                if (ui.showAngles.checked) {
-                    drawAngleArc(hit, state.lightSource, normal, '#10b981', incAngleDeg.toFixed(1) + '°', -1);
-                    drawAngleArc(hit, refEnd, normal, '#3b82f6', incAngleDeg.toFixed(1) + '°', 1);
+                    if (ui.showAngles.checked && typeof incAngleDeg === 'number') {
+                        drawAngleArc(hit, state.lightSource, normal, '#10b981', incAngleDeg.toFixed(1) + '°', -1);
+                        drawAngleArc(hit, refEnd, normal, '#3b82f6', incAngleDeg.toFixed(1) + '°', 1);
+                    }
+                } else if (absorbed) {
+                    ctx.strokeStyle = '#f97316';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(hit.x - 8, hit.y - 8);
+                    ctx.lineTo(hit.x + 8, hit.y + 8);
+                    ctx.moveTo(hit.x + 8, hit.y - 8);
+                    ctx.lineTo(hit.x - 8, hit.y + 8);
+                    ctx.stroke();
                 }
             } else {
                 ctx.beginPath();
@@ -488,6 +539,17 @@
                 ctx.stroke();
                 ctx.setLineDash([]);
             }
+        }
+
+        function clipRayToCanvas(origin, dir, maxLen) {
+            const w = canvas.width, h = canvas.height;
+            let t = maxLen;
+            if (dir.x > 1e-9) t = Math.min(t, (w - origin.x) / dir.x);
+            if (dir.x < -1e-9) t = Math.min(t, (0 - origin.x) / dir.x);
+            if (dir.y > 1e-9) t = Math.min(t, (h - origin.y) / dir.y);
+            if (dir.y < -1e-9) t = Math.min(t, (0 - origin.y) / dir.y);
+            t = Math.max(0, t);
+            return { x: origin.x + dir.x * t, y: origin.y + dir.y * t };
         }
 
         function drawMirrorHatching(p1, p2) {

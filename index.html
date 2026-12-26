@@ -48,12 +48,15 @@
             <a href="#drill" class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-100 text-indigo-800 hover:bg-indigo-200">綜合練習</a>
         </div>
 
-        <section id="heat" class="mb-12">
+                <section id="heat" class="mb-12">
             <div class="flex items-center gap-3 mb-6">
                 <div class="h-8 w-1 bg-cyan-500 rounded-full"></div>
                 <h2 class="text-xl font-bold text-slate-700">熱學 Heat</h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="flex flex-col gap-2">
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-cyan-400 pl-3">潛熱／比熱／物態</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
                 <a href="Latent_heat.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-cyan-400 to-blue-500"></div>
                     <div class="p-6">
@@ -66,54 +69,7 @@
                         <div class="flex items-center text-sm font-bold text-blue-600">進入實驗室 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
-                <a href="thermometer_calibration.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-cyan-400 to-teal-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-cyan-100 text-cyan-800 text-xs font-bold px-3 py-1 rounded-full">熱學 Heat</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌡️ 溫度計校準</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">冰點／汽點兩固定點線性校準，刻度換算成真溫度。</p>
-                        <div class="flex items-center text-sm font-bold text-cyan-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="pressure_law.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-orange-400 to-amber-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-cyan-100 text-cyan-800 text-xs font-bold px-3 py-1 rounded-full">熱學 Heat</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🧯 壓力定律（定體積）</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">P ∝ T（K）；記錄數據點並對照理論直線。</p>
-                        <div class="flex items-center text-sm font-bold text-orange-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="kinetic_theory_model.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-sky-400 to-cyan-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-cyan-100 text-cyan-800 text-xs font-bold px-3 py-1 rounded-full">熱學 Heat</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">⚛️ 分子動力論模型</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">粒子盒動畫：溫度、粒子數與相對壓強定性關係。</p>
-                        <div class="flex items-center text-sm font-bold text-sky-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="sims/ideal-gas.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-teal-400 to-cyan-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full">熱學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🫧 理想氣體行為</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">溫度、體積與壓強關係（MIT 開源教材，見 ATTRIBUTION-MIT）。</p>
-                        <div class="flex items-center text-sm font-bold text-teal-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
+
                 <a href="sims/specific-heat-capacity.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-cyan-400 to-sky-500"></div>
                     <div class="p-6">
@@ -126,18 +82,7 @@
                         <div class="flex items-center text-sm font-bold text-teal-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
-                <a href="sims/convection.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-sky-400 to-blue-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full">熱學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌬️ 對流</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">流體對流示意（MIT 開源）。</p>
-                        <div class="flex items-center text-sm font-bold text-teal-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
+
                 <a href="sims/water-states.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-blue-400 to-indigo-500"></div>
                     <div class="p-6">
@@ -150,6 +95,78 @@
                         <div class="flex items-center text-sm font-bold text-teal-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-teal-400 pl-3">氣體定律／動力論</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="pressure_law.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-orange-400 to-amber-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-cyan-100 text-cyan-800 text-xs font-bold px-3 py-1 rounded-full">熱學 Heat</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🧯 壓力定律（定體積）</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">P ∝ T（K）；記錄數據點並對照理論直線。</p>
+                        <div class="flex items-center text-sm font-bold text-orange-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="kinetic_theory_model.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-sky-400 to-cyan-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-cyan-100 text-cyan-800 text-xs font-bold px-3 py-1 rounded-full">熱學 Heat</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">⚛️ 分子動力論模型</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">粒子盒動畫：溫度、粒子數與相對壓強定性關係。</p>
+                        <div class="flex items-center text-sm font-bold text-sky-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="sims/ideal-gas.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-teal-400 to-cyan-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full">熱學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🫧 理想氣體行為</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">溫度、體積與壓強關係（MIT 開源教材，見 ATTRIBUTION-MIT）。</p>
+                        <div class="flex items-center text-sm font-bold text-teal-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-sky-500 pl-3">熱傳遞／應用</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="thermometer_calibration.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-cyan-400 to-teal-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-cyan-100 text-cyan-800 text-xs font-bold px-3 py-1 rounded-full">熱學 Heat</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌡️ 溫度計校準</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">冰點／汽點兩固定點線性校準，刻度換算成真溫度。</p>
+                        <div class="flex items-center text-sm font-bold text-cyan-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="sims/convection.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-sky-400 to-blue-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full">熱學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌬️ 對流</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">流體對流示意（MIT 開源）。</p>
+                        <div class="flex items-center text-sm font-bold text-teal-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
                 <a href="sims/air-conditioner.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-indigo-400 to-cyan-500"></div>
                     <div class="p-6">
@@ -163,15 +180,19 @@
                     </div>
                 </a>
             </div>
+            </div>
         </section>
 
 
-        <section id="mechanics" class="mb-12">
+                <section id="mechanics" class="mb-12">
             <div class="flex items-center gap-3 mb-6">
                 <div class="h-8 w-1 bg-orange-500 rounded-full"></div>
                 <h2 class="text-xl font-bold text-slate-700">力學 Mechanics</h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="flex flex-col gap-2">
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-orange-400 pl-3">拋射／自由落體</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
                 <a href="monkey_hunter.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-orange-400 to-amber-500"></div>
                     <div class="p-6">
@@ -184,6 +205,7 @@
                         <div class="flex items-center text-sm font-bold text-orange-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+
                 <a href="motion_under_gravity.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-amber-400 to-orange-500"></div>
                     <div class="p-6">
@@ -196,78 +218,7 @@
                         <div class="flex items-center text-sm font-bold text-orange-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
-                <a href="centripetal_force.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-rose-400 to-orange-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔄 向心力</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">F=mv²/r 視覺化：質量、速率、半徑與圓周運動。</p>
-                        <div class="flex items-center text-sm font-bold text-orange-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="forces_in_pair.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-yellow-400 to-orange-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">⚖️ 作用力與反作用力</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">牛頓第三定律：等大反向、作用於不同物體。</p>
-                        <div class="flex items-center text-sm font-bold text-orange-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="moment_direction.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-orange-500 to-red-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🪵 力矩方向（均勻長棍）</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">移動支點同施力，觀察順時針／逆時針力矩。</p>
-                        <div class="flex items-center text-sm font-bold text-orange-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="brake_test.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-red-400 to-amber-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🚗 剎車反應時間測試</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">豪雨司機視角：擋風玻璃雨幕與雨撥、日間能見度下降、夜間燈光折射眩光。</p>
-                        <div class="flex items-center text-sm font-bold text-orange-600">開始測試 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="water_rocket.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-sky-400 to-teal-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🚀 水火箭風洞模擬</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">手繪或選用常見膠樽外形與安定翼，觀察迎角、流線與阻力，並估算射程。</p>
-                        <div class="flex items-center text-sm font-bold text-orange-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="sims/inclined-plane.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-amber-400 to-orange-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">📐 斜面運動</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">斜面加速度與分力（MIT 開源）。</p>
-                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
+
                 <a href="sims/projectile-sim.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-orange-400 to-red-500"></div>
                     <div class="p-6">
@@ -280,54 +231,7 @@
                         <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
-                <a href="sims/newton-2nd-law.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-yellow-400 to-orange-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🏋️ 牛頓第二定律</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">F=ma 互動（MIT 開源）。</p>
-                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="sims/circular-motion.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-rose-400 to-orange-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌀 圓周運動</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">均勻圓周運動示意（MIT 開源）。</p>
-                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="sims/moment.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-lime-400 to-amber-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔧 力矩</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">力臂與力矩平衡（MIT 開源）。</p>
-                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="sims/coefficient-of-friction.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-stone-400 to-amber-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🧱 摩擦係數</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">靜摩擦／動摩擦（MIT 開源）。</p>
-                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
+
                 <a href="sims/bouncing-ball-free-fall.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-sky-400 to-orange-500"></div>
                     <div class="p-6">
@@ -340,6 +244,7 @@
                         <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+
                 <a href="sims/vertical-motion-parachute.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-cyan-400 to-orange-500"></div>
                     <div class="p-6">
@@ -352,6 +257,81 @@
                         <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-amber-500 pl-3">圓周／向心</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="centripetal_force.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-rose-400 to-orange-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔄 向心力</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">F=mv²/r 視覺化：質量、速率、半徑與圓周運動。</p>
+                        <div class="flex items-center text-sm font-bold text-orange-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="sims/circular-motion.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-rose-400 to-orange-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌀 圓周運動</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">均勻圓周運動示意（MIT 開源）。</p>
+                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-yellow-500 pl-3">力矩</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="moment_direction.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-orange-500 to-red-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🪵 力矩方向（均勻長棍）</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">移動支點同施力，觀察順時針／逆時針力矩。</p>
+                        <div class="flex items-center text-sm font-bold text-orange-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="sims/moment.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-lime-400 to-amber-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔧 力矩</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">力臂與力矩平衡（MIT 開源）。</p>
+                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-orange-600 pl-3">摩擦</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="sims/coefficient-of-friction.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-stone-400 to-amber-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🧱 摩擦係數</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">靜摩擦／動摩擦（MIT 開源）。</p>
+                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
                 <a href="sims/friction-in-riding-bicycle.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-emerald-400 to-orange-500"></div>
                     <div class="p-6">
@@ -364,6 +344,75 @@
                         <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-slate-400 pl-3">其他力學</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="forces_in_pair.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-yellow-400 to-orange-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">⚖️ 作用力與反作用力</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">牛頓第三定律：等大反向、作用於不同物體。</p>
+                        <div class="flex items-center text-sm font-bold text-orange-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="brake_test.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-red-400 to-amber-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🚗 剎車反應時間測試</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">豪雨司機視角：擋風玻璃雨幕與雨撥、日間能見度下降、夜間燈光折射眩光。</p>
+                        <div class="flex items-center text-sm font-bold text-orange-600">開始測試 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="water_rocket.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-sky-400 to-teal-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-full">力學 Mechanics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🚀 水火箭風洞模擬</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">手繪或選用常見膠樽外形與安定翼，觀察迎角、流線與阻力，並估算射程。</p>
+                        <div class="flex items-center text-sm font-bold text-orange-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="sims/inclined-plane.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-amber-400 to-orange-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">📐 斜面運動</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">斜面加速度與分力（MIT 開源）。</p>
+                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="sims/newton-2nd-law.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-yellow-400 to-orange-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">力學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🏋️ 牛頓第二定律</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">F=ma 互動（MIT 開源）。</p>
+                        <div class="flex items-center text-sm font-bold text-amber-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
                 <a href="sims/acrobat-game.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-fuchsia-400 to-orange-500"></div>
                     <div class="p-6">
@@ -377,51 +426,19 @@
                     </div>
                 </a>
             </div>
+            </div>
         </section>
 
 
-        <section id="optics" class="mb-12">
+                <section id="optics" class="mb-12">
             <div class="flex items-center gap-3 mb-6">
                 <div class="h-8 w-1 bg-violet-500 rounded-full"></div>
                 <h2 class="text-xl font-bold text-slate-700">光學 Optics</h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <a href="mirror_comprehensive_lab.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-violet-400 to-purple-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🪞 平面鏡成像綜合教學</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">平面鏡與物體移動時的成像速率關係與例題解析。</p>
-                        <div class="flex items-center text-sm font-bold text-violet-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="shortest_plane_mirror.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-fuchsia-400 to-violet-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🪞 最短平面鏡長度</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">為何全身鏡長約為眼睛高度一半？可延伸 L=H/2。</p>
-                        <div class="flex items-center text-sm font-bold text-violet-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="queqiao_relay.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-violet-400 to-indigo-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🛰️ 嫦娥四號 × 鵲橋：太空中繼通訊實驗室</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">中三：月背無法直連地球，靠鵲橋中繼衛星轉發訊號。</p>
-                        <div class="flex items-center text-sm font-bold text-violet-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
+            <div class="flex flex-col gap-2">
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-violet-400 pl-3">反射</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
                 <a href="reflection_laws.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-purple-400 to-violet-500"></div>
                     <div class="p-6">
@@ -434,66 +451,7 @@
                         <div class="flex items-center text-sm font-bold text-violet-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
-                <a href="q25_apparent_depth.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">💧 第 25 題：彈珠的視深｜逐步解題</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">中三：逐步計算水中入射角與視深，動畫顯示光線方向及虛像的反向延長。</p>
-                        <div class="flex items-center text-sm font-bold text-violet-600">開始解題 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="refraction_lab_simple.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-cyan-400 to-teal-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌊 折射與 Snell 定律</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">調節 n₁、n₂ 與入射角，觀察折射、反射與全內反射。</p>
-                        <div class="flex items-center text-sm font-bold text-teal-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="lens_ray_diagram.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-indigo-400 to-violet-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔍 薄透鏡光線圖</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">三條主光線；調節物距觀察實像／虛像與放大率。</p>
-                        <div class="flex items-center text-sm font-bold text-violet-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="sims/snells-law.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-teal-400 to-violet-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full">光學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">📐 Snell 定律實驗台</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">量度折射角求折射率（MIT 開源）。</p>
-                        <div class="flex items-center text-sm font-bold text-purple-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="sims/refraction.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full">光學 · 延伸</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌊 折射示意</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">介面折射互動（MIT 開源）。</p>
-                        <div class="flex items-center text-sm font-bold text-purple-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
+
                 <a href="sims/reflection-of-light.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-violet-400 to-fuchsia-500"></div>
                     <div class="p-6">
@@ -506,6 +464,104 @@
                         <div class="flex items-center text-sm font-bold text-purple-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+
+                <a href="mirror_comprehensive_lab.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-violet-400 to-purple-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🪞 平面鏡成像綜合教學</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">平面鏡與物體移動時的成像速率關係與例題解析。</p>
+                        <div class="flex items-center text-sm font-bold text-violet-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="shortest_plane_mirror.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-fuchsia-400 to-violet-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🪞 最短平面鏡長度</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">為何全身鏡長約為眼睛高度一半？可延伸 L=H/2。</p>
+                        <div class="flex items-center text-sm font-bold text-violet-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-purple-400 pl-3">折射</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="refraction_lab_simple.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-cyan-400 to-teal-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌊 折射與 Snell 定律</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">調節 n₁、n₂ 與入射角，觀察折射、反射與全內反射。</p>
+                        <div class="flex items-center text-sm font-bold text-teal-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="sims/snells-law.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-teal-400 to-violet-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full">光學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">📐 Snell 定律實驗台</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">量度折射角求折射率（MIT 開源）。</p>
+                        <div class="flex items-center text-sm font-bold text-purple-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="sims/refraction.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full">光學 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌊 折射示意</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">介面折射互動（MIT 開源）。</p>
+                        <div class="flex items-center text-sm font-bold text-purple-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="q25_apparent_depth.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">💧 第 25 題：彈珠的視深｜逐步解題</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">中三：逐步計算水中入射角與視深，動畫顯示光線方向及虛像的反向延長。</p>
+                        <div class="flex items-center text-sm font-bold text-violet-600">開始解題 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-fuchsia-400 pl-3">透鏡與光具座</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="lens_ray_diagram.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-indigo-400 to-violet-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔍 薄透鏡光線圖</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">三條主光線；調節物距觀察實像／虛像與放大率。</p>
+                        <div class="flex items-center text-sm font-bold text-violet-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
                 <a href="sims/ray-diagram-lens.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-indigo-400 to-purple-500"></div>
                     <div class="p-6">
@@ -518,6 +574,7 @@
                         <div class="flex items-center text-sm font-bold text-purple-700">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+
                 <a href="sims/optics-bench.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-fuchsia-400 to-indigo-500"></div>
                     <div class="p-6">
@@ -531,15 +588,35 @@
                     </div>
                 </a>
             </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-indigo-400 pl-3">光學應用</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="queqiao_relay.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-violet-400 to-indigo-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1 rounded-full">光學 Optics</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🛰️ 嫦娥四號 × 鵲橋：太空中繼通訊實驗室</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">中三：月背無法直連地球，靠鵲橋中繼衛星轉發訊號。</p>
+                        <div class="flex items-center text-sm font-bold text-violet-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+            </div>
+            </div>
         </section>
 
 
-        <section id="waves" class="mb-12">
+                <section id="waves" class="mb-12">
             <div class="flex items-center gap-3 mb-6">
                 <div class="h-8 w-1 bg-sky-500 rounded-full"></div>
                 <h2 class="text-xl font-bold text-slate-700">波動 Waves</h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="flex flex-col gap-2">
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-sky-400 pl-3">波的基本</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
                 <a href="transverse_wave.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-sky-400 to-blue-500"></div>
                     <div class="p-6">
@@ -552,6 +629,7 @@
                         <div class="flex items-center text-sm font-bold text-sky-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+
                 <a href="longitudinal_wave.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-cyan-400 to-sky-500"></div>
                     <div class="p-6">
@@ -564,18 +642,10 @@
                         <div class="flex items-center text-sm font-bold text-sky-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
-                <a href="diffraction_grating.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-indigo-400 to-sky-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full">波動 Waves</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌈 衍射光柵</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">d sinθ = nλ 各級亮紋角度與譜線示意。</p>
-                        <div class="flex items-center text-sm font-bold text-sky-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-cyan-500 pl-3">干涉</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
                 <a href="sound_interference.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-blue-400 to-indigo-500"></div>
                     <div class="p-6">
@@ -588,6 +658,7 @@
                         <div class="flex items-center text-sm font-bold text-sky-600">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+
                 <a href="sims/wave-interference.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-sky-400 to-indigo-500"></div>
                     <div class="p-6">
@@ -600,6 +671,7 @@
                         <div class="flex items-center text-sm font-bold text-blue-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+
                 <a href="sims/sound-interference.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-cyan-400 to-blue-500"></div>
                     <div class="p-6">
@@ -612,6 +684,23 @@
                         <div class="flex items-center text-sm font-bold text-blue-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-blue-500 pl-3">衍射</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="diffraction_grating.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-indigo-400 to-sky-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full">波動 Waves</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🌈 衍射光柵</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">d sinθ = nλ 各級亮紋角度與譜線示意。</p>
+                        <div class="flex items-center text-sm font-bold text-sky-600">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
                 <a href="sims/diffraction-grating.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-indigo-400 to-cyan-500"></div>
                     <div class="p-6">
@@ -625,15 +714,19 @@
                     </div>
                 </a>
             </div>
+            </div>
         </section>
 
 
-        <section id="em" class="mb-12">
+                <section id="em" class="mb-12">
             <div class="flex items-center gap-3 mb-6">
                 <div class="h-8 w-1 bg-yellow-500 rounded-full"></div>
                 <h2 class="text-xl font-bold text-slate-700">電與磁 Electricity &amp; Magnetism</h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="flex flex-col gap-2">
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-yellow-400 pl-3">靜電</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
                 <a href="electrostatics_basic.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-yellow-400 to-amber-500"></div>
                     <div class="p-6">
@@ -646,54 +739,7 @@
                         <div class="flex items-center text-sm font-bold text-yellow-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
-                <a href="series_parallel_circuits.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-amber-400 to-yellow-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">電與磁 E&M</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔌 串聯／並聯電阻</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">R_eq 計算與簡易電路示意圖對照。</p>
-                        <div class="flex items-center text-sm font-bold text-yellow-700">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="iv_characteristics.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-orange-400 to-yellow-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">電與磁 E&M</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">📉 I–V 特性曲線</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">歐姆導體 vs 燈絲非線性 I–V。</p>
-                        <div class="flex items-center text-sm font-bold text-yellow-700">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="internal_resistance.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-lime-400 to-yellow-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">電與磁 E&M</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔋 電池內阻</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">V=ε−Ir；負載與內阻對終端電壓的影響。</p>
-                        <div class="flex items-center text-sm font-bold text-yellow-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
-                <a href="rc_charging.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-teal-400 to-yellow-500"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">電與磁 E&M</span>
-                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">⏱️ RC 充放電</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">V(t) 曲線；τ=RC；充電與放電動畫。</p>
-                        <div class="flex items-center text-sm font-bold text-yellow-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
-                    </div>
-                </a>
+
                 <a href="sims/electrostatic-induction.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-yellow-400 to-orange-500"></div>
                     <div class="p-6">
@@ -706,18 +752,62 @@
                         <div class="flex items-center text-sm font-bold text-amber-800">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
-                <a href="sims/magnetic-field-3d.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
-                    <div class="h-3 bg-gradient-to-r from-orange-400 to-rose-500"></div>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-amber-400 pl-3">電路</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="series_parallel_circuits.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-amber-400 to-yellow-500"></div>
                     <div class="p-6">
                         <div class="flex items-center justify-between mb-4">
-                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">電與磁 · 延伸</span>
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">電與磁 E&M</span>
                             <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                         </div>
-                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🧲 磁場 3D</h3>
-                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">導線／螺線管磁場（MIT 開源 · Three.js）。</p>
-                        <div class="flex items-center text-sm font-bold text-amber-800">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔌 串聯／並聯電阻</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">R_eq 計算與簡易電路示意圖對照。</p>
+                        <div class="flex items-center text-sm font-bold text-yellow-700">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+
+                <a href="iv_characteristics.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-orange-400 to-yellow-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">電與磁 E&M</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">📉 I–V 特性曲線</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">歐姆導體 vs 燈絲非線性 I–V。</p>
+                        <div class="flex items-center text-sm font-bold text-yellow-700">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="internal_resistance.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-lime-400 to-yellow-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">電與磁 E&M</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🔋 電池內阻</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">V=ε−Ir；負載與內阻對終端電壓的影響。</p>
+                        <div class="flex items-center text-sm font-bold text-yellow-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
+                <a href="rc_charging.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-teal-400 to-yellow-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">電與磁 E&M</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">⏱️ RC 充放電</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">V(t) 曲線；τ=RC；充電與放電動畫。</p>
+                        <div class="flex items-center text-sm font-bold text-yellow-700">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+
                 <a href="sims/rheostat-circuit-path.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
                     <div class="h-3 bg-gradient-to-r from-lime-400 to-yellow-500"></div>
                     <div class="p-6">
@@ -730,6 +820,23 @@
                         <div class="flex items-center text-sm font-bold text-amber-800">開始探索 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
                     </div>
                 </a>
+            </div>
+
+            <h3 class="phy-sim-subgroup col-span-full w-full text-base md:text-lg font-bold text-slate-700 mt-2 mb-3 px-1 border-l-4 border-yellow-600 pl-3">磁場</h3>
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-2">
+                <a href="sims/magnetic-field-3d.html" class="card bg-white rounded-2xl p-0 border border-slate-200 block overflow-hidden group">
+                    <div class="h-3 bg-gradient-to-r from-orange-400 to-rose-500"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">電與磁 · 延伸</span>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-blue-600 transition-colors">🧲 磁場 3D</h3>
+                        <p class="text-slate-500 text-sm mb-6 line-clamp-2">導線／螺線管磁場（MIT 開源 · Three.js）。</p>
+                        <div class="flex items-center text-sm font-bold text-amber-800">開始模擬 <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span></div>
+                    </div>
+                </a>
+            </div>
             </div>
         </section>
 

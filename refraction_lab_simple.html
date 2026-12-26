@@ -26,6 +26,37 @@
       animation: tirPulse 1.4s ease-in-out infinite;
     }
   </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
+<style>
+/* phy-sim clip fix: title wrap */
+@media (max-width: 640px) {
+  h1.truncate {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25;
+  }
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-800 antialiased">
 

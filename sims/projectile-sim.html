@@ -30,8 +30,58 @@
         .lang-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
         .lang-btn.inactive { background: #fff; color: #6b7280; }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
+
+<style>
+/* phy-sim clip fix: projectile */
+
+@media (max-width: 1023px) {
+  body {
+    height: auto !important;
+    min-height: 100vh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  body > .w-full.lg\:w-80 {
+    overflow: visible !important;
+    height: auto !important;
+  }
+  .flex-1.bg-gray-100 {
+    min-height: 520px;
+    overflow: visible !important;
+    flex: none !important;
+  }
+  #canvas-container {
+    min-height: 340px;
+    height: 360px;
+    flex: none !important;
+  }
+}
+
+</style>
 </head>
 <body class="h-screen flex flex-col lg:flex-row overflow-hidden">
+<div class="phy-sim-back-bar"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
+
 
     <div class="absolute top-4 right-4 flex gap-1 z-20">
         <button type="button" id="btn-lang-en" class="lang-btn active" data-lang="en-US" data-i18n="langEn">EN</button>

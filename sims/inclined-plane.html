@@ -198,8 +198,30 @@
             .lang-toggle { top: 12px; right: 12px; }
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
 </head>
 <body>
+<div class="phy-sim-back-bar"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
+
 
     <div class="main-container">
         <div class="lang-toggle" aria-label="Language selector">
@@ -212,7 +234,7 @@
         <!-- Simulation View -->
         <div class="canvas-card">
             <div class="canvas-wrapper">
-                <canvas id="simCanvas" width="800" height="450"></canvas>
+                <canvas id="simCanvas" width="800" height="450" style="width:100%;max-width:800px;height:auto"></canvas>
                 <div class="overlay-hint" data-i18n="hint">Click block to show weight components</div>
                 <div class="zoom-controls">
                     <button class="zoom-btn" id="zoomIn" aria-label="Zoom in">+</button>
@@ -268,7 +290,7 @@
         <div class="canvas-card" id="graphContainer">
             <h3 data-i18n="graphTitle">Velocity vs. Time</h3>
             <div class="canvas-wrapper" style="background: white;">
-                <canvas id="graphCanvas" width="600" height="300"></canvas>
+                <canvas id="graphCanvas" width="600" height="300" style="width:100%;max-width:600px;height:auto"></canvas>
             </div>
         </div>
 

@@ -82,13 +82,76 @@
             margin-top: 0.5rem;
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
+
+<style>
+/* phy-sim clip fix: hkid */
+
+/* Keep the card contents inside the card on narrow screens.
+   Grid/flex min-width:auto otherwise lets the input row grow past the card,
+   and overflow-hidden then clips the fields, buttons and principle text. */
+.max-w-4xl,
+.max-w-4xl .grid,
+.max-w-4xl .grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+#hkid-prefix,
+#hkid-numbers {
+  min-width: 0;
+  max-width: 100%;
+}
+#visualization-area,
+#svg-container {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  .max-w-4xl .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #hkid-numbers {
+    width: 0;
+    flex: 1 1 6rem;
+  }
+  #visualization-area {
+    overflow-x: auto;
+  }
+  #svg-container svg {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto;
+  }
+}
+
+</style>
 </head>
 <body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
 
     <div class="max-w-4xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
         
         <!-- Header -->
-        <header class="bg-blue-600 text-white p-6 md:p-8 text-center">
+        <header class="bg-blue-600 text-white p-6 md:p-8 text-center"><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="index.html">← 返回主頁</a></div>
             <h1 class="text-3xl md:text-4xl font-bold mb-2">香港身份證檢查碼計算</h1>
             <p class="text-blue-100 text-lg">了解括號內數字是如何產生</p>
         </header>

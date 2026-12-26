@@ -47,9 +47,92 @@
             border-radius: 2px;
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
+<style>
+/* phy-sim clip fix: acrobat */
+@media (max-width: 900px) {
+  body.flex.flex-col {
+    height: auto !important;
+    min-height: 100vh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    justify-content: flex-start !important;
+  }
+  .flex.w-\[95\%\].gap-4.h-full {
+    flex-direction: column !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+  .flex.w-\[95\%\].gap-4.h-full > .relative.flex-grow {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 460px;
+    height: 62vh;
+    flex: none !important;
+  }
+  .w-72.flex-shrink-0 {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-shrink: 1 !important;
+  }
+  #gameCanvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .flex.w-\[95\%\].gap-4.h-full > .relative.flex-grow {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  #gameCanvas {
+    width: 100% !important;
+    height: 420px !important;
+    flex: none !important;
+  }
+  #dataPanel {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 8px;
+    cursor: default;
+  }
+  #statusLabel {
+    left: auto !important;
+    right: 0.5rem !important;
+    top: 0.5rem !important;
+    max-width: calc(100% - 1rem);
+  }
+
+}
+</style>
+
 </head>
 
 <body class="flex flex-col items-center justify-center h-screen text-gray-800 relative">
+<div class="phy-sim-back-bar"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
+
 
     <!-- Top Control Bar -->
     <div class="w-[95%] p-4 flex flex-wrap gap-4 justify-between items-center z-10">
@@ -401,7 +484,11 @@
         // Resize Canvas
         function resize() {
             canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = canvas.parentElement.clientHeight;
+            if (window.matchMedia('(max-width: 900px)').matches) {
+                canvas.height = Math.round(canvas.getBoundingClientRect().height) || 420;
+            } else {
+                canvas.height = canvas.parentElement.clientHeight;
+            }
             state.originX = canvas.width * 0.35; // Shifted slightly right
             state.originY = canvas.height * 0.15;
             draw();
@@ -533,9 +620,24 @@
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            const ox = state.originX;
-            const oy = state.originY;
-            const s = state.scale;
+            let ox = state.originX;
+            let oy = state.originY;
+            let s = state.scale;
+            // Narrow canvas: pivot is at 35% width, so the -90 deg start position
+            // is drawn left of the canvas and clipped by overflow:hidden.
+            const startRad = (state.startAngleDeg || -90) * Math.PI / 180;
+            const leftM = Math.max(0.15, -(state.L || 8) * Math.sin(Math.min(startRad, 0)));
+            const marginL = 54;
+            if (ox - leftM * s < marginL) {
+                const rightM = (state.L || 8) * 1.7;
+                const availW = Math.max(90, canvas.width - marginL - 24);
+                s = Math.min(s, availW / (leftM + rightM));
+                const groundM = (state.L || 8) + 4;
+                const availH = Math.max(120, canvas.height - 48);
+                s = Math.min(s, availH / (groundM + 1.1));
+                ox = marginL + leftM * s;
+                oy = Math.max(26, Math.min(oy, canvas.height * 0.16));
+            }
 
             // Draw Ground C
             const groundY = oy + (state.L + 4) * s;

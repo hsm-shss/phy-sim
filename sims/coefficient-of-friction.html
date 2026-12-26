@@ -44,7 +44,7 @@
             display: grid;
             grid-template-columns: 360px 1fr;
             gap: 25px;
-            max-width: 1400px;
+            max-width: min(1400px, 100%);
             width: 100%;
             background: var(--panel);
             padding: 25px;
@@ -324,9 +324,73 @@
             border-color: #007bff;
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+
+/* phy-sim root box */
+html, body { max-width: 100%; box-sizing: border-box; }
+*, *:before, *:after { box-sizing: inherit; }
+
+/* phy-sim overflow fix */
+@media (max-width: 900px) {
+  .main-layout { grid-template-columns: 1fr !important; padding: 12px !important; gap: 12px !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  .controls { width: 100% !important; }
+  canvas { max-width: 100% !important; height: auto !important; }
+}
+
+</style>
+
+<style>
+/* phy-sim clip fix: friction lang */
+
+/* Inactive language button inherited white text from the generic button rule,
+   on a white background, so 繁 looked blank. */
+.lang-btn {
+  color: #1f2937;
+  background: #ffffff;
+}
+.lang-btn.active {
+  color: #ffffff;
+  background: #007bff;
+}
+
+</style>
+<style>
+/* phy-sim clip fix: friction lab columns */
+@media (max-width: 900px) {
+  .inv-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .data-panel {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+  }
+}
+</style>
 </head>
 
 <body>
+<div class="phy-sim-back-bar"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
+
 
     <div class="language-selector">
         <button class="lang-btn" data-lang="en-US">EN</button>
@@ -404,7 +468,7 @@
         <div class="sim-container">
             <div id="status" class="status-badge st-static" data-i18n="stationary">STATIONARY</div>
 
-            <canvas id="mainCanvas" width="900" height="500"></canvas>
+            <canvas id="mainCanvas" width="900" height="500" style="width:100%;max-width:900px;height:auto"></canvas>
 
             <div class="readout-bar">
                 <div class="readout-item">
@@ -445,7 +509,7 @@
             </div>
 
             <h3 style="margin:0; margin-top:10px;" data-i18n="realTimeData">Real-Time Data: Force vs. Time</h3>
-            <canvas id="rtGraphCanvas" width="900" height="150"></canvas>
+            <canvas id="rtGraphCanvas" width="900" height="150" style="width:100%;max-width:900px;height:auto"></canvas>
         </div>
 
         <div class="investigation-section">
@@ -456,7 +520,7 @@
 
             <div class="inv-layout">
                 <div>
-                    <canvas id="labGraphCanvas" width="450" height="300"></canvas>
+                    <canvas id="labGraphCanvas" width="450" height="300" style="width:100%;max-width:450px;height:auto"></canvas>
                 </div>
                 <div class="data-panel">
                     <div style="display:flex; gap:10px; margin-bottom:10px;">

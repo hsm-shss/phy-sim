@@ -33,9 +33,29 @@
             color: #ffffff;
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
 </head>
 <body>
-    <header class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <header class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-4"><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
         <div>
             <h1 class="text-2xl font-bold" data-i18n="headerTitle"></h1>
             <p class="text-slate-400 text-sm mt-1" data-i18n="headerSubtitle"></p>
@@ -50,7 +70,7 @@
         <!-- Left column: canvas + controls -->
         <div class="space-y-5">
             <div class="border border-slate-700 bg-slate-800/70 rounded-xl p-4">
-                <canvas id="simCanvas" width="800" height="500"></canvas>
+                <canvas id="simCanvas" width="800" height="500" style="width:100%;max-width:800px;height:auto"></canvas>
             </div>
 
             <div class="border border-slate-700 bg-slate-800/70 rounded-xl p-4">

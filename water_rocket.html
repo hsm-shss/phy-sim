@@ -205,6 +205,26 @@
     header.top{flex-direction:column}
   }
 </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -237,7 +257,7 @@
           <div class="row"><label id="labNoseS">尖銳程度</label><input id="noseS" type="range" min="0" max="100" value="70"><span class="val" id="noseSV">較尖</span></div>
         </div>
         <div class="draw-wrap">
-          <canvas id="draw" width="560" height="700" aria-label="Rocket half-profile drawing canvas"></canvas>
+          <canvas id="draw" width="560" height="700" aria-label="Rocket half-profile drawing canvas" style="width:100%;max-width:560px;height:auto"></canvas>
         </div>
         <div class="tools">
           <button class="btn" id="btnUndo" type="button">復原</button>
@@ -274,7 +294,7 @@
           <div class="row"><label id="labSweep">前緣後掠</label><input id="finSweep" type="range" min="0" max="60" value="18"><span class="val" id="finSweepV">18°</span></div>
         </div>
         <div class="fin-wrap" id="finCanvasWrap">
-          <canvas id="finDraw" width="640" height="300" aria-label="Fin planform canvas"></canvas>
+          <canvas id="finDraw" width="640" height="300" aria-label="Fin planform canvas" style="width:100%;max-width:640px;height:auto"></canvas>
         </div>
         <p class="hint" id="finHint">翼高係安定翼由樽身表面向外伸出嘅高度，可獨立調校，並會影響阻力、安定同射程。側視可見俯仰面嘅一對翼。</p>
       </section>
@@ -283,7 +303,7 @@
     <div class="col">
       <section class="card tunnel-card">
         <div class="tunnel-stage">
-          <canvas id="tunnel" width="1280" height="640" role="img" aria-label="Wind tunnel view of the water rocket"></canvas>
+          <canvas id="tunnel" width="1280" height="640" role="img" aria-label="Wind tunnel view of the water rocket" style="width:100%;max-width:1280px;height:auto"></canvas>
           <div class="tunnel-hud">
             <div class="chip" id="hudFlow">氣流由左向右 · 課堂風洞</div>
             <div class="chip" id="hudAlpha">迎角 α = <b>2°</b></div>
@@ -310,15 +330,15 @@
         <div class="graphs">
           <div class="graph">
             <h3 id="g1t">升力／阻力係數對迎角</h3>
-            <canvas id="graphCL" width="640" height="340"></canvas>
+            <canvas id="graphCL" width="640" height="340" style="width:100%;max-width:640px;height:auto"></canvas>
           </div>
           <div class="graph">
             <h3 id="g2t">估算射程對發射角</h3>
-            <canvas id="graphRange" width="640" height="340"></canvas>
+            <canvas id="graphRange" width="640" height="340" style="width:100%;max-width:640px;height:auto"></canvas>
           </div>
           <div class="graph wide">
             <h3 id="g3t">估算飛行軌跡</h3>
-            <canvas id="graphTraj" width="1280" height="460" aria-label="Flight trajectory"></canvas>
+            <canvas id="graphTraj" width="1280" height="460" aria-label="Flight trajectory" style="width:100%;max-width:1280px;height:auto"></canvas>
             <div class="traj-ctrl">
               <button class="btn primary" id="btnPlay" type="button">播放飛行</button>
               <button class="btn" id="btnReplay" type="button">重播</button>

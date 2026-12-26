@@ -374,6 +374,26 @@
     }
     footer a { color: #93c5fd; text-decoration: none; font-weight: 700; }
   </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
 </head>
 <body>
   <header class="app-header">
@@ -407,7 +427,7 @@
             <span><i style="background:#6d28d9"></i>重力 / 重心 G</span>
             <span><i style="background:#0f766e"></i>施力 F</span>
           </div>
-          <canvas id="scene" width="1000" height="400" aria-label="均勻長棍側視圖：可拖動支點同施力位置"></canvas>
+          <canvas id="scene" width="1000" height="400" aria-label="均勻長棍側視圖：可拖動支點同施力位置" style="width:100%;max-width:1000px;height:auto"></canvas>
           <p class="hint">用手指或滑鼠拖動支點（三角）或施力作用點。刻度由左端 0 m 起計，每小格 0.1 m。</p>
         </div>
       </section>

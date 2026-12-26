@@ -33,6 +33,26 @@
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
 </head>
 
 <body class="min-h-screen flex flex-col items-center justify-center p-4 relative">
@@ -45,7 +65,7 @@
     </div>
 
     <!-- Header -->
-    <header class="text-center mb-6 w-full max-w-2xl">
+    <header class="text-center mb-6 w-full max-w-2xl"><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
         <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2" data-i18n="headerTitle">♨️ Convection in a Kettle
         </h1>
         <p class="text-gray-600 text-sm md:text-base" data-i18n="headerDesc">Observe the cycle of rising hot water and

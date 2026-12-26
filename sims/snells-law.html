@@ -38,11 +38,31 @@
             border-radius: 2px;
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
 </head>
 <body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen relative">
 
-    <header class="bg-indigo-600 text-white p-4 shadow-lg">
-        <div class="max-w-7xl mx-auto flex justify-between items-center gap-4">
+    <header class="bg-indigo-600 text-white p-4 shadow-lg"><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center gap-3">
                 <i class="fa-solid fa-rainbow text-2xl"></i>
                 <div>
@@ -361,7 +381,9 @@
 
         function resizeCanvases() {
             const dpr = window.devicePixelRatio || 1;
-            const simRect = simCanvas.parentElement.getBoundingClientRect();
+            const simParent = simCanvas.parentElement;
+            const simStyle = getComputedStyle(simParent);
+            const simRect = { width: simParent.clientWidth - parseFloat(simStyle.paddingLeft) - parseFloat(simStyle.paddingRight) };
             simCanvas.width = simRect.width * dpr;
             simCanvas.height = 400 * dpr;
             simCtx.setTransform(1, 0, 0, 1, 0, 0);

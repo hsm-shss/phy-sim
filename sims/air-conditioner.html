@@ -54,6 +54,39 @@
             height: auto;
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+
+/* phy-sim overflow fix */
+@media (max-width: 900px) {
+  header.w-full { flex-direction: column; align-items: flex-start !important; }
+  header .text-2xl { font-size: 1.15rem !important; }
+  .absolute.top-4.right-4 { position: static !important; margin-bottom: 8px; }
+  body { padding: 8px !important; align-items: stretch !important; }
+  .w-full, .max-w-6xl, .max-w-5xl, .max-w-4xl { max-width: 100% !important; }
+  .grid { grid-template-columns: 1fr !important; }
+  canvas { max-width: 100% !important; height: auto !important; }
+  .flex { flex-wrap: wrap; }
+}
+
+</style>
 </head>
 
 <body class="min-h-screen flex flex-col items-center p-4">
@@ -68,12 +101,12 @@
     </div>
 
     <!-- Header -->
-    <header class="w-full max-w-5xl mb-4 flex justify-between items-center">
+    <header class="w-full max-w-5xl mb-4 flex flex-wrap justify-between items-center gap-3"><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
         <div>
             <h1 class="text-2xl font-bold text-slate-800" data-i18n="headerTitle">Window Air Conditioner Cycle</h1>
             <p class="text-slate-500 text-sm" data-i18n="headerSubtitle">Physics Simulation: Vapor Compression Cycle</p>
         </div>
-        <div class="flex gap-4">
+        <div class="flex flex-wrap gap-2 sm:gap-4">
             <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg text-center shadow-sm border border-blue-200">
                 <div class="text-xs uppercase tracking-wider font-semibold" data-i18n="indoorTempLabel">Indoor
                     Temperature</div>

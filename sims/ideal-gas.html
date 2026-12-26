@@ -331,11 +331,61 @@
             color: var(--text-primary);
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+
+/* phy-sim overflow fix */
+@media (max-width: 900px) {
+  .container { flex-direction: column !important; height: auto !important; }
+  .sidebar { max-width: 100% !important; flex: none !important; }
+  .simulation-area { min-height: 280px; }
+  body { padding: 8px !important; }
+  .container, .main, .layout, header { max-width: 100% !important; width: 100% !important; }
+  .sidebar, .controls, .panel { max-width: 100% !important; width: 100% !important; min-width: 0 !important; }
+  canvas { max-width: 100% !important; }
+}
+
+
+/* phy-sim box-sizing fix */
+html, body { max-width: 100%; }
+*, *:before, *:after { box-sizing: border-box; }
+header, .phy-sim-back-bar, .container, .main-container, .controls-container, .secondary-panel, .sidebar, .main-layout, #main-container {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+header { flex-wrap: wrap; justify-content: flex-start !important; padding: 8px 12px !important; gap: 8px !important; }
+.formula-display { font-size: 1rem !important; }
+.language-selector { position: static !important; transform: none !important; }
+@media (max-width: 900px) {
+  header { flex-direction: column; align-items: flex-start !important; }
+  h1 { font-size: 1rem !important; }
+  .formula-display { font-size: 0.95rem !important; padding: 4px 10px !important; }
+}
+
+</style>
 </head>
 
 <body>
 
-    <header>
+    <header><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
         <h1 data-i18n="title">Ideal Gas Simulator</h1>
         <div class="formula-display">pV = nRT</div>
         <div class="language-selector">

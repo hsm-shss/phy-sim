@@ -13,8 +13,30 @@
         .btn-active { background-color: #2563eb !important; color: white !important; border-color: #1d4ed8 !important; }
         .filter-btn:active { transform: scale(0.95); }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+</style>
 </head>
 <body>
+<div class="phy-sim-back-bar"><a class="phy-sim-back" href="index.html">← 返回主頁</a></div>
+
 
 <div id="root" class="max-w-6xl mx-auto bg-white rounded-[2rem] shadow-xl p-5 mb-10">
     <!-- Header -->
@@ -58,7 +80,7 @@
         <!-- 畫布與數據 -->
         <div class="lg:col-span-9 space-y-4">
             <div class="relative border-2 border-slate-100 rounded-3xl bg-slate-50 overflow-hidden shadow-inner">
-                <canvas id="simCanvas" width="800" height="400"></canvas>
+                <canvas id="simCanvas" width="800" height="400" style="width:100%;max-width:800px;height:auto"></canvas>
                 <!-- Legend -->
                 <div class="absolute bottom-3 right-3 bg-white/90 backdrop-blur px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 shadow-sm pointer-events-none flex items-center gap-3">
                     <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#8b4513]"></span> 髒水</div>

@@ -88,7 +88,7 @@
             display: flex;
             flex-direction: column;
             width: 98%;
-            max-width: 1400px;
+            max-width: min(1400px, 100%);
             padding: 10px;
             box-sizing: border-box;
             flex-grow: 1;
@@ -274,11 +274,61 @@
             }
         }
     </style>
+<style>
+
+/* phy-sim shared: back button + responsive shell */
+.phy-sim-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 14px;
+  border:2px solid #60a5fa;border-radius:10px;
+  color:#93c5fd;background:rgba(15,23,42,.75);
+  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
+  z-index:60;
+}
+.phy-sim-back:hover{background:#1e293b;color:#fff}
+.phy-sim-back-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
+  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
+}
+img,video{max-width:100%;height:auto}svg{max-width:100%}
+
+
+/* phy-sim overflow fix */
+@media (max-width: 900px) {
+  body { padding: 8px !important; overflow-x: visible; }
+  .container, .main-container, .app, header, main { max-width: 100% !important; width: 100% !important; box-sizing: border-box; }
+  .controls-panel, .sidebar, .panel { min-width: 0 !important; width: 100% !important; }
+  canvas { max-width: 100% !important; }
+}
+  #main-container { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; padding: 8px !important; }
+  #controls { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)) !important; }
+  .lang-selector { position: static !important; margin: 6px 0; }
+}
+html, body { max-width: 100%; box-sizing: border-box; }
+*, *:before, *:after { box-sizing: inherit; }
+
+
+/* phy-sim box-sizing fix */
+html, body { max-width: 100%; }
+*, *:before, *:after { box-sizing: border-box; }
+header, .phy-sim-back-bar, .container, .main-container, .controls-container, .secondary-panel, .sidebar, .main-layout, #main-container {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+header { width: 100% !important; padding: 0.75rem !important; }
+@media (max-width: 900px) {
+  header { padding: 0.5rem !important; }
+  h1 { font-size: 1.1rem !important; }
+}
+
+</style>
 </head>
 
 <body>
 
-    <header>
+    <header><div class="phy-sim-back-bar" style="background:transparent;border:0;padding:0 0 8px 0;position:static"><a class="phy-sim-back" href="../index.html">← 返回主頁</a></div>
         <!-- Language Selector -->
         <div class="lang-selector">
             <button class="lang-btn" data-lang="en-US" onclick="changeLanguage('en-US')">EN</button>
