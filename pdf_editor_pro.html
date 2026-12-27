@@ -1,0 +1,3873 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📑 全能 PDF 編輯器 Pro｜HEIC 相片轉 PDF・原文編輯・畫筆打碼・多檔合併</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Mozilla PDF.js（用於高畫質渲染 PDF 頁面與即時像素打碼採樣） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- 載入 pdf-lib（用於建立、合併、旋轉、拆分與匯出 PDF） -->
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <!-- 載入新版 HEIC 解碼引擎（內建 libheif 1.23+，支援 iOS 17/18/19+ 10-bit 與 HDR 相片） -->
+  <script src="https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js"></script>
+  <!-- 載入經典 HEIC 解碼備援函式庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Inter", "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+    }
+    /* 自訂捲軸，保持編輯器工作區清爽 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 縮圖拖曳排序效果 */
+    .thumb-card.dragging {
+      opacity: 0.4;
+      transform: scale(0.96);
+    }
+    .thumb-card.drag-over {
+      box-shadow: 0 0 0 3px #0284c7;
+    }
+    /* 載入旋轉動畫（用於 HEIC 解碼進度列） */
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .spin-loader {
+      animation: spinSlow 0.9s linear infinite;
+    }
+    /* 編輯畫布禁止預設觸控捲動，確保手指／觸控筆精準畫圖與打碼 */
+    #editCanvas {
+      touch-action: none;
+    }
+    #sigCanvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden antialiased select-none">
+
+  <!-- ==================== 頂部主導覽列 ==================== -->
+  <header class="bg-slate-900 text-white px-3 sm:px-4 py-2.5 shadow-md z-30 shrink-0">
+    <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2 flex-wrap">
+      <!-- 品牌標題 -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnToggleSidebar" type="button" class="lg:hidden p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="顯示/隱藏頁面縮圖">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+          </svg>
+        </button>
+        <div class="bg-indigo-600 p-2 rounded-xl shadow-md shadow-indigo-500/30 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-wide truncate">全能 PDF 編輯器 Pro</h1>
+            <span class="hidden sm:inline-block text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+              🔒 100% 本地處理・HEIC 轉 PDF＋原文編輯＋打碼
+            </span>
+          </div>
+          <p id="docTitleInfo" class="text-[11px] text-slate-400 truncate">尚未開啟文件（支援 PDF / iPhone HEIC / HEIF / JPG / PNG 合併轉 PDF）</p>
+        </div>
+      </div>
+
+      <!-- 頂部核心檔案與復原操作 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <input id="fileInputMain" type="file" multiple accept="application/pdf,.pdf,.heic,.heif,image/heic,image/heif,image/jpeg,image/png,image/webp,image/*" class="hidden">
+        <input id="fileInputAppend" type="file" multiple accept="application/pdf,.pdf,.heic,.heif,image/heic,image/heif,image/jpeg,image/png,image/webp,image/*" class="hidden">
+        <input id="imgInsertInput" type="file" accept=".heic,.heif,image/heic,image/heif,image/jpeg,image/png,image/webp,image/*" class="hidden">
+
+        <button id="btnOpenFile" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-white transition flex items-center gap-1.5">
+          <span>📂 開啟 / 相片轉PDF</span>
+        </button>
+
+        <button id="btnAppendFile" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-sky-300 transition flex items-center gap-1">
+          <span>➕ 合併多檔</span>
+        </button>
+
+        <button id="btnOpenOrganizer" type="button" disabled class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-xs sm:text-sm font-bold text-amber-300 transition flex items-center gap-1">
+          <span>🗂️ 頁面編輯</span>
+        </button>
+
+        <!-- 復原 / 重做 -->
+        <div class="inline-flex rounded-xl bg-slate-800 border border-slate-700 p-0.5">
+          <button id="btnUndo" type="button" disabled title="復原 (Ctrl+Z)" class="px-2.5 py-1 rounded-lg hover:bg-slate-700 disabled:opacity-35 text-xs font-bold transition">
+            ↩ 復原
+          </button>
+          <button id="btnRedo" type="button" disabled title="重做 (Ctrl+Y)" class="px-2.5 py-1 rounded-lg hover:bg-slate-700 disabled:opacity-35 text-xs font-bold transition">
+            ↪ 重做
+          </button>
+        </div>
+
+        <!-- 匯出下載按鈕 -->
+        <button id="btnOpenExport" type="button" disabled class="px-3.5 sm:px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-xs sm:text-sm font-extrabold text-white shadow-sm transition flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>匯出 PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 編輯工具列 & 動態屬性欄 ==================== -->
+  <div class="bg-white border-b border-slate-200 shadow-sm z-20 shrink-0">
+    <div class="max-w-[1600px] mx-auto px-2 sm:px-4 py-2 flex flex-col gap-2">
+      <!-- 第一排：主工具切換按鈕（支援手機橫向滑動，打碼已收納進畫筆工具內） -->
+      <div id="toolBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="toolbar" aria-label="PDF 編輯工具">
+        <button type="button" data-tool="select" class="tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-indigo-600 text-white border-indigo-600 shadow-sm">
+          <span>👆 選取 / 調整</span>
+        </button>
+
+        <button type="button" data-tool="editText" class="tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100">
+          <span>📝 識別 / 編輯文字</span>
+        </button>
+
+        <button type="button" data-tool="pen" class="tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+          <span>✏️ 畫筆 / 打碼</span>
+        </button>
+
+        <button type="button" data-tool="highlight" class="tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+          <span>🖍️ 螢光筆</span>
+        </button>
+
+        <button type="button" data-tool="signature" class="tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+          <span>✒️ 電子簽名</span>
+        </button>
+
+        <button type="button" data-tool="shape" class="tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+          <span>⬜ 形狀 / 箭頭</span>
+        </button>
+
+        <button type="button" data-tool="stamp" class="tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+          <span>🖼️ 圖片 / 印章</span>
+        </button>
+
+        <button type="button" data-tool="watermark" class="tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+          <span>💧 全頁浮水印</span>
+        </button>
+      </div>
+
+      <!-- 第二排：動態情境屬性列（隨目前工具或已選取物件自動切換） -->
+      <div id="propBar" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 flex-wrap text-xs">
+        <div id="propLeft" class="flex items-center gap-2.5 flex-wrap">
+          <span class="text-slate-500 font-medium">💡 提示：開啟 PDF 後，點選上方工具即可直接在頁面上框選打碼、新增文字、簽名或標註。</span>
+        </div>
+        <!-- 選取物件時的通用操作（複製 / 刪除） -->
+        <div id="selectedActions" class="hidden items-center gap-1.5">
+          <button id="btnDupObj" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700 transition">
+            📋 複製物件
+          </button>
+          <button id="btnDelObj" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 font-bold text-white transition">
+            🗑️ 刪除 (Del)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEIC / 相片解碼進度與診斷列（非侵入式） ==================== -->
+  <div id="decodeBarWrap" class="hidden bg-sky-50 border-b border-sky-200 px-3 sm:px-4 py-2 shrink-0 z-20">
+    <div class="max-w-[1600px] mx-auto space-y-1.5">
+      <div class="flex items-center justify-between text-xs font-bold text-sky-900 gap-2">
+        <span id="decodeStatusText" class="flex items-center gap-2 truncate">
+          <span class="w-3.5 h-3.5 border-2 border-sky-600 border-t-transparent rounded-full inline-block spin-loader shrink-0"></span>
+          <span>正在解碼相片 / 文件...</span>
+        </span>
+        <span id="decodePct" class="font-mono text-sky-700 shrink-0">0%</span>
+      </div>
+      <div class="w-full h-1.5 bg-sky-200/80 rounded-full overflow-hidden">
+        <div id="decodeProgress" class="h-full bg-sky-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+  <div id="decodeErrorBox" class="hidden bg-rose-50 border-b border-rose-200 px-3 sm:px-4 py-2.5 shrink-0 z-20 text-xs text-rose-900">
+    <div class="max-w-[1600px] mx-auto space-y-1">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-extrabold">⚠️ 部分相片或檔案未能解碼</span>
+        <button id="btnCloseDecodeErr" type="button" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold">✕ 關閉</button>
+      </div>
+      <ul id="decodeErrorList" class="list-disc pl-5 space-y-0.5 text-[11px] text-rose-800 max-h-24 overflow-y-auto"></ul>
+    </div>
+  </div>
+
+  <!-- ==================== 主工作區（左側頁面縮圖 + 中央畫布） ==================== -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- 左側頁面管理欄（桌面常駐，手機可抽屜開關） -->
+    <aside id="pageSidebar" class="w-60 sm:w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 z-20 absolute lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+      <div class="px-3 py-2.5 border-b border-slate-100 flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-700">📑 頁面縮圖管理 (<span id="pageTotalBadge">0</span>)</span>
+        <div class="flex items-center gap-1">
+          <button id="btnRotateAllPages" type="button" disabled title="全部頁面順時針旋轉 90°" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-[11px] font-bold text-slate-700 transition">
+            ↻ 全旋轉
+          </button>
+          <button id="btnCloseSidebar" type="button" class="lg:hidden px-2 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">✕</button>
+        </div>
+      </div>
+
+      <!-- 縮圖滾動列表 -->
+      <div id="thumbList" class="flex-1 overflow-y-auto p-2.5 space-y-2.5 bg-slate-50/70">
+        <div class="text-center text-xs text-slate-400 py-10 px-3">
+          開啟檔案後，此處會顯示所有頁面縮圖，支援拖曳排序、旋轉、複製與刪除。
+        </div>
+      </div>
+
+      <!-- 底部頁面工具按鈕 -->
+      <div class="p-2.5 border-t border-slate-200 bg-white space-y-1.5">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btnAddBlankPage" type="button" class="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition">
+            ＋ 空白頁
+          </button>
+          <button id="btnSidebarAppend" type="button" class="px-2 py-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[11px] font-bold text-sky-800 transition">
+            ＋ 合併多檔
+          </button>
+        </div>
+        <button id="btnSidebarOrganizer" type="button" disabled class="w-full px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-40 text-[11px] font-extrabold text-amber-900 transition">
+          🗂️ 展開全頁總覽編輯（批次管理）
+        </button>
+        <button id="btnExportSinglePage" type="button" disabled class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 disabled:opacity-40 text-[11px] font-bold text-indigo-800 transition">
+          ✂️ 僅匯出目前這一頁（拆分）
+        </button>
+      </div>
+    </aside>
+
+    <!-- 手機版側邊欄遮罩 -->
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-slate-900/40 z-10 lg:hidden"></div>
+
+    <!-- 中央畫布檢視區 -->
+    <main id="canvasViewport" class="flex-1 bg-slate-200/85 overflow-auto relative flex items-start justify-center p-4 sm:p-8">
+
+      <!-- 尚未開啟文件時的歡迎拖放卡片 -->
+      <div id="welcomeDropZone" class="my-auto max-w-xl w-full bg-white border-2 border-dashed border-indigo-300 hover:border-indigo-500 rounded-3xl p-6 sm:p-10 text-center shadow-lg transition">
+        <div class="mx-auto w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">拖放 PDF 或 iPhone HEIC 相片到此處</h2>
+        <div class="mt-2.5 flex items-center justify-center gap-1.5 flex-wrap text-[11px] font-extrabold">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">PDF 編輯 / 合併</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">iPhone HEIC / HEIF 轉 PDF</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">JPG / PNG / WebP 批次排版</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-3 leading-relaxed">
+          支援<strong>多張 HEIC 相片直接合併轉 A4 PDF</strong>、<strong>原文識別與點擊修改（含 OCR）</strong>、<strong>畫筆塗抹／框選打碼（馬賽克／模糊／塗黑）</strong>及<strong>電子簽名</strong>。100% 本地瀏覽器處理，私隱絕不上傳。
+        </p>
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btnWelcomeOpen" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md shadow-indigo-600/20 transition">
+            📂 選擇 PDF 或 HEIC / 相片（可多選）
+          </button>
+          <button id="btnLoadDemo" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-extrabold text-sm transition">
+            🚀 載入範例合約（立即體驗改字＆打碼）
+          </button>
+        </div>
+      </div>
+
+      <!-- PDF 紙張雙層畫布容器 -->
+      <div id="paperContainer" class="hidden relative bg-white shadow-2xl ring-1 ring-slate-900/10 rounded-sm mb-16">
+        <!-- 底層：PDF.js 渲染的原始頁面影像 -->
+        <canvas id="baseCanvas" class="block"></canvas>
+        <!-- 頂層：互動打碼、標註、簽名、選取框畫布 -->
+        <canvas id="editCanvas" class="absolute inset-0 cursor-crosshair"></canvas>
+        <!-- 浮動行內文字輸入框（用於直接在頁面上輸入繁體中文／英文） -->
+        <textarea id="inlineTextEditor" rows="2" placeholder="輸入文字內容..."
+                  class="hidden absolute z-20 p-1.5 border-2 border-indigo-600 bg-white/95 rounded-lg shadow-lg resize focus:outline-none leading-snug"></textarea>
+      </div>
+
+      <!-- 底部懸浮翻頁與縮放控制膠囊 -->
+      <div id="floatingBar" class="hidden fixed bottom-4 left-1/2 lg:left-[calc(50%+8rem)] -translate-x-1/2 z-20 bg-slate-900/90 backdrop-blur text-white px-3 py-1.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2 text-xs font-bold">
+        <button id="btnPrevPage" type="button" class="px-2 py-1 rounded-lg hover:bg-slate-700 disabled:opacity-35 transition" title="上一頁">◀</button>
+        <span id="pageNavLabel" class="font-mono px-1 whitespace-nowrap">1 / 1</span>
+        <button id="btnNextPage" type="button" class="px-2 py-1 rounded-lg hover:bg-slate-700 disabled:opacity-35 transition" title="下一頁">▶</button>
+        <span class="text-slate-600">|</span>
+        <button id="btnZoomOut" type="button" class="px-2 py-1 rounded-lg hover:bg-slate-700 transition" title="縮小">➖</button>
+        <span id="zoomLabel" class="font-mono min-w-[44px] text-center">100%</span>
+        <button id="btnZoomIn" type="button" class="px-2 py-1 rounded-lg hover:bg-slate-700 transition" title="放大">➕</button>
+        <button id="btnZoomFit" type="button" class="hidden sm:inline-block px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 transition">適合寬度</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 頁面總覽編輯與多檔合併 Modal ==================== -->
+  <div id="organizerModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="頁面總覽編輯與多檔合併">
+    <div class="bg-white rounded-2xl max-w-6xl w-full h-[90vh] shadow-2xl overflow-hidden border border-slate-200 flex flex-col">
+      <!-- 頂部標題與批次工具列 -->
+      <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h3 class="text-base font-extrabold text-slate-900">🗂️ 頁面總覽編輯與多檔合併</h3>
+          <span id="orgSelectedCount" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">已選 0 頁</span>
+        </div>
+        <button id="btnCloseOrganizer" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">
+          ✓ 完成並返回編輯
+        </button>
+      </div>
+
+      <!-- 批次操作列 -->
+      <div class="px-4 py-2.5 border-b border-slate-200 bg-white flex items-center justify-between gap-2 flex-wrap text-xs shrink-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="orgSelAll" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">全選</button>
+          <button id="orgSelNone" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">取消選取</button>
+          <button id="orgSelOdd" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">奇數頁</button>
+          <button id="orgSelEven" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">偶數頁</button>
+          <span class="text-slate-300">|</span>
+          <button id="orgMergeEnd" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 font-bold text-white shadow-sm">➕ 合併新檔案（加至結尾）</button>
+          <button id="orgMergeAfter" type="button" class="px-2.5 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 font-bold text-sky-800">⤵️ 插入檔案至所選頁後</button>
+          <button id="orgAddBlankV" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">＋ 空白頁(直)</button>
+          <button id="orgAddBlankH" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">＋ 空白頁(橫)</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="orgRotL" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700" title="所選頁逆時針旋轉 90°">↺ 左轉</button>
+          <button id="orgRotR" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700" title="所選頁順時針旋轉 90°">↻ 右轉</button>
+          <button id="orgDup" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700">📋 複製</button>
+          <button id="orgSortAZ" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700" title="依來源檔名自然順序 A→Z 排序">檔名 A→Z</button>
+          <button id="orgSortZA" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700" title="依來源檔名自然順序 Z→A 排序">檔名 Z→A</button>
+          <button id="orgReverse" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700">⇅ 反轉全部頁序</button>
+          <button id="orgExtract" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 font-bold text-white">✂️ 拆分匯出所選頁</button>
+          <button id="orgDelete" type="button" class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white font-bold text-rose-700 transition">🗑️ 刪除所選</button>
+        </div>
+      </div>
+
+      <!-- 多欄縮圖網格區 -->
+      <div id="organizerGrid" class="flex-1 overflow-y-auto p-4 bg-slate-100 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 content-start"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 電子簽名板 Modal ==================== -->
+  <div id="sigModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="電子簽名板">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">✒️ 手寫電子簽名板</h3>
+        <button id="btnCloseSigModal" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">✕ 關閉</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-slate-600">筆跡顏色：</span>
+            <button type="button" data-sigcol="#0f172a" class="sig-col w-6 h-6 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-indigo-500"></button>
+            <button type="button" data-sigcol="#1d4ed8" class="sig-col w-6 h-6 rounded-full bg-blue-700"></button>
+            <button type="button" data-sigcol="#dc2626" class="sig-col w-6 h-6 rounded-full bg-red-600"></button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="sigWidth" class="font-bold text-slate-600">粗幼</label>
+            <input id="sigWidth" type="range" min="2" max="8" value="4" class="w-20 accent-indigo-600">
+            <button id="btnClearSig" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700">清除重寫</button>
+          </div>
+        </div>
+        <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden relative">
+          <canvas id="sigCanvas" width="460" height="190" class="w-full h-44 block cursor-crosshair"></canvas>
+          <span class="absolute bottom-2 right-3 text-[11px] text-slate-400 pointer-events-none">請在此框內用滑鼠或手指簽名</span>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelSig" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">取消</button>
+          <button id="btnInsertSig" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white shadow-sm">✅ 插入簽名到頁面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 匯出下載設定 Modal ==================== -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="匯出 PDF 設定">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] shadow-2xl overflow-hidden border border-slate-200 flex flex-col">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+        <h3 class="text-base font-extrabold text-slate-900">📥 匯出並下載 PDF</h3>
+        <button id="btnCloseExportModal" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600">✕ 關閉</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3.5 text-xs sm:text-sm overflow-y-auto">
+        <!-- 檔名 -->
+        <div class="space-y-1">
+          <label for="exportFilename" class="block text-xs font-bold text-slate-600">輸出檔案名稱</label>
+          <div class="flex items-center rounded-xl border border-slate-300 overflow-hidden">
+            <input id="exportFilename" type="text" value="已編輯文件" class="w-full px-3 py-2 font-medium text-slate-800 focus:outline-none">
+            <span class="px-3 py-2 bg-slate-100 font-mono text-xs font-bold text-slate-500 border-l border-slate-200">.pdf</span>
+          </div>
+        </div>
+
+        <!-- 頁碼範圍 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="exportRangeMode" class="block text-xs font-bold text-slate-600">匯出頁面範圍</label>
+            <select id="exportRangeMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-800 focus:outline-none">
+              <option value="all" selected>全部頁面</option>
+              <option value="current">僅目前頁面</option>
+              <option value="custom">自訂頁碼（如 1-3, 5）</option>
+            </select>
+          </div>
+          <div id="customRangeWrap" class="hidden space-y-1">
+            <label for="exportCustomRange" class="block text-xs font-bold text-slate-600">輸入頁碼範圍</label>
+            <input id="exportCustomRange" type="text" placeholder="例如：1-2, 4" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-slate-800 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- 頁面尺寸與相片排版（HEIC / 相片轉 PDF 專用增強） -->
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-extrabold text-xs text-sky-900">📄 頁面尺寸與相片排版</span>
+            <span id="exportPhotoHint" class="hidden text-[11px] font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">📷 相片自動排版已啟用</span>
+          </div>
+          <select id="exportPageSize" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs font-bold text-slate-800 focus:outline-none">
+            <option value="original" selected>保持每頁原尺寸（適合 PDF 編輯／相片貼合無白邊）</option>
+            <option value="a4-auto">A4（依相片自動直向／橫向，推薦相片轉 PDF）</option>
+            <option value="a4-portrait">A4 直向（Portrait）</option>
+            <option value="a4-landscape">A4 橫向（Landscape）</option>
+            <option value="letter-auto">Letter 信紙（自動方向）</option>
+          </select>
+          <div id="exportLayoutOptions" class="hidden grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label for="exportPageMargin" class="block text-[11px] font-bold text-slate-600">頁面邊距</label>
+              <select id="exportPageMargin" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-800">
+                <option value="0">無邊距 (0 mm)</option>
+                <option value="8" selected>小邊距 (8 mm)</option>
+                <option value="15">標準 (15 mm)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="exportFitMode" class="block text-[11px] font-bold text-slate-600">縮放方式</label>
+              <select id="exportFitMode" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-800">
+                <option value="contain" selected>完整顯示（不裁切）</option>
+                <option value="cover">填滿裁切（滿版）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 打碼安全模式（核心特色） -->
+        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2">
+          <div class="font-extrabold text-xs text-rose-900">🛡️ 打碼與資料安全選項</div>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input id="chkFlattenSafe" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-rose-600">
+            <div class="text-xs leading-relaxed">
+              <span class="font-bold text-slate-800">安全扁平化燒錄（強烈建議用於打碼文件）</span>
+              <p class="text-slate-600 text-[11px]">將馬賽克、模糊與塗黑永久燒錄進頁面影像並清除底層隱含文字，確保他人無法用任何 PDF 軟件還原敏感資料。</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- 畫質與頁碼 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="exportQuality" class="block text-xs font-bold text-slate-600">輸出解析度 / 壓縮</label>
+            <select id="exportQuality" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-800">
+              <option value="high">高畫質列印（2.2× / 最高 3200px）</option>
+              <option value="standard" selected>標準平衡（1.7× / 最高 2200px）</option>
+              <option value="compact">輕量壓縮（1.2× / 最高 1500px）</option>
+            </select>
+          </div>
+          <div class="flex items-center pt-4">
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
+              <input id="chkExportPageNum" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+              <span>底部自動加頁碼 (1/N)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 匯出進度條 -->
+        <div id="exportProgressWrap" class="hidden space-y-1.5 p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+          <div class="flex justify-between text-xs font-bold text-indigo-900">
+            <span id="exportStatusText">正在生成 PDF...</span>
+            <span id="exportPct" class="font-mono">0%</span>
+          </div>
+          <div class="w-full h-2 bg-indigo-200 rounded-full overflow-hidden">
+            <div id="exportProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 匯出完成：下載與 iPhone 一鍵分享／電郵 PDF -->
+        <div id="exportDoneBox" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-emerald-800">✅ PDF 已生成 (<span id="exportSizeText"></span>)</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btnShareExportPdf" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
+                📤 分享 / 電郵 PDF
+              </button>
+              <a id="exportFallbackLink" href="#" download="document.pdf" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                ⬇️ 下載 PDF
+              </a>
+            </div>
+          </div>
+          <p id="exportShareHint" class="text-[11px] text-emerald-800/90 leading-relaxed">
+            💡 <b>iPhone / iPad：</b>點「📤 分享 / 電郵 PDF」即可直接開啟系統分享選單，選 <b>郵件 (Mail)</b> 或 <b>Gmail</b> 會自動夾帶這份 PDF 作附件寄出。
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelExport" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">取消</button>
+          <button id="btnConfirmExport" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white shadow-sm">
+            🚀 開始生成並下載
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器（取代 alert；手機置於頂部避免遮擋匯出分享按鈕，桌面置於右下角避免遮擋關閉按鈕） -->
+  <div id="toastWrap" class="fixed top-2 left-1/2 -translate-x-1/2 sm:top-auto sm:left-auto sm:translate-x-0 sm:bottom-16 sm:right-4 z-[60] space-y-1.5 pointer-events-none w-[calc(100%-1.5rem)] max-w-sm" aria-live="polite"></div>
+
+<script>
+/* ============================================================================
+   全能 PDF 編輯器 Pro — 核心引擎
+   架構設計：
+   1. SourceDocs 池 + 統一 Page 模型（支援多份 PDF 與圖片自由合併、排序、旋轉、拆分）
+   2. 雙層畫布架構（baseCanvas 渲染 PDF.js 頁面；editCanvas 處理即時打碼、標註與選取控點）
+   3. 即時像素級打碼演算法（馬賽克 Pixelate、防滲漏高斯模糊 Blur、黑條塗黑、白條塗改）
+   4. 高 DPI 離屏文字渲染器（徹底解決中文字符匯入 PDF 的字型編碼問題）
+   5. 雙模式匯出引擎（安全扁平化燒錄防還原 vs 保留原始向量文字層）
+   ============================================================================ */
+(() => {
+  "use strict";
+
+  try {
+    // 設定 PDF.js Worker
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // ---------- 全域狀態 ----------
+    const state = {
+      sourceDocs: [],        // { name, bytes, pdfJsDoc }
+      pages: [],             // { id, sourceType, sourceDocIndex, sourcePageIndex, sourceName, sourceExt, isDemo, imgEl, widthPt, heightPt, rotation, annotations, detectedTexts, textExtracted }
+      activePageIndex: 0,
+      zoom: 1.0,
+      activeTool: "select",  // select | editText | pen | highlight | signature | shape | stamp | watermark
+      selectedId: null,
+      insertAfterIndex: null,// 合併多檔時指定的插入位置（null 表示加至結尾）
+      orgSelectedIds: new Set(),
+      ocrRunning: false,
+      objectUrls: [],        // 追蹤相片 ObjectURL，於全新載入時統一釋放
+      exportPageSizeTouched: false,
+
+      // 工具預設屬性（打碼功能已完整收納於畫筆工具內）
+      toolProps: {
+        penMode: "draw",        // draw | mosaic | blur | black | white
+        redactShape: "brush",   // brush（塗抹筆刷） | box（框選矩形）
+        redactStrength: 14,     // 馬賽克方塊大小或模糊半徑
+        redactBrushSize: 28,    // 塗抹打碼筆刷粗幼
+        textColor: "#0f172a",
+        textBg: "transparent",  // transparent | #ffffff | #fef08a
+        textSize: 20,
+        textBold: false,
+        highlightColor: "rgba(250, 204, 21, 0.42)",
+        penColor: "#dc2626",
+        penWidth: 3,
+        shapeType: "rect",      // rect | circle | arrow | line
+        shapeColor: "#dc2626",
+        shapeWidth: 3,
+        wmText: "機密文件・僅供內部參考",
+        wmColor: "#64748b",
+        wmOpacity: 0.22,
+        wmAngle: -32
+      },
+
+      // 全頁浮水印設定（套用至全部頁面）
+      watermark: {
+        enabled: false,
+        text: "機密文件・僅供內部參考",
+        color: "#64748b",
+        opacity: 0.22,
+        angle: -32
+      },
+
+      // 互動拖曳 / 繪製狀態
+      drag: {
+        mode: null,           // draw | move | resize
+        handle: null,         // nw | ne | se | sw
+        startX: 0,
+        startY: 0,
+        origObj: null,
+        draftObj: null
+      },
+
+      // 復原 / 重做歷史堆疊
+      history: [],
+      historyIndex: -1,
+      dragThumbIndex: null,
+      lastExportUrl: null,
+      lastExportBlob: null,
+      lastExportName: "document.pdf"
+    };
+
+    // ---------- DOM 參照 ----------
+    const baseCanvas = document.getElementById("baseCanvas");
+    const editCanvas = document.getElementById("editCanvas");
+    const editCtx = editCanvas.getContext("2d");
+    const paperContainer = document.getElementById("paperContainer");
+    const welcomeDropZone = document.getElementById("welcomeDropZone");
+    const floatingBar = document.getElementById("floatingBar");
+    const inlineTextEditor = document.getElementById("inlineTextEditor");
+
+    // 預設日期檔名
+    const today = new Date();
+    const dateTag = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    document.getElementById("exportFilename").value = `已編輯文件_${dateTag}`;
+
+    // ---------- 通用工具函式 ----------
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const uid = (prefix = "obj") => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const escapeAttr = (str) => String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    function showToast(msg, type = "info") {
+      const wrap = document.getElementById("toastWrap");
+      const cls = {
+        info:    "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-600 text-white border-emerald-500",
+        warn:    "bg-amber-500 text-white border-amber-400",
+        error:   "bg-rose-600 text-white border-rose-500"
+      }[type] || "bg-slate-900 text-white border-slate-700";
+
+      const div = document.createElement("div");
+      div.className = `pointer-events-none px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 ${cls}`;
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = "0";
+        div.style.transform = "translateY(-6px)";
+        setTimeout(() => div.remove(), 280);
+      }, 3200);
+    }
+
+    function formatBytes(b) {
+      if (b < 1024) return `${b} B`;
+      if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / 1048576).toFixed(2)} MB`;
+    }
+
+    function formatErrReason(err) {
+      if (!err) return "未知錯誤";
+      if (typeof err === "string") return err;
+      if (err.message) return err.message;
+      try { return JSON.stringify(err); } catch { return String(err); }
+    }
+
+    function revokeTrackedObjectUrls() {
+      state.objectUrls.forEach(u => {
+        try { URL.revokeObjectURL(u); } catch {}
+      });
+      state.objectUrls = [];
+    }
+
+    function getActivePage() {
+      return state.pages[state.activePageIndex] || null;
+    }
+
+    // 取得頁面經用戶旋轉後的有效寬高（單位：pt）
+    function getOrientedSizePt(page) {
+      const swapped = page.rotation % 180 !== 0;
+      return {
+        w: swapped ? page.heightPt : page.widthPt,
+        h: swapped ? page.widthPt : page.heightPt
+      };
+    }
+
+    // ---------- 多層容錯 HEIC / HEIF / 相片解碼引擎（原生硬件解碼 → heic-to libheif 1.23+ → heic2any） ----------
+    const HEIC_BRANDS = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs", "mif1", "msf1"]);
+    let lazyHeicToPromise = null;
+
+    function getLazyHeicTo() {
+      if (typeof window.HeicTo === "function") return Promise.resolve(window.HeicTo);
+      if (typeof window.heicTo === "function") return Promise.resolve(window.heicTo);
+      if (!lazyHeicToPromise) {
+        lazyHeicToPromise = import("https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/csp/heic-to.js")
+          .then(m => m.heicTo || m.HeicTo || m.default)
+          .catch(err => {
+            lazyHeicToPromise = null;
+            throw err;
+          });
+      }
+      return lazyHeicToPromise;
+    }
+
+    async function detectHeicByHeader(file) {
+      try {
+        const buf = await file.slice(0, 16).arrayBuffer();
+        const b = new Uint8Array(buf);
+        if (b.length < 12) return false;
+        const box = String.fromCharCode(b[4], b[5], b[6], b[7]);
+        if (box !== "ftyp") return false;
+        const brand = String.fromCharCode(b[8], b[9], b[10], b[11]).toLowerCase();
+        return HEIC_BRANDS.has(brand);
+      } catch {
+        return false;
+      }
+    }
+
+    function isHeicFile(file) {
+      const name = (file.name || "").toLowerCase();
+      const type = (file.type || "").toLowerCase();
+      return name.endsWith(".heic") || name.endsWith(".heif") || type.includes("heic") || type.includes("heif");
+    }
+
+    function getExtLabel(file, headerIsHeic = false) {
+      const name = (file.name || "").toLowerCase();
+      if (name.endsWith(".heic") || headerIsHeic) return "HEIC";
+      if (name.endsWith(".heif")) return "HEIF";
+      if (name.endsWith(".png")) return "PNG";
+      if (name.endsWith(".webp")) return "WEBP";
+      if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "JPG";
+      return "IMG";
+    }
+
+    function loadImageFromBlob(blob) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => resolve({ img, url });
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("瀏覽器無法直接渲染此影像格式"));
+        };
+        img.src = url;
+      });
+    }
+
+    async function tryNativeBitmapToJpeg(file) {
+      if (typeof createImageBitmap !== "function") throw new Error("不支援 createImageBitmap");
+      const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = bmp.width;
+        canvas.height = bmp.height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bmp, 0, 0);
+        const jpegBlob = await new Promise((resolve, reject) => {
+          canvas.toBlob(b => (b ? resolve(b) : reject(new Error("Bitmap 轉 JPEG 失敗"))), "image/jpeg", 0.92);
+        });
+        return jpegBlob;
+      } finally {
+        if (typeof bmp.close === "function") bmp.close();
+      }
+    }
+
+    async function decodePhotoFile(file) {
+      if (!file || file.size === 0) {
+        throw new Error("檔案大小為 0 KB（可能是 iCloud 尚未下載完成的佔位檔，請先在相簿中下載原圖）");
+      }
+
+      const headerIsHeic = await detectHeicByHeader(file);
+      const heic = isHeicFile(file) || headerIsHeic;
+      let workingBlob = file;
+      const errors = [];
+
+      if (!heic) {
+        try {
+          const { img, url } = await loadImageFromBlob(file);
+          return { img, url, ext: getExtLabel(file, false), blob: file };
+        } catch (e) {
+          errors.push(`原生圖片讀取：${formatErrReason(e)}`);
+        }
+      }
+
+      // 管線階段 1：瀏覽器原生硬件解碼（Safari / macOS / iOS / 系統 HEVC 擴充）
+      try {
+        workingBlob = await tryNativeBitmapToJpeg(file);
+      } catch (e1) {
+        errors.push(`原生解碼：${formatErrReason(e1)}`);
+
+        // 管線階段 2：最新 heic-to (libheif 1.23+，支援 iPhone 10-bit 與 HDR Gain Map)
+        let decoded = false;
+        try {
+          const heicToFn = await getLazyHeicTo();
+          const converted = await heicToFn({
+            blob: file,
+            type: "image/jpeg",
+            quality: 0.92
+          });
+          workingBlob = Array.isArray(converted) ? converted[0] : converted;
+          decoded = true;
+        } catch (e2) {
+          errors.push(`heic-to：${formatErrReason(e2)}`);
+        }
+
+        // 管線階段 3：經典 heic2any 最後備援
+        if (!decoded) {
+          try {
+            if (typeof window.heic2any !== "function") {
+              throw new Error("heic2any 尚未載入");
+            }
+            const converted = await window.heic2any({
+              blob: file,
+              toType: "image/jpeg",
+              quality: 0.92
+            });
+            workingBlob = Array.isArray(converted) ? converted[0] : converted;
+            decoded = true;
+          } catch (e3) {
+            errors.push(`heic2any：${formatErrReason(e3)}`);
+          }
+        }
+
+        if (!decoded) {
+          throw new Error(errors.join(" ｜ "));
+        }
+      }
+
+      const { img, url } = await loadImageFromBlob(workingBlob);
+      return { img, url, ext: getExtLabel(file, headerIsHeic), blob: workingBlob };
+    }
+
+    // ---------- 歷史紀錄（Undo / Redo） ----------
+    function pushHistory() {
+      const snap = JSON.stringify({
+        pages: state.pages.map(p => ({
+          id: p.id,
+          sourceType: p.sourceType,
+          sourceDocIndex: p.sourceDocIndex,
+          sourcePageIndex: p.sourcePageIndex,
+          sourceName: p.sourceName || "",
+          sourceExt: p.sourceExt || "",
+          isDemo: Boolean(p.isDemo),
+          imgSrc: p.imgEl ? p.imgEl.src : null,
+          widthPt: p.widthPt,
+          heightPt: p.heightPt,
+          rotation: p.rotation,
+          annotations: p.annotations.map(a => ({ ...a, _img: undefined })),
+          detectedTexts: p.detectedTexts || [],
+          textExtracted: Boolean(p.textExtracted)
+        })),
+        activePageIndex: state.activePageIndex,
+        watermark: state.watermark
+      });
+      state.history = state.history.slice(0, state.historyIndex + 1);
+      state.history.push(snap);
+      if (state.history.length > 30) state.history.shift();
+      state.historyIndex = state.history.length - 1;
+      syncUndoRedoButtons();
+    }
+
+    function restoreHistory(idx) {
+      if (idx < 0 || idx >= state.history.length) return;
+      state.historyIndex = idx;
+      const snap = JSON.parse(state.history[idx]);
+      // 保留既有 imgEl 參照
+      const imgMap = new Map();
+      state.pages.forEach(p => { if (p.imgEl) imgMap.set(p.id, p.imgEl); });
+
+      state.pages = snap.pages.map(sp => {
+        let imgEl = imgMap.get(sp.id) || null;
+        if (!imgEl && sp.imgSrc) {
+          imgEl = new Image();
+          imgEl.src = sp.imgSrc;
+        }
+        return { ...sp, imgEl };
+      });
+      state.activePageIndex = clamp(snap.activePageIndex, 0, Math.max(0, state.pages.length - 1));
+      state.watermark = snap.watermark;
+      state.selectedId = null;
+
+      syncUndoRedoButtons();
+      updateDocUIState();
+      renderThumbnails();
+      renderActivePage();
+      renderPropBar();
+      if (!document.getElementById("organizerModal").classList.contains("hidden")) {
+        renderOrganizerGrid();
+      }
+    }
+
+    function syncUndoRedoButtons() {
+      document.getElementById("btnUndo").disabled = state.historyIndex <= 0;
+      document.getElementById("btnRedo").disabled = state.historyIndex >= state.history.length - 1;
+    }
+
+    // ---------- 匯入 PDF / HEIC / 相片檔案（支援單檔開啟或一次批次合併多檔） ----------
+    async function loadFiles(fileList, append = false, insertAt = null) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+
+      if (!append) {
+        revokeTrackedObjectUrls();
+        state.sourceDocs = [];
+        state.pages = [];
+        state.activePageIndex = 0;
+        state.selectedId = null;
+        state.history = [];
+        state.historyIndex = -1;
+        state.orgSelectedIds.clear();
+        state.exportPageSizeTouched = false;
+      }
+
+      const decodeBarWrap = document.getElementById("decodeBarWrap");
+      const decodeStatusText = document.getElementById("decodeStatusText");
+      const decodePct = document.getElementById("decodePct");
+      const decodeProgress = document.getElementById("decodeProgress");
+      const decodeErrorBox = document.getElementById("decodeErrorBox");
+      const decodeErrorList = document.getElementById("decodeErrorList");
+
+      decodeErrorBox.classList.add("hidden");
+      decodeErrorList.innerHTML = "";
+
+      const showProgress = files.length > 1 || files.some(f => isHeicFile(f) || !f.type);
+      if (showProgress) {
+        decodeBarWrap.classList.remove("hidden");
+        decodePct.textContent = "0%";
+        decodeProgress.style.width = "0%";
+      }
+
+      const newPages = [];
+      let heicImportedCount = 0;
+      let failCount = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (showProgress) {
+          const pct = Math.round((i / files.length) * 100);
+          decodeStatusText.innerHTML = `<span class="w-3.5 h-3.5 border-2 border-sky-600 border-t-transparent rounded-full inline-block spin-loader shrink-0"></span><span class="truncate">正在處理 (${i + 1} / ${files.length})：${escapeAttr(file.name)}</span>`;
+          decodePct.textContent = `${pct}%`;
+          decodeProgress.style.width = `${pct}%`;
+        }
+
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        const isImgCandidate = isHeicFile(file) || !file.type || file.type.startsWith("image/") || /\.(jpe?g|png|webp|bmp|gif|heic|heif)$/i.test(file.name);
+
+        if (isPdf) {
+          if (!window.pdfjsLib) {
+            showToast("PDF.js 尚未載入，請檢查網絡連線", "error");
+            continue;
+          }
+          try {
+            const buf = await file.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            const loadingTask = window.pdfjsLib.getDocument({ data: bytes.slice() });
+            const pdfJsDoc = await loadingTask.promise;
+            const docIdx = state.sourceDocs.length;
+            state.sourceDocs.push({ name: file.name, bytes, pdfJsDoc });
+
+            for (let p = 1; p <= pdfJsDoc.numPages; p++) {
+              const pdfPage = await pdfJsDoc.getPage(p);
+              const vp = pdfPage.getViewport({ scale: 1 });
+              newPages.push({
+                id: uid("page"),
+                sourceType: "pdf",
+                sourceDocIndex: docIdx,
+                sourcePageIndex: p - 1,
+                sourceName: `${file.name} (P.${p})`,
+                sourceExt: "PDF",
+                isDemo: false,
+                imgEl: null,
+                widthPt: vp.width,
+                heightPt: vp.height,
+                rotation: 0,
+                annotations: [],
+                detectedTexts: [],
+                textExtracted: false
+              });
+            }
+          } catch (err) {
+            console.error("讀取 PDF 失敗：", file.name, err);
+            failCount++;
+            const li = document.createElement("li");
+            li.textContent = `${file.name}：${formatErrReason(err)}`;
+            decodeErrorList.appendChild(li);
+          }
+        } else if (isImgCandidate) {
+          try {
+            const decoded = await decodePhotoFile(file);
+            state.objectUrls.push(decoded.url);
+            if (decoded.ext === "HEIC" || decoded.ext === "HEIF") heicImportedCount++;
+
+            const natW = decoded.img.naturalWidth || 800;
+            const natH = decoded.img.naturalHeight || 600;
+            const maxEdgePt = 841.89;
+            let scalePt = 72 / 144;
+            if (Math.max(natW, natH) * scalePt > maxEdgePt) {
+              scalePt = maxEdgePt / Math.max(natW, natH);
+            } else if (Math.max(natW, natH) * scalePt < 280) {
+              scalePt = 280 / Math.max(natW, natH);
+            }
+
+            newPages.push({
+              id: uid("page"),
+              sourceType: "image",
+              sourceDocIndex: -1,
+              sourcePageIndex: 0,
+              sourceName: file.name,
+              sourceExt: decoded.ext,
+              isDemo: false,
+              imgEl: decoded.img,
+              widthPt: Math.max(80, natW * scalePt),
+              heightPt: Math.max(80, natH * scalePt),
+              rotation: 0,
+              annotations: [],
+              detectedTexts: [],
+              textExtracted: false
+            });
+          } catch (err) {
+            console.error("解碼相片失敗：", file.name, err);
+            failCount++;
+            const li = document.createElement("li");
+            li.textContent = `${file.name}：${formatErrReason(err)}`;
+            decodeErrorList.appendChild(li);
+          }
+        }
+      }
+
+      if (showProgress) {
+        decodeProgress.style.width = "100%";
+        decodePct.textContent = "100%";
+        setTimeout(() => decodeBarWrap.classList.add("hidden"), 400);
+      }
+
+      if (failCount > 0) {
+        decodeErrorBox.classList.remove("hidden");
+      }
+
+      if (newPages.length > 0) {
+        if (append && insertAt !== null && insertAt >= 0 && insertAt <= state.pages.length) {
+          state.pages.splice(insertAt, 0, ...newPages);
+          state.activePageIndex = insertAt;
+        } else {
+          const prevLen = state.pages.length;
+          state.pages.push(...newPages);
+          if (!append || prevLen === 0) state.activePageIndex = 0;
+        }
+
+        // 若為全新載入純相片集，自動建議更貼切的輸出檔名
+        if (!append && state.pages.every(p => p.sourceType === "image" && !p.isDemo)) {
+          document.getElementById("exportFilename").value = heicImportedCount > 0
+            ? `HEIC合併相片_${dateTag}`
+            : `相片合併PDF_${dateTag}`;
+        }
+
+        updateDocUIState();
+        if (!append) fitZoomToViewport();
+        pushHistory();
+        await renderThumbnails();
+        await renderActivePage();
+        if (!document.getElementById("organizerModal").classList.contains("hidden")) {
+          await renderOrganizerGrid();
+        }
+        const heicNote = heicImportedCount > 0 ? `（含 ${heicImportedCount} 張 HEIC）` : "";
+        if (failCount > 0) {
+          showToast(`已載入 ${newPages.length} 頁${heicNote}，另有 ${failCount} 個檔案解碼失敗（請查看上方詳情）`, "warn");
+        } else {
+          showToast(append ? `已合併加入 ${newPages.length} 頁${heicNote}（共 ${state.pages.length} 頁）！` : `已成功載入 ${newPages.length} 頁${heicNote}！`, "success");
+        }
+      } else if (failCount > 0) {
+        showToast("檔案解碼失敗，請查看上方紅色提示欄的具體原因。", "error");
+      } else {
+        showToast("未偵測到支援的 PDF 或相片檔案（支援 PDF、HEIC、HEIF、JPG、PNG、WebP）", "warn");
+      }
+    }
+
+    // ---------- 解析 PDF 原生文字層（讓頁面上原有文字可直接點擊修改） ----------
+    async function extractNativePdfText(page) {
+      if (!page || page.sourceType !== "pdf" || page.textExtracted) return;
+      try {
+        const docEntry = state.sourceDocs[page.sourceDocIndex];
+        const pdfPage = await docEntry.pdfJsDoc.getPage(page.sourcePageIndex + 1);
+        const vp = pdfPage.getViewport({ scale: 1, rotation: page.rotation });
+        const textContent = await pdfPage.getTextContent();
+        const rawItems = [];
+
+        for (const item of textContent.items) {
+          const str = (item.str || "").trim();
+          if (!str) continue;
+          const tx = window.pdfjsLib.Util.transform(vp.transform, item.transform);
+          const fontH = Math.hypot(tx[2], tx[3]) || Math.abs(item.height) || 12;
+          const x = tx[4];
+          const yBaseline = tx[5];
+          const yTop = yBaseline - fontH * 0.88;
+          const w = Math.max(fontH * 0.6, (item.width || 0) * vp.scale);
+
+          rawItems.push({
+            text: item.str,
+            x: clamp(x / vp.width, 0, 0.98),
+            y: clamp(yTop / vp.height, 0, 0.98),
+            w: clamp(w / vp.width, 0.01, 1),
+            h: clamp((fontH * 1.18) / vp.height, 0.012, 0.25),
+            fontSize: Math.max(10, Math.round(fontH * (600 / vp.width)))
+          });
+        }
+
+        // 將同一水平列且相鄰的文字片段合併為可自然編輯的整行文字區塊
+        rawItems.sort((a, b) => (Math.abs(a.y - b.y) < 0.008 ? a.x - b.x : a.y - b.y));
+        const merged = [];
+        for (const it of rawItems) {
+          const last = merged[merged.length - 1];
+          const sameLine = last && Math.abs(last.y - it.y) < Math.max(last.h, it.h) * 0.55;
+          const closeX = last && (it.x - (last.x + last.w)) < 0.035;
+          if (sameLine && closeX) {
+            const needSpace = (it.x - (last.x + last.w)) > 0.004 && !last.text.endsWith(" ") && !it.text.startsWith(" ");
+            last.text += (needSpace ? " " : "") + it.text;
+            const right = Math.max(last.x + last.w, it.x + it.w);
+            const bottom = Math.max(last.y + last.h, it.y + it.h);
+            last.y = Math.min(last.y, it.y);
+            last.w = right - last.x;
+            last.h = bottom - last.y;
+            last.fontSize = Math.round((last.fontSize + it.fontSize) / 2);
+          } else {
+            merged.push({ id: uid("txt"), ...it, edited: false });
+          }
+        }
+
+        page.detectedTexts = merged;
+        page.textExtracted = true;
+      } catch (err) {
+        console.warn("解析 PDF 原生文字層失敗：", err);
+        page.textExtracted = true;
+      }
+    }
+
+    // ---------- 本地瀏覽器 OCR 識別掃描 PDF / 圖片文字（按需載入 Tesseract.js） ----------
+    let tesseractLoadPromise = null;
+    function ensureTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (!tesseractLoadPromise) {
+        tesseractLoadPromise = new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          s.onload = () => resolve(window.Tesseract);
+          s.onerror = () => {
+            tesseractLoadPromise = null;
+            reject(new Error("無法載入 OCR 引擎，請確認網絡連線"));
+          };
+          document.head.appendChild(s);
+        });
+      }
+      return tesseractLoadPromise;
+    }
+
+    async function runOcrOnCurrentPage() {
+      const page = getActivePage();
+      if (!page || state.ocrRunning) return;
+      state.ocrRunning = true;
+      renderPropBar();
+      showToast("正在啟動本地 OCR 識別本頁繁體中文與英文文字（首次需下載語言包，請稍候）...", "info");
+
+      try {
+        const Tesseract = await ensureTesseract();
+        // 使用高畫質底層畫布送入 OCR 以提升辨識精準度
+        const ocrCanvas = document.createElement("canvas");
+        await renderPageBaseToCanvas(page, ocrCanvas, 2.0);
+
+        const statusBadge = document.getElementById("ocrProgressHint");
+        const result = await Tesseract.recognize(ocrCanvas, "chi_tra+eng", {
+          logger: m => {
+            if (statusBadge && typeof m.progress === "number") {
+              const label = m.status === "recognizing text" ? "識別文字中" : "載入模型中";
+              statusBadge.textContent = `${label} ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+
+        const W = ocrCanvas.width;
+        const H = ocrCanvas.height;
+        const lines = (result?.data?.lines || [])
+          .filter(l => l.text && l.text.trim().length > 0 && l.confidence > 25)
+          .map(l => {
+            const b = l.bbox;
+            const bw = Math.max(8, b.x1 - b.x0);
+            const bh = Math.max(8, b.y1 - b.y0);
+            return {
+              id: uid("ocr"),
+              text: l.text.replace(/\s+/g, " ").trim(),
+              x: clamp(b.x0 / W, 0, 0.98),
+              y: clamp(b.y0 / H, 0, 0.98),
+              w: clamp(bw / W, 0.02, 1),
+              h: clamp(bh / H, 0.015, 0.3),
+              fontSize: Math.max(11, Math.round((bh / W) * 600 * 0.78)),
+              edited: false
+            };
+          });
+
+        page.detectedTexts = lines;
+        page.textExtracted = true;
+        pushHistory();
+        redrawOverlay();
+        showToast(lines.length > 0 ? `OCR 完成！共識別出 ${lines.length} 行文字，直接點擊藍色虛線框即可修改。` : "本頁未識別到清晰文字。", lines.length > 0 ? "success" : "warn");
+      } catch (err) {
+        console.error("OCR 失敗：", err);
+        showToast("OCR 識別失敗：" + (err.message || "未知錯誤"), "error");
+      } finally {
+        state.ocrRunning = false;
+        renderPropBar();
+      }
+    }
+
+    // 自動採樣目標文字框周圍紙面顏色，確保覆蓋原文時無縫融入（白底、淺灰底、粉紅底皆完美融合！）
+    function sampleSurroundingColor(srcCanvas, rx, ry, rw, rh) {
+      try {
+        const ctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+        const W = srcCanvas.width, H = srcCanvas.height;
+        const pts = [
+          [clamp(rx - 4, 0, W - 1), clamp(ry - 4, 0, H - 1)],
+          [clamp(rx + rw + 4, 0, W - 1), clamp(ry - 4, 0, H - 1)],
+          [clamp(rx - 4, 0, W - 1), clamp(ry + rh + 4, 0, H - 1)],
+          [clamp(rx + rw + 4, 0, W - 1), clamp(ry + rh + 4, 0, H - 1)],
+          [clamp(rx + Math.round(rw / 2), 0, W - 1), clamp(ry - 4, 0, H - 1)],
+          [clamp(rx + Math.round(rw / 2), 0, W - 1), clamp(ry + rh + 4, 0, H - 1)]
+        ];
+        const rs = [], gs = [], bs = [];
+        for (const [px, py] of pts) {
+          const d = ctx.getImageData(px, py, 1, 1).data;
+          rs.push(d[0]); gs.push(d[1]); bs.push(d[2]);
+        }
+        // 取中位數顏色避免偶發命中邊框線
+        const med = arr => { arr.sort((a, b) => a - b); return arr[Math.floor(arr.length / 2)]; };
+        return `rgb(${med(rs)}, ${med(gs)}, ${med(bs)})`;
+      } catch {
+        return "#ffffff";
+      }
+    }
+
+    // ---------- 一鍵生成範例合約文件（附可點擊修改的原文座標，立即體驗改字＆畫筆打碼） ----------
+    async function loadDemoDocument() {
+      try {
+        const demoTextsByPage = {
+          1: [
+            { text: "客戶姓名：陳大文（Chan Tai Man）", x: 100, y: 348, w: 460, h: 36, fs: 24 },
+            { text: "香港身份證號碼：Y123456(7)", x: 100, y: 398, w: 420, h: 36, fs: 24 },
+            { text: "聯絡電話：+852 9123 4567", x: 100, y: 448, w: 380, h: 36, fs: 24 },
+            { text: "通訊地址：香港新界沙田馬鞍山海柏花園 3 座 18 樓 B 室", x: 100, y: 498, w: 720, h: 36, fs: 24 },
+            { text: "合約總金額：HK$ 128,500.00（含系統開發及年度維護）", x: 100, y: 548, w: 720, h: 36, fs: 24 },
+            { text: "日期：2026 年 12 月 15 日", x: 95, y: 1365, w: 310, h: 30, fs: 20 }
+          ],
+          2: [
+            { text: "收款銀行：香港匯豐銀行 (HSBC)", x: 100, y: 368, w: 460, h: 36, fs: 24 },
+            { text: "銀行帳號：808-123456-838", x: 100, y: 418, w: 420, h: 36, fs: 24 },
+            { text: "戶口名稱：STAR RIVER TECHNOLOGY LIMITED", x: 100, y: 468, w: 660, h: 36, fs: 24 }
+          ]
+        };
+
+        const makeDemoPageImage = (pageNo) => {
+          const c = document.createElement("canvas");
+          c.width = 1190;
+          c.height = 1684;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, c.width, c.height);
+
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(70, 70, 1050, 96);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 36px 'Noto Sans TC', sans-serif";
+          ctx.fillText(pageNo === 1 ? "星河科技有限公司 — 項目服務合約及保密協議" : "附表二：專案負責人聯絡與授權簽署頁", 105, 130);
+
+          ctx.fillStyle = "#475569";
+          ctx.font = "22px 'Noto Sans TC', sans-serif";
+          ctx.fillText(`文件編號：SH-2026-88412　　　　第 ${pageNo} 頁 / 共 2 頁`, 75, 215);
+
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(70, 238);
+          ctx.lineTo(1120, 238);
+          ctx.stroke();
+
+          if (pageNo === 1) {
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(70, 270, 1050, 340);
+            ctx.strokeStyle = "#94a3b8";
+            ctx.strokeRect(70, 270, 1050, 340);
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 26px 'Noto Sans TC', sans-serif";
+            ctx.fillText("一、甲方（客戶）機密個人資料（可點擊改字，或用「✏️ 畫筆 / 打碼」塗抹）：", 100, 320);
+
+            ctx.font = "24px 'Noto Sans TC', sans-serif";
+            ctx.fillStyle = "#1e293b";
+            ctx.fillText("客戶姓名：陳大文（Chan Tai Man）", 100, 375);
+            ctx.fillText("香港身份證號碼：Y123456(7)", 100, 425);
+            ctx.fillText("聯絡電話：+852 9123 4567", 100, 475);
+            ctx.fillText("通訊地址：香港新界沙田馬鞍山海柏花園 3 座 18 樓 B 室", 100, 525);
+            ctx.fillText("合約總金額：HK$ 128,500.00（含系統開發及年度維護）", 100, 575);
+
+            ctx.font = "bold 26px 'Noto Sans TC', sans-serif";
+            ctx.fillStyle = "#0f172a";
+            ctx.fillText("二、服務範圍與保密條款：", 70, 680);
+
+            ctx.font = "22px 'Noto Sans TC', sans-serif";
+            ctx.fillStyle = "#334155";
+            const lines = [
+              "1. 乙方須按期交付雲端數據分析系統及相關技術文件，並確保所有客戶資料加密儲存。",
+              "2. 未經甲方書面同意，任何一方不得向第三方披露本合約所載之價格、個人身份證明",
+              "   及內部營運數據。",
+              "3. 如需對外公開展示本文件副本，請用「✏️ 畫筆 / 打碼」塗抹馬賽克或模糊處理。",
+              "4. 本合約自雙方授權代表簽署並加蓋公司印章之日起正式生效。"
+            ];
+            lines.forEach((l, i) => ctx.fillText(l, 70, 735 + i * 44));
+
+            ctx.strokeStyle = "#64748b";
+            ctx.strokeRect(70, 1180, 480, 240);
+            ctx.strokeRect(640, 1180, 480, 240);
+            ctx.font = "bold 22px 'Noto Sans TC', sans-serif";
+            ctx.fillStyle = "#0f172a";
+            ctx.fillText("甲方授權簽署（可試用「✒️ 電子簽名」）：", 95, 1225);
+            ctx.fillText("乙方授權簽署 / 印章：", 665, 1225);
+            ctx.font = "20px 'Noto Sans TC', sans-serif";
+            ctx.fillStyle = "#64748b";
+            ctx.fillText("日期：2026 年 12 月 15 日", 95, 1390);
+            ctx.fillText("日期：2026 年 12 月 15 日", 665, 1390);
+          } else {
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 26px 'Noto Sans TC', sans-serif";
+            ctx.fillText("附表二：銀行轉帳帳戶資料（機密）", 70, 310);
+
+            ctx.fillStyle = "#fef2f2";
+            ctx.fillRect(70, 340, 1050, 210);
+            ctx.strokeStyle = "#fca5a5";
+            ctx.strokeRect(70, 340, 1050, 210);
+
+            ctx.fillStyle = "#7f1d1d";
+            ctx.font = "24px 'Noto Sans TC', sans-serif";
+            ctx.fillText("收款銀行：香港匯豐銀行 (HSBC)", 100, 395);
+            ctx.fillText("銀行帳號：808-123456-838", 100, 445);
+            ctx.fillText("戶口名稱：STAR RIVER TECHNOLOGY LIMITED", 100, 495);
+
+            ctx.fillStyle = "#334155";
+            ctx.font = "22px 'Noto Sans TC', sans-serif";
+            ctx.fillText("備註：點擊上方「🗂️ 頁面編輯」可體驗批次旋轉、合併新檔案、排序與拆分匯出。", 70, 620);
+          }
+
+          return c.toDataURL("image/png");
+        };
+
+        revokeTrackedObjectUrls();
+        state.sourceDocs = [];
+        state.pages = [];
+        state.activePageIndex = 0;
+        state.selectedId = null;
+        state.history = [];
+        state.historyIndex = -1;
+        state.orgSelectedIds.clear();
+        state.exportPageSizeTouched = false;
+
+        for (let p = 1; p <= 2; p++) {
+          const url = makeDemoPageImage(p);
+          const img = await new Promise(res => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.src = url;
+          });
+          const detectedTexts = (demoTextsByPage[p] || []).map(t => ({
+            id: uid("demoTxt"),
+            text: t.text,
+            x: t.x / 1190,
+            y: t.y / 1684,
+            w: t.w / 1190,
+            h: t.h / 1684,
+            fontSize: Math.round(t.fs * (600 / 1190)),
+            edited: false
+          }));
+          state.pages.push({
+            id: uid("page"),
+            sourceType: "image",
+            sourceDocIndex: -1,
+            sourcePageIndex: 0,
+            sourceName: `範例合約_第${p}頁`,
+            sourceExt: "DEMO",
+            isDemo: true,
+            imgEl: img,
+            widthPt: 595.28,
+            heightPt: 841.89,
+            rotation: 0,
+            annotations: [],
+            detectedTexts,
+            textExtracted: true
+          });
+        }
+
+        document.getElementById("exportFilename").value = `範例合約_已編輯_${dateTag}`;
+        updateDocUIState();
+        fitZoomToViewport();
+        pushHistory();
+        await renderThumbnails();
+        await renderActivePage();
+        setTool("editText");
+        showToast("已載入範例合約！現在可直接點擊頁面上藍色虛線框修改原文，或切到「✏️ 畫筆 / 打碼」塗抹馬賽克。", "success");
+      } catch (err) {
+        console.error("載入範例失敗：", err);
+        showToast("載入範例文件失敗", "error");
+      }
+    }
+
+    function updateDocUIState() {
+      const hasPages = state.pages.length > 0;
+      welcomeDropZone.classList.toggle("hidden", hasPages);
+      paperContainer.classList.toggle("hidden", !hasPages);
+      floatingBar.classList.toggle("hidden", !hasPages);
+
+      document.getElementById("btnOpenExport").disabled = !hasPages;
+      document.getElementById("btnOpenOrganizer").disabled = !hasPages;
+      document.getElementById("btnSidebarOrganizer").disabled = !hasPages;
+      document.getElementById("btnRotateAllPages").disabled = !hasPages;
+      document.getElementById("btnExportSinglePage").disabled = !hasPages;
+      document.getElementById("pageTotalBadge").textContent = state.pages.length;
+
+      const docTitleInfo = document.getElementById("docTitleInfo");
+      if (!hasPages) {
+        docTitleInfo.textContent = "尚未開啟文件（支援 PDF / iPhone HEIC / HEIF / JPG / PNG 合併轉 PDF）";
+      } else {
+        const pdfNames = [...new Set(state.sourceDocs.map(d => d.name))];
+        const photoPages = state.pages.filter(p => p.sourceType === "image" && !p.isDemo);
+        const heicCount = photoPages.filter(p => p.sourceExt === "HEIC" || p.sourceExt === "HEIF").length;
+        const parts = [];
+        if (pdfNames.length > 0) parts.push(pdfNames.join(" + "));
+        if (photoPages.length > 0) {
+          parts.push(heicCount > 0 ? `${photoPages.length} 張相片（含 ${heicCount} 張 HEIC）` : `${photoPages.length} 張相片`);
+        }
+        const label = parts.length > 0 ? parts.join(" + ") : "範例合約 / 空白文件";
+        docTitleInfo.textContent = `${label}（共 ${state.pages.length} 頁）`;
+      }
+    }
+
+    function fitZoomToViewport() {
+      const page = getActivePage();
+      if (!page) return;
+      const vp = document.getElementById("canvasViewport");
+      const availW = Math.max(280, vp.clientWidth - 64);
+      const { w } = getOrientedSizePt(page);
+      state.zoom = clamp(Math.round((availW / w) * 100) / 100, 0.45, 1.8);
+    }
+
+    // ---------- 渲染單頁底層影像（共用：主畫布、縮圖與匯出） ----------
+    async function renderPageBaseToCanvas(page, targetCanvas, scale) {
+      const { w: orientW, h: orientH } = getOrientedSizePt(page);
+      const pw = Math.max(1, Math.round(orientW * scale));
+      const ph = Math.max(1, Math.round(orientH * scale));
+      targetCanvas.width = pw;
+      targetCanvas.height = ph;
+      const ctx = targetCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, pw, ph);
+
+      if (page.sourceType === "pdf") {
+        const docEntry = state.sourceDocs[page.sourceDocIndex];
+        const pdfPage = await docEntry.pdfJsDoc.getPage(page.sourcePageIndex + 1);
+        const viewport = pdfPage.getViewport({ scale, rotation: page.rotation });
+        await pdfPage.render({ canvasContext: ctx, viewport }).promise;
+      } else if (page.sourceType === "image" && page.imgEl) {
+        ctx.save();
+        ctx.translate(pw / 2, ph / 2);
+        ctx.rotate((page.rotation * Math.PI) / 180);
+        const swapped = page.rotation % 180 !== 0;
+        const dw = swapped ? ph : pw;
+        const dh = swapped ? pw : ph;
+        ctx.drawImage(page.imgEl, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+      }
+      // sourceType === 'blank' 保持純白紙面
+    }
+
+    // 共用打碼區域效果渲染器（建立馬賽克或高斯模糊離屏影像）
+    function createRedactedPatch(srcBaseCanvas, rx, ry, rw, rh, style, strength, W) {
+      const patch = document.createElement("canvas");
+      patch.width = Math.max(1, rw);
+      patch.height = Math.max(1, rh);
+      const pctx = patch.getContext("2d");
+
+      if (style === "mosaic") {
+        const block = Math.max(4, Math.round((strength || 14) * (W / 600)));
+        const tinyW = Math.max(1, Math.round(rw / block));
+        const tinyH = Math.max(1, Math.round(rh / block));
+        const tiny = document.createElement("canvas");
+        tiny.width = tinyW;
+        tiny.height = tinyH;
+        const tctx = tiny.getContext("2d");
+        tctx.imageSmoothingEnabled = true;
+        tctx.drawImage(srcBaseCanvas, rx, ry, rw, rh, 0, 0, tinyW, tinyH);
+        pctx.imageSmoothingEnabled = false;
+        pctx.drawImage(tiny, 0, 0, tinyW, tinyH, 0, 0, rw, rh);
+      } else if (style === "blur") {
+        const radius = Math.max(4, Math.round((strength || 14) * 0.85 * (W / 600)));
+        const pad = radius * 2;
+        const sx = clamp(rx - pad, 0, srcBaseCanvas.width);
+        const sy = clamp(ry - pad, 0, srcBaseCanvas.height);
+        const sw = clamp(rx + rw + pad, 0, srcBaseCanvas.width) - sx;
+        const sh = clamp(ry + rh + pad, 0, srcBaseCanvas.height) - sy;
+
+        const tmp = document.createElement("canvas");
+        tmp.width = Math.max(1, sw);
+        tmp.height = Math.max(1, sh);
+        const bctx = tmp.getContext("2d");
+        bctx.filter = `blur(${radius}px)`;
+        bctx.drawImage(srcBaseCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+        pctx.drawImage(tmp, rx - sx, ry - sy, rw, rh, 0, 0, rw, rh);
+        pctx.fillStyle = "rgba(241, 245, 249, 0.30)";
+        pctx.fillRect(0, 0, rw, rh);
+      } else if (style === "white") {
+        pctx.fillStyle = "#ffffff";
+        pctx.fillRect(0, 0, rw, rh);
+      } else {
+        pctx.fillStyle = "#090d16";
+        pctx.fillRect(0, 0, rw, rh);
+      }
+      return patch;
+    }
+
+    // ---------- 渲染頂層標註與打碼（含原文可編輯虛線框、筆刷打碼、框選打碼、中文文字、簽名） ----------
+    function drawAnnotationsOnContext(ctx, srcBaseCanvas, page, W, H, includeSelection = true) {
+      ctx.clearRect(0, 0, W, H);
+
+      // 0. 若處於「📝 識別 / 編輯文字」模式，於編輯畫面顯示可點擊修改的原文虛線框（匯出時自動隱藏）
+      if (includeSelection && state.activeTool === "editText" && page.detectedTexts && page.detectedTexts.length > 0) {
+        ctx.save();
+        for (const dt of page.detectedTexts) {
+          if (dt.edited) continue;
+          const dx = dt.x * W, dy = dt.y * H, dw = dt.w * W, dh = dt.h * H;
+          ctx.fillStyle = "rgba(14, 165, 233, 0.08)";
+          ctx.fillRect(dx - 2, dy - 1, dw + 4, dh + 2);
+          ctx.strokeStyle = "rgba(2, 132, 199, 0.65)";
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(dx - 2, dy - 1, dw + 4, dh + 2);
+        }
+        ctx.restore();
+      }
+
+      // 1. 全頁浮水印（位於底層之上、標註之下）
+      if (state.watermark.enabled && state.watermark.text.trim()) {
+        ctx.save();
+        ctx.globalAlpha = state.watermark.opacity;
+        ctx.fillStyle = state.watermark.color;
+        const fontSize = Math.max(18, Math.round(W * 0.042));
+        ctx.font = `800 ${fontSize}px 'Inter', 'Noto Sans TC', sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const rad = (state.watermark.angle * Math.PI) / 180;
+        const stepX = Math.max(220, ctx.measureText(state.watermark.text).width + 90);
+        const stepY = Math.max(150, fontSize * 3.6);
+        for (let y = -H * 0.3; y < H * 1.3; y += stepY) {
+          for (let x = -W * 0.3; x < W * 1.3; x += stepX) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rad);
+            ctx.fillText(state.watermark.text, 0, 0);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+
+      const list = [...page.annotations];
+      if (state.drag.draftObj) list.push(state.drag.draftObj);
+
+      for (const obj of list) {
+        const px = obj.x * W;
+        const py = obj.y * H;
+        const pw = obj.w * W;
+        const ph = obj.h * H;
+
+        // ===== A1. 矩形框選打碼（馬賽克 / 高斯模糊 / 黑條 / 白條） =====
+        if (obj.type === "redact") {
+          const rx = Math.round(Math.min(px, px + pw));
+          const ry = Math.round(Math.min(py, py + ph));
+          const rw = Math.max(2, Math.round(Math.abs(pw)));
+          const rh = Math.max(2, Math.round(Math.abs(ph)));
+          const patch = createRedactedPatch(srcBaseCanvas, rx, ry, rw, rh, obj.style, obj.strength, W);
+          ctx.save();
+          ctx.drawImage(patch, rx, ry);
+          if (obj.style === "mosaic") {
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(rx, ry, rw, rh);
+          }
+          ctx.restore();
+        }
+
+        // ===== A2. 畫筆塗抹打碼（筆刷版馬賽克 / 高斯模糊 / 黑筆 / 白筆） =====
+        else if (obj.type === "redactBrush" && obj.points && obj.points.length > 0) {
+          const brushPx = Math.max(8, Math.round((obj.lineWidth || 28) * (W / 600)));
+          if (obj.style === "black" || obj.style === "white") {
+            ctx.save();
+            ctx.strokeStyle = obj.style === "white" ? "#ffffff" : "#090d16";
+            ctx.lineWidth = brushPx;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(obj.points[0].x * W, obj.points[0].y * H);
+            if (obj.points.length === 1) {
+              ctx.lineTo(obj.points[0].x * W + 0.1, obj.points[0].y * H + 0.1);
+            } else {
+              for (let i = 1; i < obj.points.length; i++) {
+                ctx.lineTo(obj.points[i].x * W, obj.points[i].y * H);
+              }
+            }
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            // 計算筆跡包圍盒，只對該局部區域進行馬賽克／模糊並以筆跡形狀遮罩合成
+            let minX = W, minY = H, maxX = 0, maxY = 0;
+            for (const pt of obj.points) {
+              const x = pt.x * W, y = pt.y * H;
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+            const pad = Math.ceil(brushPx / 2) + 4;
+            const bx = clamp(Math.floor(minX - pad), 0, W - 1);
+            const by = clamp(Math.floor(minY - pad), 0, H - 1);
+            const bw = Math.max(2, clamp(Math.ceil(maxX + pad), 1, W) - bx);
+            const bh = Math.max(2, clamp(Math.ceil(maxY + pad), 1, H) - by);
+
+            const patch = createRedactedPatch(srcBaseCanvas, bx, by, bw, bh, obj.style, obj.strength, W);
+            const mask = document.createElement("canvas");
+            mask.width = bw;
+            mask.height = bh;
+            const mctx = mask.getContext("2d");
+            mctx.strokeStyle = "#000000";
+            mctx.lineWidth = brushPx;
+            mctx.lineCap = "round";
+            mctx.lineJoin = "round";
+            mctx.beginPath();
+            mctx.moveTo(obj.points[0].x * W - bx, obj.points[0].y * H - by);
+            if (obj.points.length === 1) {
+              mctx.lineTo(obj.points[0].x * W - bx + 0.1, obj.points[0].y * H - by + 0.1);
+            } else {
+              for (let i = 1; i < obj.points.length; i++) {
+                mctx.lineTo(obj.points[i].x * W - bx, obj.points[i].y * H - by);
+              }
+            }
+            mctx.stroke();
+
+            mctx.globalCompositeOperation = "source-in";
+            mctx.drawImage(patch, 0, 0);
+            ctx.drawImage(mask, bx, by);
+          }
+        }
+
+        // ===== B. 文字物件（支援覆蓋原文字的自動背景色與繁體中文渲染） =====
+        else if (obj.type === "text") {
+          const rx = Math.min(px, px + pw);
+          const ry = Math.min(py, py + ph);
+          const rw = Math.max(20, Math.abs(pw));
+          const rh = Math.max(16, Math.abs(ph));
+          const fontSizePx = Math.max(10, Math.round((obj.fontSize || 20) * (W / 600)));
+
+          ctx.save();
+          if (obj.bgColor && obj.bgColor !== "transparent") {
+            ctx.fillStyle = obj.bgColor;
+            // 原文覆蓋模式略微向外擴張 3px 確保舊文字邊緣完全不殘留
+            const pad = obj.isReplacement ? 3 : 0;
+            ctx.fillRect(rx - pad, ry - pad, rw + pad * 2, rh + pad * 2);
+          }
+          ctx.fillStyle = obj.color || "#0f172a";
+          ctx.font = `${obj.bold ? "700" : "500"} ${fontSizePx}px 'Inter', 'Noto Sans TC', 'PingFang HK', sans-serif`;
+          ctx.textBaseline = "top";
+
+          const lines = String(obj.text || "").split("\n");
+          const lineH = fontSizePx * 1.28;
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, rx + 2, ry + 2 + idx * lineH);
+          });
+          ctx.restore();
+        }
+
+        // ===== C. 螢光筆 / 自由畫筆 =====
+        else if (obj.type === "pen" && obj.points && obj.points.length > 0) {
+          ctx.save();
+          ctx.strokeStyle = obj.color || "#dc2626";
+          ctx.lineWidth = Math.max(1.5, (obj.lineWidth || 3) * (W / 600));
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          if (obj.isHighlight) {
+            ctx.globalCompositeOperation = "multiply";
+          }
+          ctx.beginPath();
+          ctx.moveTo(obj.points[0].x * W, obj.points[0].y * H);
+          if (obj.points.length === 1) {
+            ctx.lineTo(obj.points[0].x * W + 0.1, obj.points[0].y * H + 0.1);
+          } else {
+            for (let i = 1; i < obj.points.length; i++) {
+              ctx.lineTo(obj.points[i].x * W, obj.points[i].y * H);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ===== D. 幾何形狀與箭頭 =====
+        else if (obj.type === "shape") {
+          const lw = Math.max(1.5, (obj.lineWidth || 3) * (W / 600));
+          ctx.save();
+          ctx.strokeStyle = obj.color || "#dc2626";
+          ctx.lineWidth = lw;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          if (obj.shape === "rect") {
+            ctx.strokeRect(px, py, pw, ph);
+          } else if (obj.shape === "circle") {
+            ctx.beginPath();
+            ctx.ellipse(px + pw / 2, py + ph / 2, Math.abs(pw / 2), Math.abs(ph / 2), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (obj.shape === "line") {
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + pw, py + ph);
+            ctx.stroke();
+          } else if (obj.shape === "arrow") {
+            const x1 = px, y1 = py, x2 = px + pw, y2 = py + ph;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            const ang = Math.atan2(y2 - y1, x2 - x1);
+            const headLen = Math.max(12, lw * 4.2);
+            ctx.fillStyle = obj.color || "#dc2626";
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+            ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // ===== E. 圖片 / 電子簽名 / 印章 =====
+        else if (obj.type === "image" && obj._img) {
+          const rx = Math.min(px, px + pw);
+          const ry = Math.min(py, py + ph);
+          const rw = Math.max(10, Math.abs(pw));
+          const rh = Math.max(10, Math.abs(ph));
+          ctx.drawImage(obj._img, rx, ry, rw, rh);
+        }
+
+        // ===== 選取外框與四角縮放控點 =====
+        if (includeSelection && obj.id === state.selectedId) {
+          const b = getObjBoundsNorm(obj);
+          const bx = b.x * W, by = b.y * H, bw = b.w * W, bh = b.h * H;
+          ctx.save();
+          ctx.strokeStyle = "#4f46e5";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
+          ctx.setLineDash([]);
+
+          // 筆跡型物件只顯示外框，矩形/文字/圖片/形狀顯示四個角控點
+          if (obj.type !== "pen" && obj.type !== "redactBrush") {
+            const handles = [
+              [bx - 2, by - 2],
+              [bx + bw + 2, by - 2],
+              [bx + bw + 2, by + bh + 2],
+              [bx - 2, by + bh + 2]
+            ];
+            handles.forEach(([hx, hy]) => {
+              ctx.fillStyle = "#ffffff";
+              ctx.strokeStyle = "#4f46e5";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            });
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function getObjBoundsNorm(obj) {
+      if ((obj.type === "pen" || obj.type === "redactBrush") && obj.points && obj.points.length) {
+        let minX = 1, minY = 1, maxX = 0, maxY = 0;
+        obj.points.forEach(pt => {
+          minX = Math.min(minX, pt.x);
+          minY = Math.min(minY, pt.y);
+          maxX = Math.max(maxX, pt.x);
+          maxY = Math.max(maxY, pt.y);
+        });
+        const extra = obj.type === "redactBrush" ? 0.02 : 0.008;
+        return {
+          x: clamp(minX - extra, 0, 1),
+          y: clamp(minY - extra, 0, 1),
+          w: Math.max(0.025, maxX - minX + extra * 2),
+          h: Math.max(0.025, maxY - minY + extra * 2)
+        };
+      }
+      const x = Math.min(obj.x, obj.x + obj.w);
+      const y = Math.min(obj.y, obj.y + obj.h);
+      return { x, y, w: Math.abs(obj.w), h: Math.abs(obj.h) };
+    }
+
+    // ---------- 渲染目前啟用頁面 ----------
+    async function renderActivePage() {
+      const page = getActivePage();
+      if (!page) return;
+
+      // 自動解析 PDF 原生文字層（非同步不阻塞）
+      if (page.sourceType === "pdf" && !page.textExtracted) {
+        await extractNativePdfText(page);
+      }
+
+      // 確保所有圖片型物件已預載 _img
+      await Promise.all(page.annotations.map(obj => {
+        if (obj.type === "image" && !obj._img && obj.dataUrl) {
+          return new Promise(res => {
+            const im = new Image();
+            im.onload = () => { obj._img = im; res(); };
+            im.onerror = res;
+            im.src = obj.dataUrl;
+          });
+        }
+        return Promise.resolve();
+      }));
+
+      // 渲染高解析度底層（乘上 devicePixelRatio 確保 Retina 螢幕超清晰）
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const renderScale = state.zoom * dpr;
+      await renderPageBaseToCanvas(page, baseCanvas, renderScale);
+
+      const { w: orientW, h: orientH } = getOrientedSizePt(page);
+      const cssW = Math.round(orientW * state.zoom);
+      const cssH = Math.round(orientH * state.zoom);
+
+      paperContainer.style.width = `${cssW}px`;
+      paperContainer.style.height = `${cssH}px`;
+      baseCanvas.style.width = `${cssW}px`;
+      baseCanvas.style.height = `${cssH}px`;
+
+      editCanvas.width = baseCanvas.width;
+      editCanvas.height = baseCanvas.height;
+      editCanvas.style.width = `${cssW}px`;
+      editCanvas.style.height = `${cssH}px`;
+
+      redrawOverlay();
+
+      // 更新底部導覽列與縮圖高亮
+      document.getElementById("pageNavLabel").textContent = `${state.activePageIndex + 1} / ${state.pages.length}`;
+      document.getElementById("btnPrevPage").disabled = state.activePageIndex <= 0;
+      document.getElementById("btnNextPage").disabled = state.activePageIndex >= state.pages.length - 1;
+      document.getElementById("zoomLabel").textContent = `${Math.round(state.zoom * 100)}%`;
+
+      document.querySelectorAll("#thumbList .thumb-card").forEach((card, idx) => {
+        const active = idx === state.activePageIndex;
+        card.className = "thumb-card rounded-xl p-2 border-2 transition cursor-pointer bg-white " + (
+          active ? "border-indigo-600 ring-2 ring-indigo-200 shadow-sm" : "border-slate-200 hover:border-indigo-300"
+        );
+      });
+
+      if (state.activeTool === "editText") renderPropBar();
+    }
+
+    function redrawOverlay() {
+      const page = getActivePage();
+      if (!page) return;
+      drawAnnotationsOnContext(editCtx, baseCanvas, page, editCanvas.width, editCanvas.height, true);
+    }
+
+    // ---------- 渲染左側頁面縮圖列 ----------
+    async function renderThumbnails() {
+      const list = document.getElementById("thumbList");
+      list.innerHTML = "";
+      document.getElementById("pageTotalBadge").textContent = state.pages.length;
+
+      if (state.pages.length === 0) {
+        list.innerHTML = `<div class="text-center text-xs text-slate-400 py-10 px-3">開啟檔案後，此處會顯示所有頁面縮圖，支援拖曳排序、旋轉、複製與刪除。</div>`;
+        return;
+      }
+
+      for (let i = 0; i < state.pages.length; i++) {
+        const p = state.pages[i];
+        const card = document.createElement("div");
+        card.className = "thumb-card rounded-xl p-2 border-2 transition cursor-pointer bg-white " + (
+          i === state.activePageIndex ? "border-indigo-600 ring-2 ring-indigo-200 shadow-sm" : "border-slate-200 hover:border-indigo-300"
+        );
+        card.draggable = true;
+
+        const thumbCanvas = document.createElement("canvas");
+        thumbCanvas.className = "w-full h-auto rounded border border-slate-200 bg-white block mx-auto";
+        await renderPageBaseToCanvas(p, thumbCanvas, 0.32);
+
+        const badgeCount = p.annotations.length;
+        const isHeicBadge = p.sourceExt === "HEIC" || p.sourceExt === "HEIF";
+        if (p.sourceName) card.title = p.sourceName;
+        card.innerHTML = `
+          <div class="relative mb-1.5 thumb-canvas-slot">
+            ${isHeicBadge ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-violet-600/90 text-white text-[9px] font-extrabold tracking-wide shadow-sm pointer-events-none">${escapeAttr(p.sourceExt)}</span>` : ""}
+          </div>
+          <div class="flex items-center justify-between gap-1 text-[11px]">
+            <span class="font-extrabold text-slate-700 truncate">第 ${i + 1} 頁 ${badgeCount > 0 ? `<span class="text-indigo-600">(${badgeCount}標註)</span>` : ""}</span>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" data-pact="rot" title="順時針旋轉 90°" class="p-1 rounded hover:bg-slate-100 text-slate-600 font-bold">↻</button>
+              <button type="button" data-pact="dup" title="複製此頁" class="p-1 rounded hover:bg-slate-100 text-slate-600 font-bold">📋</button>
+              <button type="button" data-pact="del" title="刪除此頁" class="p-1 rounded hover:bg-rose-50 text-rose-600 font-bold">🗑️</button>
+            </div>
+          </div>
+        `;
+        card.querySelector(".thumb-canvas-slot").prepend(thumbCanvas);
+
+        // 點擊切換頁面
+        card.addEventListener("click", async e => {
+          if (e.target.closest("button")) return;
+          commitInlineText();
+          state.activePageIndex = i;
+          state.selectedId = null;
+          renderPropBar();
+          await renderActivePage();
+          closeMobileSidebar();
+        });
+
+        // 縮圖單頁快捷按鈕（旋轉 / 複製 / 刪除）
+        card.querySelectorAll("button[data-pact]").forEach(btn => {
+          btn.addEventListener("click", async e => {
+            e.stopPropagation();
+            commitInlineText();
+            const act = btn.dataset.pact;
+            if (act === "rot") {
+              rotatePageObjects(p, 90);
+              p.rotation = (p.rotation + 90) % 360;
+              pushHistory();
+              await renderThumbnails();
+              await renderActivePage();
+            } else if (act === "dup") {
+              const clone = JSON.parse(JSON.stringify({
+                ...p,
+                id: uid("page"),
+                imgEl: null,
+                annotations: p.annotations.map(a => ({ ...a, id: uid("obj"), _img: undefined }))
+              }));
+              clone.imgEl = p.imgEl;
+              state.pages.splice(i + 1, 0, clone);
+              state.activePageIndex = i + 1;
+              updateDocUIState();
+              pushHistory();
+              await renderThumbnails();
+              await renderActivePage();
+              showToast(`已複製第 ${i + 1} 頁`, "info");
+            } else if (act === "del") {
+              if (state.pages.length <= 1) {
+                showToast("至少需保留 1 頁文件", "warn");
+                return;
+              }
+              state.pages.splice(i, 1);
+              state.activePageIndex = clamp(state.activePageIndex, 0, state.pages.length - 1);
+              state.selectedId = null;
+              updateDocUIState();
+              pushHistory();
+              await renderThumbnails();
+              await renderActivePage();
+              showToast(`已刪除第 ${i + 1} 頁`, "info");
+            }
+          });
+        });
+
+        // 左側縮圖拖曳排序
+        card.addEventListener("dragstart", e => {
+          state.dragThumbIndex = i;
+          card.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+        });
+        card.addEventListener("dragend", () => {
+          state.dragThumbIndex = null;
+          card.classList.remove("dragging");
+          list.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+        });
+        card.addEventListener("dragover", e => {
+          e.preventDefault();
+          if (state.dragThumbIndex !== null && state.dragThumbIndex !== i) {
+            card.classList.add("drag-over");
+          }
+        });
+        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+        card.addEventListener("drop", async e => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          const fromIdx = state.dragThumbIndex;
+          if (fromIdx === null || fromIdx === i) return;
+          const [moved] = state.pages.splice(fromIdx, 1);
+          state.pages.splice(i, 0, moved);
+          state.activePageIndex = i;
+          state.dragThumbIndex = null;
+          pushHistory();
+          await renderThumbnails();
+          await renderActivePage();
+        });
+
+        list.appendChild(card);
+      }
+    }
+
+    // 旋轉頁面時同步旋轉頁面上已有的打碼、標註與已識別原文座標
+    function rotatePageObjects(page, deg) {
+      const times = ((deg % 360) + 360) % 360 / 90;
+      for (let t = 0; t < times; t++) {
+        page.annotations.forEach(obj => {
+          if ((obj.type === "pen" || obj.type === "redactBrush") && obj.points) {
+            obj.points = obj.points.map(pt => ({ x: 1 - pt.y, y: pt.x }));
+          } else {
+            const b = getObjBoundsNorm(obj);
+            obj.x = 1 - (b.y + b.h);
+            obj.y = b.x;
+            obj.w = b.h;
+            obj.h = b.w;
+          }
+        });
+        if (page.detectedTexts) {
+          page.detectedTexts.forEach(dt => {
+            const nx = 1 - (dt.y + dt.h);
+            const ny = dt.x;
+            const nw = dt.h;
+            const nh = dt.w;
+            dt.x = nx; dt.y = ny; dt.w = nw; dt.h = nh;
+          });
+        }
+      }
+    }
+
+    // ---------- 工具切換與動態情境屬性列 ----------
+    function setTool(tool) {
+      commitInlineText();
+      state.activeTool = tool;
+      if (tool !== "select") {
+        state.selectedId = null;
+      }
+
+      if (tool === "signature") {
+        openSigModal();
+        return;
+      }
+
+      document.querySelectorAll(".tool-btn").forEach(btn => {
+        const isCurrent = btn.dataset.tool === tool;
+        if (btn.dataset.tool === "editText") {
+          btn.className = "tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 " + (
+            isCurrent
+              ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+              : "bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100"
+          );
+        } else {
+          btn.className = "tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 " + (
+            isCurrent
+              ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+          );
+        }
+      });
+
+      editCanvas.style.cursor = tool === "select" ? "default" : (tool === "editText" ? "text" : "crosshair");
+      renderPropBar();
+      redrawOverlay();
+    }
+
+    function renderPropBar() {
+      const left = document.getElementById("propLeft");
+      const selActions = document.getElementById("selectedActions");
+      const page = getActivePage();
+      const selObj = page ? page.annotations.find(a => a.id === state.selectedId) : null;
+
+      selActions.classList.toggle("hidden", !selObj);
+      selActions.classList.toggle("flex", Boolean(selObj));
+
+      let effectiveType = state.activeTool;
+      if (state.activeTool === "select" && selObj) {
+        if (selObj.type === "redact" || selObj.type === "redactBrush" || selObj.type === "pen") effectiveType = "pen";
+        else if (selObj.type === "text") effectiveType = "editText";
+        else effectiveType = selObj.type;
+      }
+
+      // ===== 1. 畫筆與打碼整合屬性列 =====
+      if (effectiveType === "pen") {
+        const isSelRedact = selObj && (selObj.type === "redact" || selObj.type === "redactBrush");
+        const curMode = isSelRedact ? selObj.style : (selObj && selObj.type === "pen" ? "draw" : state.toolProps.penMode);
+        const isRedactMode = curMode !== "draw";
+        const curShape = isSelRedact ? (selObj.type === "redactBrush" ? "brush" : "box") : state.toolProps.redactShape;
+        const curStr = isSelRedact ? (selObj.strength || 14) : state.toolProps.redactStrength;
+        const curBrush = isSelRedact && selObj.type === "redactBrush" ? (selObj.lineWidth || 28) : state.toolProps.redactBrushSize;
+        const penCol = (selObj && selObj.type === "pen") ? selObj.color : state.toolProps.penColor;
+        const penW = (selObj && selObj.type === "pen") ? selObj.lineWidth : state.toolProps.penWidth;
+
+        left.innerHTML = `
+          <span class="font-extrabold text-indigo-800">✏️ 畫筆模式：</span>
+          <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5 gap-0.5 flex-wrap">
+            <button type="button" data-pmode="draw" class="pmode-btn px-2.5 py-1 rounded-md font-bold ${curMode === "draw" ? "bg-indigo-600 text-white" : "text-slate-700 hover:bg-slate-100"}">✏️ 一般畫筆</button>
+            <button type="button" data-pmode="mosaic" class="pmode-btn px-2.5 py-1 rounded-md font-bold ${curMode === "mosaic" ? "bg-rose-600 text-white" : "text-rose-700 hover:bg-rose-50"}">🏁 馬賽克</button>
+            <button type="button" data-pmode="blur" class="pmode-btn px-2.5 py-1 rounded-md font-bold ${curMode === "blur" ? "bg-rose-600 text-white" : "text-rose-700 hover:bg-rose-50"}">💧 模糊</button>
+            <button type="button" data-pmode="black" class="pmode-btn px-2.5 py-1 rounded-md font-bold ${curMode === "black" ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"}">⬛ 塗黑</button>
+            <button type="button" data-pmode="white" class="pmode-btn px-2.5 py-1 rounded-md font-bold ${curMode === "white" ? "bg-sky-600 text-white" : "text-slate-700 hover:bg-slate-100"}">⬜ 塗白</button>
+          </div>
+          ${isRedactMode ? `
+            <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5 gap-0.5">
+              <button type="button" data-rshape="brush" class="rshape-btn px-2 py-1 rounded-md font-bold ${curShape === "brush" ? "bg-slate-800 text-white" : "text-slate-600"}">🖌️ 塗抹筆刷</button>
+              <button type="button" data-rshape="box" class="rshape-btn px-2 py-1 rounded-md font-bold ${curShape === "box" ? "bg-slate-800 text-white" : "text-slate-600"}">⬜ 框選矩形</button>
+            </div>
+            ${curShape === "brush" ? `
+              <label class="inline-flex items-center gap-1 font-bold text-slate-600">
+                <span>筆刷粗幼</span>
+                <input id="propRedactBrush" type="range" min="12" max="64" value="${curBrush}" class="w-20 accent-rose-600">
+                <span id="propRedactBrushVal" class="font-mono text-rose-700">${curBrush}</span>
+              </label>
+            ` : ""}
+            ${(curMode === "mosaic" || curMode === "blur") ? `
+              <label class="inline-flex items-center gap-1 font-bold text-slate-600">
+                <span>強度</span>
+                <input id="propRedactStrength" type="range" min="6" max="32" value="${curStr}" class="w-20 accent-rose-600">
+                <span id="propRedactStrengthVal" class="font-mono text-rose-700">${curStr}</span>
+              </label>
+            ` : ""}
+          ` : `
+            <div class="inline-flex items-center gap-1.5">
+              ${["#dc2626", "#0f172a", "#1d4ed8", "#047857"].map(c => `
+                <button type="button" data-pcol="${c}" class="pcol-btn w-5 h-5 rounded-full border border-slate-300 ${penCol === c ? "ring-2 ring-offset-1 ring-indigo-600" : ""}" style="background:${c}"></button>
+              `).join("")}
+            </div>
+            <label class="inline-flex items-center gap-1.5 font-bold text-slate-600">
+              <span>粗幼</span>
+              <input id="propPenW" type="range" min="1" max="12" value="${penW}" class="w-20 accent-indigo-600">
+              <span id="propPenWVal" class="font-mono text-indigo-700">${penW}</span>
+            </label>
+          `}
+        `;
+
+        left.querySelectorAll(".pmode-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            state.toolProps.penMode = b.dataset.pmode;
+            if (isSelRedact && b.dataset.pmode !== "draw") {
+              selObj.style = b.dataset.pmode;
+              pushHistory();
+              redrawOverlay();
+            }
+            renderPropBar();
+          });
+        });
+        left.querySelectorAll(".rshape-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            state.toolProps.redactShape = b.dataset.rshape;
+            renderPropBar();
+          });
+        });
+        const brSlider = document.getElementById("propRedactBrush");
+        if (brSlider) {
+          brSlider.addEventListener("input", () => {
+            const v = parseInt(brSlider.value, 10);
+            state.toolProps.redactBrushSize = v;
+            const valEl = document.getElementById("propRedactBrushVal");
+            if (valEl) valEl.textContent = v;
+            if (selObj && selObj.type === "redactBrush") { selObj.lineWidth = v; redrawOverlay(); }
+          });
+          brSlider.addEventListener("change", () => { if (selObj && selObj.type === "redactBrush") pushHistory(); });
+        }
+        const stSlider = document.getElementById("propRedactStrength");
+        if (stSlider) {
+          stSlider.addEventListener("input", () => {
+            const v = parseInt(stSlider.value, 10);
+            state.toolProps.redactStrength = v;
+            const valEl = document.getElementById("propRedactStrengthVal");
+            if (valEl) valEl.textContent = v;
+            if (isSelRedact) { selObj.strength = v; redrawOverlay(); }
+          });
+          stSlider.addEventListener("change", () => { if (isSelRedact) pushHistory(); });
+        }
+        left.querySelectorAll(".pcol-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            state.toolProps.penColor = b.dataset.pcol;
+            if (selObj && selObj.type === "pen") { selObj.color = b.dataset.pcol; pushHistory(); redrawOverlay(); }
+            renderPropBar();
+          });
+        });
+        const pwSlider = document.getElementById("propPenW");
+        if (pwSlider) {
+          pwSlider.addEventListener("input", e => {
+            const v = parseInt(e.target.value, 10);
+            state.toolProps.penWidth = v;
+            const valEl = document.getElementById("propPenWVal");
+            if (valEl) valEl.textContent = v;
+            if (selObj && selObj.type === "pen") { selObj.lineWidth = v; redrawOverlay(); }
+          });
+          pwSlider.addEventListener("change", () => { if (selObj && selObj.type === "pen") pushHistory(); });
+        }
+      }
+
+      // ===== 2. 識別 / 編輯文件內文字屬性列（含 1-Click OCR 與複製全文） =====
+      else if (effectiveType === "editText") {
+        const col = (selObj && selObj.type === "text") ? selObj.color : state.toolProps.textColor;
+        const bg = (selObj && selObj.type === "text") ? selObj.bgColor : state.toolProps.textBg;
+        const sz = (selObj && selObj.type === "text") ? selObj.fontSize : state.toolProps.textSize;
+        const detCount = page && page.detectedTexts ? page.detectedTexts.length : 0;
+
+        left.innerHTML = `
+          <span class="font-extrabold text-sky-800">📝 原文編輯 (${detCount}處已識別)：</span>
+          <button id="btnRunOcr" type="button" ${state.ocrRunning ? "disabled" : ""} class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:bg-slate-400 text-white font-bold shadow-sm transition">
+            ${state.ocrRunning ? "⏳ 識別中..." : "🔍 OCR 識別掃描文字"}
+          </button>
+          <span id="ocrProgressHint" class="font-mono text-sky-700 font-bold"></span>
+          ${detCount > 0 ? `<button id="btnCopyPageText" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700">📋 複製本頁文字</button>` : ""}
+          <span class="text-slate-300">|</span>
+          <label class="inline-flex items-center gap-1 font-bold text-slate-600">
+            <span>字級</span>
+            <select id="propTextSize" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono">
+              ${[12, 14, 16, 18, 20, 24, 30, 38, 48].map(s => `<option value="${s}" ${sz === s ? "selected" : ""}>${s}px</option>`).join("")}
+            </select>
+          </label>
+          <div class="inline-flex items-center gap-1">
+            ${["#0f172a", "#dc2626", "#1d4ed8", "#047857"].map(c => `
+              <button type="button" data-tcol="${c}" class="tcol-btn w-5 h-5 rounded-full border border-slate-300 ${col === c ? "ring-2 ring-offset-1 ring-indigo-600" : ""}" style="background:${c}"></button>
+            `).join("")}
+          </div>
+          <select id="propTextBg" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-medium">
+            <option value="transparent" ${bg === "transparent" ? "selected" : ""}>透明底</option>
+            <option value="#ffffff" ${bg === "#ffffff" ? "selected" : ""}>白底遮蓋</option>
+            <option value="#fef08a" ${bg === "#fef08a" ? "selected" : ""}>便條黃底</option>
+          </select>
+          <span class="text-slate-500 hidden xl:inline">（點擊藍色虛線框改原文；點擊空白處新增文字）</span>
+        `;
+
+        document.getElementById("btnRunOcr").addEventListener("click", runOcrOnCurrentPage);
+        const copyBtn = document.getElementById("btnCopyPageText");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async () => {
+            const fullText = (page?.detectedTexts || []).map(d => d.text).join("\n");
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(fullText);
+              } else {
+                const ta = document.createElement("textarea");
+                ta.value = fullText;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                ta.remove();
+              }
+              showToast(`已複製本頁 ${page.detectedTexts.length} 行文字到剪貼簿！`, "success");
+            } catch {
+              showToast("複製失敗，請手動選取文字", "warn");
+            }
+          });
+        }
+        document.getElementById("propTextSize").addEventListener("change", e => {
+          const v = parseInt(e.target.value, 10);
+          state.toolProps.textSize = v;
+          if (selObj && selObj.type === "text") { selObj.fontSize = v; pushHistory(); redrawOverlay(); }
+        });
+        left.querySelectorAll(".tcol-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            state.toolProps.textColor = b.dataset.tcol;
+            if (selObj && selObj.type === "text") { selObj.color = b.dataset.tcol; pushHistory(); redrawOverlay(); }
+            renderPropBar();
+          });
+        });
+        document.getElementById("propTextBg").addEventListener("change", e => {
+          state.toolProps.textBg = e.target.value;
+          if (selObj && selObj.type === "text") { selObj.bgColor = e.target.value; pushHistory(); redrawOverlay(); }
+        });
+      } else if (effectiveType === "highlight") {
+        const cur = state.toolProps.highlightColor;
+        const swatches = [
+          { name: "螢光黃", val: "rgba(250, 204, 21, 0.42)", css: "#facc15" },
+          { name: "螢光綠", val: "rgba(74, 222, 128, 0.42)", css: "#4ade80" },
+          { name: "螢光粉", val: "rgba(244, 114, 182, 0.40)", css: "#f472b6" },
+          { name: "螢光藍", val: "rgba(56, 189, 248, 0.40)", css: "#38bdf8" }
+        ];
+        left.innerHTML = `
+          <span class="font-extrabold text-amber-700">🖍️ 螢光筆顏色：</span>
+          <div class="inline-flex items-center gap-1.5">
+            ${swatches.map(s => `
+              <button type="button" data-hl="${s.val}" class="hl-btn px-2.5 py-1 rounded-lg border font-bold ${cur === s.val ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-300"}" style="background:${s.css}44">${s.name}</button>
+            `).join("")}
+          </div>
+          <span class="text-slate-500">（按住拖曳塗畫重點）</span>
+        `;
+        left.querySelectorAll(".hl-btn").forEach(b => {
+          b.addEventListener("click", () => { state.toolProps.highlightColor = b.dataset.hl; renderPropBar(); });
+        });
+      } else if (effectiveType === "shape") {
+        const st = (selObj && selObj.type === "shape") ? selObj.shape : state.toolProps.shapeType;
+        const col = (selObj && selObj.type === "shape") ? selObj.color : state.toolProps.shapeColor;
+        left.innerHTML = `
+          <span class="font-extrabold text-slate-700">⬜ 形狀工具：</span>
+          <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5 gap-0.5">
+            <button type="button" data-stype="rect" class="stype-btn px-2.5 py-1 rounded-md font-bold ${st === "rect" ? "bg-indigo-600 text-white" : "text-slate-700"}">矩形框</button>
+            <button type="button" data-stype="circle" class="stype-btn px-2.5 py-1 rounded-md font-bold ${st === "circle" ? "bg-indigo-600 text-white" : "text-slate-700"}">圓形/橢圓</button>
+            <button type="button" data-stype="arrow" class="stype-btn px-2.5 py-1 rounded-md font-bold ${st === "arrow" ? "bg-indigo-600 text-white" : "text-slate-700"}">指示箭頭</button>
+            <button type="button" data-stype="line" class="stype-btn px-2.5 py-1 rounded-md font-bold ${st === "line" ? "bg-indigo-600 text-white" : "text-slate-700"}">直線</button>
+          </div>
+          <div class="inline-flex items-center gap-1.5">
+            ${["#dc2626", "#1d4ed8", "#047857", "#0f172a"].map(c => `
+              <button type="button" data-scol="${c}" class="scol-btn w-5 h-5 rounded-full border border-slate-300 ${col === c ? "ring-2 ring-offset-1 ring-indigo-600" : ""}" style="background:${c}"></button>
+            `).join("")}
+          </div>
+        `;
+        left.querySelectorAll(".stype-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            state.toolProps.shapeType = b.dataset.stype;
+            if (selObj && selObj.type === "shape") { selObj.shape = b.dataset.stype; pushHistory(); redrawOverlay(); }
+            renderPropBar();
+          });
+        });
+        left.querySelectorAll(".scol-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            state.toolProps.shapeColor = b.dataset.scol;
+            if (selObj && selObj.type === "shape") { selObj.color = b.dataset.scol; pushHistory(); redrawOverlay(); }
+            renderPropBar();
+          });
+        });
+      } else if (effectiveType === "stamp") {
+        left.innerHTML = `
+          <span class="font-extrabold text-slate-700">🖼️ 圖片與常用印章：</span>
+          <button id="btnTriggerImgUpload" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">📤 上傳本地圖片</button>
+          <span class="text-slate-400">|</span>
+          <button type="button" data-stamp="機密 CONFIDENTIAL|#dc2626" class="stamp-btn px-2.5 py-1 rounded-lg border border-rose-300 bg-rose-50 text-rose-700 font-extrabold">機密</button>
+          <button type="button" data-stamp="已核准 APPROVED|#047857" class="stamp-btn px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 font-extrabold">已核准</button>
+          <button type="button" data-stamp="草稿 DRAFT|#475569" class="stamp-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-100 text-slate-700 font-extrabold">草稿</button>
+          <button type="button" data-stamp="副本 COPY|#1d4ed8" class="stamp-btn px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-50 text-blue-700 font-extrabold">副本</button>
+        `;
+        document.getElementById("btnTriggerImgUpload").addEventListener("click", () => {
+          if (!getActivePage()) { showToast("請先開啟 PDF 或圖片文件", "warn"); return; }
+          document.getElementById("imgInsertInput").click();
+        });
+        left.querySelectorAll(".stamp-btn").forEach(b => {
+          b.addEventListener("click", () => {
+            const [label, color] = b.dataset.stamp.split("|");
+            insertStampImage(label, color);
+          });
+        });
+      } else if (effectiveType === "watermark") {
+        left.innerHTML = `
+          <label class="inline-flex items-center gap-1.5 font-extrabold text-sky-800 cursor-pointer">
+            <input id="chkWmEnable" type="checkbox" ${state.watermark.enabled ? "checked" : ""} class="w-4 h-4 rounded accent-sky-600">
+            <span>💧 啟用全頁浮水印</span>
+          </label>
+          <input id="inpWmText" type="text" value="${escapeAttr(state.watermark.text)}" placeholder="輸入浮水印文字..." class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-medium w-48">
+          <label class="inline-flex items-center gap-1 font-bold text-slate-600">
+            <span>透明度</span>
+            <input id="inpWmOp" type="range" min="0.08" max="0.55" step="0.02" value="${state.watermark.opacity}" class="w-20 accent-sky-600">
+          </label>
+        `;
+        document.getElementById("chkWmEnable").addEventListener("change", e => {
+          state.watermark.enabled = e.target.checked;
+          pushHistory();
+          redrawOverlay();
+        });
+        document.getElementById("inpWmText").addEventListener("input", e => {
+          state.watermark.text = e.target.value;
+          if (!state.watermark.enabled && e.target.value.trim()) {
+            state.watermark.enabled = true;
+            document.getElementById("chkWmEnable").checked = true;
+          }
+          redrawOverlay();
+        });
+        document.getElementById("inpWmText").addEventListener("change", () => pushHistory());
+        document.getElementById("inpWmOp").addEventListener("input", e => {
+          state.watermark.opacity = parseFloat(e.target.value);
+          redrawOverlay();
+        });
+        document.getElementById("inpWmOp").addEventListener("change", () => pushHistory());
+      } else {
+        left.innerHTML = `
+          <span class="text-slate-600 font-medium">👆 <strong>選取模式</strong>：點擊頁面上任何文字、打碼、簽名或形狀即可拖曳移動或縮放；切換至「📝 識別 / 編輯文字」可直接修改文件內原有文字。</span>
+        `;
+      }
+    }
+
+    // 生成向量風格高清印章 PNG 並插入目前頁面中央
+    async function insertStampImage(text, color) {
+      const page = getActivePage();
+      if (!page) { showToast("請先開啟 PDF 或圖片文件", "warn"); return; }
+
+      const c = document.createElement("canvas");
+      c.width = 420;
+      c.height = 140;
+      const ctx = c.getContext("2d");
+      ctx.save();
+      ctx.translate(210, 70);
+      ctx.rotate((-8 * Math.PI) / 180);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 7;
+      ctx.strokeRect(-185, -48, 370, 96);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-177, -40, 354, 80);
+      ctx.fillStyle = color;
+      ctx.font = "900 32px 'Inter', 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 0, 2);
+      ctx.restore();
+
+      const dataUrl = c.toDataURL("image/png");
+      const im = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = dataUrl; });
+      const { w: orientW, h: orientH } = getOrientedSizePt(page);
+      const obj = {
+        id: uid("obj"),
+        type: "image",
+        dataUrl,
+        _img: im,
+        x: 0.32,
+        y: 0.18,
+        w: 0.34,
+        h: 0.34 * (140 / 420) * (orientW / orientH)
+      };
+      page.annotations.push(obj);
+      state.selectedId = obj.id;
+      pushHistory();
+      state.activeTool = "select";
+      document.querySelectorAll(".tool-btn").forEach(btn => {
+        const isSel = btn.dataset.tool === "select";
+        btn.className = "tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 " + (
+          isSel ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+            : (btn.dataset.tool === "editText" ? "bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100")
+        );
+      });
+      editCanvas.style.cursor = "default";
+      renderPropBar();
+      redrawOverlay();
+      renderThumbnails();
+      showToast(`已插入「${text.split(" ")[0]}」印章`, "success");
+    }
+
+    // ---------- 畫布座標換算與命中偵測 ----------
+    function getNormPos(e) {
+      const r = editCanvas.getBoundingClientRect();
+      return {
+        x: clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1),
+        y: clamp((e.clientY - r.top) / Math.max(1, r.height), 0, 1)
+      };
+    }
+
+    function hitTestHandle(obj, pos) {
+      if (!obj || obj.type === "pen" || obj.type === "redactBrush") return null;
+      const b = getObjBoundsNorm(obj);
+      const r = editCanvas.getBoundingClientRect();
+      const tolX = 12 / Math.max(1, r.width);
+      const tolY = 12 / Math.max(1, r.height);
+      const corners = [
+        { name: "nw", x: b.x,       y: b.y },
+        { name: "ne", x: b.x + b.w, y: b.y },
+        { name: "se", x: b.x + b.w, y: b.y + b.h },
+        { name: "sw", x: b.x,       y: b.y + b.h }
+      ];
+      for (const c of corners) {
+        if (Math.abs(pos.x - c.x) <= tolX && Math.abs(pos.y - c.y) <= tolY) {
+          return c.name;
+        }
+      }
+      return null;
+    }
+
+    function hitTestObjects(page, pos) {
+      const list = page.annotations;
+      const pad = 0.006;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const obj = list[i];
+        const b = getObjBoundsNorm(obj);
+        if (pos.x >= b.x - pad && pos.x <= b.x + b.w + pad &&
+            pos.y >= b.y - pad && pos.y <= b.y + b.h + pad) {
+          return obj;
+        }
+      }
+      return null;
+    }
+
+    // ---------- 主畫布 Pointer 互動（選取移動縮放、原文編輯、畫筆打碼、螢光筆、形狀） ----------
+    editCanvas.addEventListener("pointerdown", e => {
+      const page = getActivePage();
+      if (!page) return;
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      commitInlineText();
+
+      const pos = getNormPos(e);
+
+      // 1. 選取 / 調整模式：偵測四角縮放控點或拖曳移動物件
+      if (state.activeTool === "select") {
+        const curSel = page.annotations.find(a => a.id === state.selectedId);
+        if (curSel) {
+          const handle = hitTestHandle(curSel, pos);
+          if (handle) {
+            try { editCanvas.setPointerCapture(e.pointerId); } catch {}
+            state.drag = {
+              mode: "resize",
+              handle,
+              startX: pos.x,
+              startY: pos.y,
+              origObj: JSON.parse(JSON.stringify({ ...curSel, _img: undefined })),
+              draftObj: null
+            };
+            return;
+          }
+        }
+
+        const hit = hitTestObjects(page, pos);
+        if (hit) {
+          try { editCanvas.setPointerCapture(e.pointerId); } catch {}
+          state.selectedId = hit.id;
+          state.drag = {
+            mode: "move",
+            handle: null,
+            startX: pos.x,
+            startY: pos.y,
+            origObj: JSON.parse(JSON.stringify({ ...hit, _img: undefined })),
+            draftObj: null
+          };
+          renderPropBar();
+          redrawOverlay();
+        } else {
+          state.selectedId = null;
+          renderPropBar();
+          redrawOverlay();
+        }
+        return;
+      }
+
+      // 2. 原文識別／文字工具：點中已識別原文框則無縫覆蓋修改；點空白處則新增文字
+      if (state.activeTool === "editText") {
+        // 先檢查是否點中已建立的文字物件
+        const hitExisting = hitTestObjects(page, pos);
+        if (hitExisting && hitExisting.type === "text") {
+          openInlineTextEditor(hitExisting.x, hitExisting.y, hitExisting, null);
+          return;
+        }
+        // 再檢查是否點中系統識別出的原文區塊
+        const hitDet = (page.detectedTexts || []).find(dt =>
+          !dt.edited &&
+          pos.x >= dt.x - 0.006 && pos.x <= dt.x + dt.w + 0.006 &&
+          pos.y >= dt.y - 0.006 && pos.y <= dt.y + dt.h + 0.006
+        );
+        if (hitDet) {
+          openInlineTextEditor(hitDet.x, hitDet.y, null, hitDet);
+        } else {
+          openInlineTextEditor(pos.x, pos.y, null, null);
+        }
+        return;
+      }
+
+      // 3. 畫筆（含馬賽克/模糊/塗黑/塗白打碼）/ 形狀 / 螢光筆：開始繪製
+      if (state.activeTool !== "pen" && state.activeTool !== "shape" && state.activeTool !== "highlight") {
+        return;
+      }
+
+      try { editCanvas.setPointerCapture(e.pointerId); } catch {}
+      state.selectedId = null;
+      state.drag.mode = "draw";
+      state.drag.startX = pos.x;
+      state.drag.startY = pos.y;
+
+      if (state.activeTool === "pen") {
+        const pm = state.toolProps.penMode;
+        if (pm === "draw") {
+          state.drag.draftObj = {
+            id: uid("obj"),
+            type: "pen",
+            isHighlight: false,
+            color: state.toolProps.penColor,
+            lineWidth: state.toolProps.penWidth,
+            points: [{ x: pos.x, y: pos.y }]
+          };
+        } else if (state.toolProps.redactShape === "brush") {
+          state.drag.draftObj = {
+            id: uid("obj"),
+            type: "redactBrush",
+            style: pm,
+            strength: state.toolProps.redactStrength,
+            lineWidth: state.toolProps.redactBrushSize,
+            points: [{ x: pos.x, y: pos.y }]
+          };
+        } else {
+          state.drag.draftObj = {
+            id: uid("obj"),
+            type: "redact",
+            style: pm,
+            strength: state.toolProps.redactStrength,
+            x: pos.x, y: pos.y, w: 0, h: 0
+          };
+        }
+      } else if (state.activeTool === "shape") {
+        state.drag.draftObj = {
+          id: uid("obj"),
+          type: "shape",
+          shape: state.toolProps.shapeType,
+          color: state.toolProps.shapeColor,
+          lineWidth: state.toolProps.shapeWidth,
+          x: pos.x, y: pos.y, w: 0, h: 0
+        };
+      } else if (state.activeTool === "highlight") {
+        state.drag.draftObj = {
+          id: uid("obj"),
+          type: "pen",
+          isHighlight: true,
+          color: state.toolProps.highlightColor,
+          lineWidth: 16,
+          points: [{ x: pos.x, y: pos.y }]
+        };
+      }
+      redrawOverlay();
+    });
+
+    editCanvas.addEventListener("pointermove", e => {
+      const page = getActivePage();
+      if (!page || !state.drag.mode) return;
+      const pos = getNormPos(e);
+
+      if (state.drag.mode === "draw" && state.drag.draftObj) {
+        const d = state.drag.draftObj;
+        if (d.type === "pen" || d.type === "redactBrush") {
+          d.points.push({ x: pos.x, y: pos.y });
+        } else {
+          d.w = pos.x - state.drag.startX;
+          d.h = pos.y - state.drag.startY;
+        }
+        redrawOverlay();
+      } else if (state.drag.mode === "move" && state.selectedId) {
+        const obj = page.annotations.find(a => a.id === state.selectedId);
+        if (!obj) return;
+        const dx = pos.x - state.drag.startX;
+        const dy = pos.y - state.drag.startY;
+        if ((obj.type === "pen" || obj.type === "redactBrush") && state.drag.origObj.points) {
+          obj.points = state.drag.origObj.points.map(pt => ({ x: pt.x + dx, y: pt.y + dy }));
+        } else {
+          obj.x = state.drag.origObj.x + dx;
+          obj.y = state.drag.origObj.y + dy;
+        }
+        redrawOverlay();
+      } else if (state.drag.mode === "resize" && state.selectedId) {
+        const obj = page.annotations.find(a => a.id === state.selectedId);
+        if (!obj || obj.type === "pen" || obj.type === "redactBrush") return;
+        const b = getObjBoundsNorm(state.drag.origObj);
+        let x1 = b.x, y1 = b.y, x2 = b.x + b.w, y2 = b.y + b.h;
+        if (state.drag.handle.includes("w")) x1 = Math.min(pos.x, x2 - 0.015);
+        if (state.drag.handle.includes("e")) x2 = Math.max(pos.x, x1 + 0.015);
+        if (state.drag.handle.includes("n")) y1 = Math.min(pos.y, y2 - 0.015);
+        if (state.drag.handle.includes("s")) y2 = Math.max(pos.y, y1 + 0.015);
+        obj.x = x1; obj.y = y1; obj.w = x2 - x1; obj.h = y2 - y1;
+        redrawOverlay();
+      }
+    });
+
+    function finishEditPointer(e) {
+      const page = getActivePage();
+      if (!page || !state.drag.mode) return;
+      try { editCanvas.releasePointerCapture(e.pointerId); } catch {}
+
+      if (state.drag.mode === "draw" && state.drag.draftObj) {
+        const d = state.drag.draftObj;
+        const isStroke = d.type === "pen" || d.type === "redactBrush";
+        const valid = isStroke
+          ? d.points.length >= 1
+          : (Math.abs(d.w) > 0.008 && Math.abs(d.h) > 0.008);
+
+        if (valid) {
+          if (!isStroke) {
+            const nx = Math.min(d.x, d.x + d.w);
+            const ny = Math.min(d.y, d.y + d.h);
+            d.w = Math.abs(d.w);
+            d.h = Math.abs(d.h);
+            d.x = nx;
+            d.y = ny;
+          }
+          page.annotations.push(d);
+          state.selectedId = d.id;
+          pushHistory();
+          renderPropBar();
+          renderThumbnails();
+        }
+        state.drag.draftObj = null;
+      } else if (state.drag.mode === "move" || state.drag.mode === "resize") {
+        pushHistory();
+      }
+
+      state.drag.mode = null;
+      redrawOverlay();
+    }
+
+    editCanvas.addEventListener("pointerup", finishEditPointer);
+    editCanvas.addEventListener("pointercancel", finishEditPointer);
+
+    // 雙擊文字物件進入重新編輯
+    editCanvas.addEventListener("dblclick", e => {
+      const page = getActivePage();
+      if (!page) return;
+      const pos = getNormPos(e);
+      const hit = hitTestObjects(page, pos);
+      if (hit && hit.type === "text") {
+        openInlineTextEditor(hit.x, hit.y, hit, null);
+      }
+    });
+
+    // ---------- 行內文字輸入框（支援點擊原文無縫替換編輯＆新增文字） ----------
+    let editingTextTarget = null;
+    let editingDetectedTarget = null;
+    let pendingTextNorm = { x: 0.1, y: 0.1 };
+
+    function openInlineTextEditor(nx, ny, existingObj, detectedObj) {
+      editingTextTarget = existingObj;
+      editingDetectedTarget = detectedObj;
+      pendingTextNorm = { x: nx, y: ny };
+
+      const cssW = paperContainer.clientWidth;
+      const cssH = paperContainer.clientHeight;
+      const baseFont = existingObj
+        ? existingObj.fontSize
+        : (detectedObj ? detectedObj.fontSize : state.toolProps.textSize);
+      const fSize = Math.max(12, Math.round(baseFont * (cssW / 600)));
+
+      inlineTextEditor.style.left = `${Math.round(nx * cssW)}px`;
+      inlineTextEditor.style.top = `${Math.round(ny * cssH)}px`;
+      const minW = existingObj
+        ? Math.round(existingObj.w * cssW)
+        : (detectedObj ? Math.round(detectedObj.w * cssW) + 24 : 180);
+      inlineTextEditor.style.minWidth = `${Math.max(140, minW)}px`;
+      inlineTextEditor.style.fontSize = `${fSize}px`;
+      inlineTextEditor.style.color = existingObj ? existingObj.color : state.toolProps.textColor;
+      inlineTextEditor.value = existingObj ? existingObj.text : (detectedObj ? detectedObj.text : "");
+      inlineTextEditor.classList.remove("hidden");
+      setTimeout(() => {
+        inlineTextEditor.focus();
+        inlineTextEditor.select();
+      }, 10);
+    }
+
+    function commitInlineText() {
+      if (inlineTextEditor.classList.contains("hidden")) return;
+      const page = getActivePage();
+      const val = inlineTextEditor.value.trim();
+      inlineTextEditor.classList.add("hidden");
+
+      if (!page) return;
+      if (editingTextTarget) {
+        if (val) {
+          editingTextTarget.text = val;
+          pushHistory();
+        } else if (editingTextTarget.isReplacement) {
+          editingTextTarget.text = "";
+          pushHistory();
+        } else {
+          page.annotations = page.annotations.filter(a => a.id !== editingTextTarget.id);
+          pushHistory();
+        }
+      } else if (editingDetectedTarget) {
+        // 替換文件原有文字：自動採樣周圍底色無縫覆蓋原文！
+        const dt = editingDetectedTarget;
+        if (val !== dt.text) {
+          const rx = Math.round(dt.x * baseCanvas.width);
+          const ry = Math.round(dt.y * baseCanvas.height);
+          const rw = Math.max(4, Math.round(dt.w * baseCanvas.width));
+          const rh = Math.max(4, Math.round(dt.h * baseCanvas.height));
+          const autoBg = sampleSurroundingColor(baseCanvas, rx, ry, rw, rh);
+
+          dt.edited = true;
+          const newObj = {
+            id: uid("obj"),
+            type: "text",
+            text: val, // 允許留空以直接刪除原文
+            isReplacement: true,
+            x: dt.x,
+            y: dt.y,
+            w: Math.max(dt.w, clamp((val.length * dt.fontSize * 0.9 + 16) / 600, dt.w, 0.92)),
+            h: dt.h,
+            fontSize: dt.fontSize,
+            color: state.toolProps.textColor,
+            bgColor: autoBg,
+            bold: false
+          };
+          page.annotations.push(newObj);
+          state.selectedId = newObj.id;
+          pushHistory();
+          showToast(val ? "已自動配對背景色並修改文件原文！" : "已抹除所選原文內容", "success");
+        }
+      } else if (val) {
+        const lines = val.split("\n");
+        const maxChars = Math.max(...lines.map(l => l.length));
+        const estW = clamp((maxChars * state.toolProps.textSize * 0.95 + 24) / 600, 0.12, 0.85);
+        const estH = clamp((lines.length * state.toolProps.textSize * 1.35 + 12) / 840, 0.04, 0.6);
+        const newObj = {
+          id: uid("obj"),
+          type: "text",
+          text: val,
+          x: pendingTextNorm.x,
+          y: pendingTextNorm.y,
+          w: estW,
+          h: estH,
+          fontSize: state.toolProps.textSize,
+          color: state.toolProps.textColor,
+          bgColor: state.toolProps.textBg,
+          bold: state.toolProps.textBold
+        };
+        page.annotations.push(newObj);
+        state.selectedId = newObj.id;
+        pushHistory();
+      }
+
+      editingTextTarget = null;
+      editingDetectedTarget = null;
+      redrawOverlay();
+      renderThumbnails();
+    }
+
+    inlineTextEditor.addEventListener("blur", commitInlineText);
+    inlineTextEditor.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        inlineTextEditor.value = editingTextTarget ? editingTextTarget.text : (editingDetectedTarget ? editingDetectedTarget.text : "");
+        commitInlineText();
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        commitInlineText();
+      }
+    });
+
+    // ---------- 電子簽名板邏輯 ----------
+    const sigModal = document.getElementById("sigModal");
+    const sigCanvas = document.getElementById("sigCanvas");
+    const sigCtx = sigCanvas.getContext("2d");
+    let sigColor = "#0f172a";
+    let sigDrawing = false;
+    let sigHasInk = false;
+
+    function openSigModal() {
+      if (!getActivePage()) {
+        showToast("請先開啟 PDF 或圖片文件", "warn");
+        return;
+      }
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      sigHasInk = false;
+      sigModal.classList.remove("hidden");
+    }
+
+    sigCanvas.addEventListener("pointerdown", e => {
+      sigDrawing = true;
+      sigHasInk = true;
+      try { sigCanvas.setPointerCapture(e.pointerId); } catch {}
+      const r = sigCanvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (sigCanvas.width / r.width);
+      const y = (e.clientY - r.top) * (sigCanvas.height / r.height);
+      sigCtx.strokeStyle = sigColor;
+      sigCtx.lineWidth = parseInt(document.getElementById("sigWidth").value, 10);
+      sigCtx.lineCap = "round";
+      sigCtx.lineJoin = "round";
+      sigCtx.beginPath();
+      sigCtx.moveTo(x, y);
+    });
+
+    sigCanvas.addEventListener("pointermove", e => {
+      if (!sigDrawing) return;
+      const r = sigCanvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (sigCanvas.width / r.width);
+      const y = (e.clientY - r.top) * (sigCanvas.height / r.height);
+      sigCtx.lineTo(x, y);
+      sigCtx.stroke();
+    });
+
+    sigCanvas.addEventListener("pointerup", () => { sigDrawing = false; });
+    sigCanvas.addEventListener("pointercancel", () => { sigDrawing = false; });
+
+    document.querySelectorAll(".sig-col").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sigColor = btn.dataset.sigcol;
+        document.querySelectorAll(".sig-col").forEach(b => b.classList.remove("ring-2", "ring-offset-1", "ring-indigo-500"));
+        btn.classList.add("ring-2", "ring-offset-1", "ring-indigo-500");
+      });
+    });
+
+    document.getElementById("btnClearSig").addEventListener("click", () => {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      sigHasInk = false;
+    });
+
+    document.getElementById("btnInsertSig").addEventListener("click", async () => {
+      if (!sigHasInk) {
+        showToast("請先在簽名框內書寫簽名", "warn");
+        return;
+      }
+      // 自動裁切簽名周圍多餘空白
+      const imgData = sigCtx.getImageData(0, 0, sigCanvas.width, sigCanvas.height).data;
+      let minX = sigCanvas.width, minY = sigCanvas.height, maxX = 0, maxY = 0;
+      for (let y = 0; y < sigCanvas.height; y++) {
+        for (let x = 0; x < sigCanvas.width; x++) {
+          if (imgData[(y * sigCanvas.width + x) * 4 + 3] > 10) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      const pad = 12;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(sigCanvas.width, maxX + pad);
+      maxY = Math.min(sigCanvas.height, maxY + pad);
+      const cw = Math.max(20, maxX - minX);
+      const ch = Math.max(20, maxY - minY);
+
+      const trim = document.createElement("canvas");
+      trim.width = cw;
+      trim.height = ch;
+      trim.getContext("2d").drawImage(sigCanvas, minX, minY, cw, ch, 0, 0, cw, ch);
+
+      const dataUrl = trim.toDataURL("image/png");
+      const im = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = dataUrl; });
+      const page = getActivePage();
+      const { w: orientW, h: orientH } = getOrientedSizePt(page);
+      const targetW = 0.28;
+      const targetH = targetW * (ch / cw) * (orientW / orientH);
+
+      const sigObj = {
+        id: uid("obj"),
+        type: "image",
+        dataUrl,
+        _img: im,
+        x: 0.16,
+        y: 0.72,
+        w: targetW,
+        h: clamp(targetH, 0.04, 0.35)
+      };
+      page.annotations.push(sigObj);
+      state.selectedId = sigObj.id;
+      sigModal.classList.add("hidden");
+      pushHistory();
+      state.activeTool = "select";
+      document.querySelectorAll(".tool-btn").forEach(btn => {
+        const isSel = btn.dataset.tool === "select";
+        btn.className = "tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 " + (
+          isSel ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+            : (btn.dataset.tool === "editText" ? "bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100")
+        );
+      });
+      editCanvas.style.cursor = "default";
+      renderPropBar();
+      redrawOverlay();
+      renderThumbnails();
+      showToast("已插入電子簽名，可拖曳調整位置與大小", "success");
+    });
+
+    ["btnCloseSigModal", "btnCancelSig"].forEach(id => {
+      document.getElementById(id).addEventListener("click", () => {
+        sigModal.classList.add("hidden");
+        setTool("select");
+      });
+    });
+
+    // ---------- 匯出與下載 PDF（支援指定頁碼陣列、安全扁平化燒錄與向量疊加） ----------
+    function parsePageRange(str, maxPage) {
+      const set = new Set();
+      str.split(",").forEach(part => {
+        const p = part.trim();
+        if (!p) return;
+        if (p.includes("-")) {
+          const [a, b] = p.split("-").map(n => parseInt(n, 10));
+          if (!isNaN(a) && !isNaN(b)) {
+            for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
+              if (i >= 1 && i <= maxPage) set.add(i - 1);
+            }
+          }
+        } else {
+          const n = parseInt(p, 10);
+          if (!isNaN(n) && n >= 1 && n <= maxPage) set.add(n - 1);
+        }
+      });
+      return [...set].sort((a, b) => a - b);
+    }
+
+    async function exportPdf(singleCurrentOnly = false, explicitIndices = null) {
+      if (state.pages.length === 0) return;
+      if (!window.PDFLib) {
+        showToast("pdf-lib 尚未載入，請檢查網絡連線", "error");
+        return;
+      }
+
+      const progressWrap = document.getElementById("exportProgressWrap");
+      const statusText = document.getElementById("exportStatusText");
+      const pctText = document.getElementById("exportPct");
+      const bar = document.getElementById("exportProgressBar");
+      const doneBox = document.getElementById("exportDoneBox");
+
+      progressWrap.classList.remove("hidden");
+      doneBox.classList.add("hidden");
+
+      try {
+        const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib;
+        const outPdf = await PDFDocument.create();
+        outPdf.setCreator("全能 PDF 編輯器 Pro");
+
+        let indices = [];
+        if (Array.isArray(explicitIndices) && explicitIndices.length > 0) {
+          indices = explicitIndices;
+        } else {
+          const rangeMode = singleCurrentOnly ? "current" : document.getElementById("exportRangeMode").value;
+          if (rangeMode === "current") {
+            indices = [state.activePageIndex];
+          } else if (rangeMode === "custom") {
+            indices = parsePageRange(document.getElementById("exportCustomRange").value, state.pages.length);
+            if (indices.length === 0) {
+              showToast("頁碼範圍格式不正確，請輸入如 1-3, 5", "warn");
+              progressWrap.classList.add("hidden");
+              return;
+            }
+          } else {
+            indices = state.pages.map((_, idx) => idx);
+          }
+        }
+
+        const flattenSafe = document.getElementById("chkFlattenSafe").checked;
+        const qSetting = document.getElementById("exportQuality").value;
+        const scaleMap = { high: 2.2, standard: 1.7, compact: 1.2 };
+        const maxDimMap = { high: 3200, standard: 2200, compact: 1500 };
+        const jpegQMap = { high: 0.92, standard: 0.85, compact: 0.72 };
+        const renderScale = scaleMap[qSetting] || 1.7;
+        const maxDim = maxDimMap[qSetting] || 2200;
+        const jpegQ = jpegQMap[qSetting] || 0.85;
+        const addPageNum = document.getElementById("chkExportPageNum").checked;
+
+        const pageSizeMode = document.getElementById("exportPageSize").value || "original";
+        const marginMm = parseFloat(document.getElementById("exportPageMargin").value) || 0;
+        const fitMode = document.getElementById("exportFitMode").value || "contain";
+        const marginPt = pageSizeMode === "original" ? 0 : marginMm * (72 / 25.4);
+
+        let helvFont = null;
+        if (addPageNum) {
+          helvFont = await outPdf.embedFont(StandardFonts.Helvetica);
+        }
+
+        // 快取已載入的來源 PDFDocument 供向量疊加模式複製
+        const loadedSrcPdfs = new Map();
+
+        for (let step = 0; step < indices.length; step++) {
+          const pIdx = indices[step];
+          const page = state.pages[pIdx];
+          const pct = Math.round((step / indices.length) * 92);
+          statusText.textContent = `正在處理第 ${step + 1} / ${indices.length} 頁...`;
+          pctText.textContent = `${pct}%`;
+          bar.style.width = `${pct}%`;
+          await new Promise(r => setTimeout(r, 15));
+
+          // 預載頁面上所有圖片型標註
+          await Promise.all(page.annotations.map(obj => {
+            if (obj.type === "image" && !obj._img && obj.dataUrl) {
+              return new Promise(res => {
+                const im = new Image();
+                im.onload = () => { obj._img = im; res(); };
+                im.onerror = res;
+                im.src = obj.dataUrl;
+              });
+            }
+            return Promise.resolve();
+          }));
+
+          const { w: orientW, h: orientH } = getOrientedSizePt(page);
+          const hasOverlay = page.annotations.length > 0 || (state.watermark.enabled && state.watermark.text.trim());
+          // 若套用統一紙張尺寸（如 A4／Letter 排版）、頁面已旋轉且有標註，或來源非 PDF，使用扁平化渲染
+          const mustFlatten = pageSizeMode !== "original" || flattenSafe || page.sourceType !== "pdf" || (page.rotation !== 0 && hasOverlay);
+
+          // 模式一：安全扁平化燒錄（徹底清除打碼底層文字，並支援全部馬賽克/模糊/中文標註及相片 A4 排版）
+          if (mustFlatten) {
+            // 對高像素相片（如 iPhone HEIC）依畫質上限計算最佳縮放，兼顧清晰度與記憶體安全
+            let effScale = renderScale;
+            if (page.sourceType === "image" && page.imgEl) {
+              const natMax = Math.max(page.imgEl.naturalWidth || 1, page.imgEl.naturalHeight || 1);
+              const targetMaxPx = Math.min(maxDim, Math.max(Math.round(Math.max(orientW, orientH) * renderScale), natMax));
+              effScale = targetMaxPx / Math.max(1, Math.max(orientW, orientH));
+            } else {
+              const maxPx = Math.max(orientW, orientH) * effScale;
+              if (maxPx > maxDim) effScale = maxDim / Math.max(1, Math.max(orientW, orientH));
+            }
+
+            const cBase = document.createElement("canvas");
+            await renderPageBaseToCanvas(page, cBase, effScale);
+
+            const cMerged = document.createElement("canvas");
+            cMerged.width = cBase.width;
+            cMerged.height = cBase.height;
+            const mctx = cMerged.getContext("2d");
+            mctx.fillStyle = "#ffffff";
+            mctx.fillRect(0, 0, cMerged.width, cMerged.height);
+            mctx.drawImage(cBase, 0, 0);
+
+            if (hasOverlay) {
+              const cOverlay = document.createElement("canvas");
+              cOverlay.width = cBase.width;
+              cOverlay.height = cBase.height;
+              drawAnnotationsOnContext(cOverlay.getContext("2d"), cBase, page, cBase.width, cBase.height, false);
+              mctx.drawImage(cOverlay, 0, 0);
+            }
+
+            // 計算目標 PDF 紙張尺寸與擺放座標
+            let targetPageW = orientW;
+            let targetPageH = orientH;
+            if (pageSizeMode === "a4-auto") {
+              const isLand = orientW > orientH;
+              targetPageW = isLand ? 841.89 : 595.28;
+              targetPageH = isLand ? 595.28 : 841.89;
+            } else if (pageSizeMode === "a4-portrait") {
+              targetPageW = 595.28;
+              targetPageH = 841.89;
+            } else if (pageSizeMode === "a4-landscape") {
+              targetPageW = 841.89;
+              targetPageH = 595.28;
+            } else if (pageSizeMode === "letter-auto") {
+              const isLand = orientW > orientH;
+              targetPageW = isLand ? 792 : 612;
+              targetPageH = isLand ? 612 : 792;
+            }
+
+            const boxW = Math.max(20, targetPageW - marginPt * 2);
+            const boxH = Math.max(20, targetPageH - marginPt * 2);
+
+            let finalCanvas = cMerged;
+            let drawX = 0;
+            let drawY = 0;
+            let drawW = targetPageW;
+            let drawH = targetPageH;
+
+            if (pageSizeMode !== "original") {
+              if (fitMode === "cover") {
+                // 滿版填滿裁切：依目標紙張內容區長寬比置中裁切
+                const targetRatio = boxW / boxH;
+                const srcRatio = cMerged.width / cMerged.height;
+                let sx = 0, sy = 0, sw = cMerged.width, sh = cMerged.height;
+                if (srcRatio > targetRatio) {
+                  sw = Math.max(1, Math.round(cMerged.height * targetRatio));
+                  sx = Math.round((cMerged.width - sw) / 2);
+                } else {
+                  sh = Math.max(1, Math.round(cMerged.width / targetRatio));
+                  sy = Math.round((cMerged.height - sh) / 2);
+                }
+                const cropCanvas = document.createElement("canvas");
+                cropCanvas.width = sw;
+                cropCanvas.height = sh;
+                cropCanvas.getContext("2d").drawImage(cMerged, sx, sy, sw, sh, 0, 0, sw, sh);
+                finalCanvas = cropCanvas;
+                drawX = marginPt;
+                drawY = marginPt;
+                drawW = boxW;
+                drawH = boxH;
+              } else {
+                // 完整顯示：保持原比例置中放進紙張內容區
+                const scaleFit = Math.min(boxW / orientW, boxH / orientH);
+                drawW = orientW * scaleFit;
+                drawH = orientH * scaleFit;
+                drawX = (targetPageW - drawW) / 2;
+                drawY = (targetPageH - drawH) / 2;
+              }
+            }
+
+            const jpgBlob = await new Promise(res => finalCanvas.toBlob(res, "image/jpeg", jpegQ));
+            const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
+            const jpgImg = await outPdf.embedJpg(jpgBytes);
+
+            const pdfPage = outPdf.addPage([targetPageW, targetPageH]);
+            pdfPage.drawImage(jpgImg, { x: drawX, y: drawY, width: drawW, height: drawH });
+
+            if (addPageNum && helvFont) {
+              drawFooterPageNum(pdfPage, helvFont, step + 1, indices.length, targetPageW, rgb);
+            }
+          }
+          // 模式二：保留原始向量文字層，將標註與打碼層壓成透明 PNG 疊加上去
+          else {
+            let srcPdf = loadedSrcPdfs.get(page.sourceDocIndex);
+            if (!srcPdf) {
+              srcPdf = await PDFDocument.load(state.sourceDocs[page.sourceDocIndex].bytes);
+              loadedSrcPdfs.set(page.sourceDocIndex, srcPdf);
+            }
+            const [copiedPage] = await outPdf.copyPages(srcPdf, [page.sourcePageIndex]);
+            const existingRot = copiedPage.getRotation().angle || 0;
+            copiedPage.setRotation(degrees((existingRot + page.rotation) % 360));
+            outPdf.addPage(copiedPage);
+
+            if (hasOverlay) {
+              const cBase = document.createElement("canvas");
+              await renderPageBaseToCanvas(page, cBase, renderScale);
+              const cOverlay = document.createElement("canvas");
+              cOverlay.width = cBase.width;
+              cOverlay.height = cBase.height;
+              drawAnnotationsOnContext(cOverlay.getContext("2d"), cBase, page, cBase.width, cBase.height, false);
+
+              const pngBlob = await new Promise(res => cOverlay.toBlob(res, "image/png"));
+              const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+              const pngImg = await outPdf.embedPng(pngBytes);
+              copiedPage.drawImage(pngImg, { x: 0, y: 0, width: orientW, height: orientH });
+            }
+
+            if (addPageNum && helvFont) {
+              drawFooterPageNum(copiedPage, helvFont, step + 1, indices.length, orientW, rgb);
+            }
+          }
+        }
+
+        statusText.textContent = "正在封裝 PDF 檔案...";
+        pctText.textContent = "98%";
+        bar.style.width = "98%";
+
+        const finalBytes = await outPdf.save();
+        const blob = new Blob([finalBytes], { type: "application/pdf" });
+        if (state.lastExportUrl) URL.revokeObjectURL(state.lastExportUrl);
+        state.lastExportUrl = URL.createObjectURL(blob);
+
+        const rawName = (document.getElementById("exportFilename").value || "已編輯文件").trim().replace(/[\\/:*?"<>|]/g, "_");
+        const fileName = explicitIndices
+          ? `${rawName}_拆分${explicitIndices.length}頁.pdf`
+          : singleCurrentOnly
+            ? `${rawName}_第${state.activePageIndex + 1}頁.pdf`
+            : (rawName.toLowerCase().endsWith(".pdf") ? rawName : `${rawName}.pdf`);
+
+        state.lastExportBlob = blob;
+        state.lastExportName = fileName;
+
+        const link = document.getElementById("exportFallbackLink");
+        link.href = state.lastExportUrl;
+        link.download = fileName;
+        document.getElementById("exportSizeText").textContent = formatBytes(blob.size);
+
+        pctText.textContent = "100%";
+        bar.style.width = "100%";
+        statusText.textContent = "匯出完成！";
+        doneBox.classList.remove("hidden");
+        try { doneBox.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
+
+        link.click();
+        showToast(`已成功匯出「${fileName}」（${formatBytes(blob.size)}）！`, "success");
+      } catch (err) {
+        console.error("匯出 PDF 失敗：", err);
+        showToast("匯出 PDF 失敗：" + (err.message || "未知錯誤"), "error");
+        progressWrap.classList.add("hidden");
+      }
+    }
+
+    function drawFooterPageNum(pdfPage, font, cur, total, pageW, rgb) {
+      const label = `${cur} / ${total}`;
+      const sz = 10;
+      const tw = font.widthOfTextAtSize(label, sz);
+      const tx = (pageW - tw) / 2;
+      pdfPage.drawRectangle({ x: tx - 6, y: 7, width: tw + 12, height: 15, color: rgb(1, 1, 1), opacity: 0.78 });
+      pdfPage.drawText(label, { x: tx, y: 10, size: sz, font, color: rgb(0.25, 0.3, 0.38) });
+    }
+
+    // ---------- 頁面總覽編輯與多檔合併 Modal 引擎 ----------
+    const organizerModal = document.getElementById("organizerModal");
+    let orgDragIdx = null;
+
+    function syncOrganizerSelectionBadge() {
+      // 清除已不存在的 ID
+      const validIds = new Set(state.pages.map(p => p.id));
+      [...state.orgSelectedIds].forEach(id => { if (!validIds.has(id)) state.orgSelectedIds.delete(id); });
+      document.getElementById("orgSelectedCount").textContent = `已選 ${state.orgSelectedIds.size} / ${state.pages.length} 頁`;
+    }
+
+    async function openOrganizerModal() {
+      if (state.pages.length === 0) return;
+      commitInlineText();
+      organizerModal.classList.remove("hidden");
+      await renderOrganizerGrid();
+    }
+
+    async function renderOrganizerGrid() {
+      const grid = document.getElementById("organizerGrid");
+      grid.innerHTML = "";
+      syncOrganizerSelectionBadge();
+
+      for (let i = 0; i < state.pages.length; i++) {
+        const p = state.pages[i];
+        const isChecked = state.orgSelectedIds.has(p.id);
+        const card = document.createElement("div");
+        card.className = "thumb-card bg-white rounded-2xl p-2.5 border-2 transition flex flex-col gap-2 shadow-sm " + (
+          isChecked ? "border-indigo-600 ring-2 ring-indigo-200" : "border-slate-200 hover:border-indigo-300"
+        );
+        card.draggable = true;
+
+        const c = document.createElement("canvas");
+        c.className = "w-full h-40 object-contain rounded-lg border border-slate-200 bg-white block mx-auto cursor-pointer";
+        await renderPageBaseToCanvas(p, c, 0.36);
+
+        const extBadge = p.sourceExt ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded ${(p.sourceExt === "HEIC" || p.sourceExt === "HEIF") ? "bg-violet-600 text-white" : (p.sourceExt === "PDF" ? "bg-indigo-100 text-indigo-700" : "bg-slate-200 text-slate-700")}">${escapeAttr(p.sourceExt)}</span>` : "";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-extrabold text-slate-800">
+              <input type="checkbox" class="org-chk w-4 h-4 rounded accent-indigo-600" ${isChecked ? "checked" : ""}>
+              <span>第 ${i + 1} 頁</span>
+            </label>
+            <div class="flex items-center gap-1">
+              ${extBadge}
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${p.rotation}°</span>
+            </div>
+          </div>
+          <div class="org-canvas-slot"></div>
+          ${p.sourceName ? `<p class="text-[10px] text-slate-500 font-medium truncate" title="${escapeAttr(p.sourceName)}">${escapeAttr(p.sourceName)}</p>` : ""}
+          <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-100 text-xs">
+            <div class="flex items-center gap-0.5">
+              <button type="button" data-oact="left" ${i === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 font-bold">◀</button>
+              <button type="button" data-oact="right" ${i === state.pages.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 font-bold">▶</button>
+            </div>
+            <div class="flex items-center gap-0.5">
+              <button type="button" data-oact="rot" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-bold" title="旋轉 90°">↻</button>
+              <button type="button" data-oact="goto" class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">編輯</button>
+            </div>
+          </div>
+        `;
+        card.querySelector(".org-canvas-slot").appendChild(c);
+
+        // 勾選框切換
+        const chk = card.querySelector(".org-chk");
+        const toggleSelect = () => {
+          if (state.orgSelectedIds.has(p.id)) state.orgSelectedIds.delete(p.id);
+          else state.orgSelectedIds.add(p.id);
+          renderOrganizerGrid();
+        };
+        chk.addEventListener("change", toggleSelect);
+        c.addEventListener("click", toggleSelect);
+
+        // 單卡操作
+        card.querySelectorAll("button[data-oact]").forEach(btn => {
+          btn.addEventListener("click", async e => {
+            e.stopPropagation();
+            const act = btn.dataset.oact;
+            if (act === "left" && i > 0) {
+              [state.pages[i - 1], state.pages[i]] = [state.pages[i], state.pages[i - 1]];
+              pushHistory();
+            } else if (act === "right" && i < state.pages.length - 1) {
+              [state.pages[i + 1], state.pages[i]] = [state.pages[i], state.pages[i + 1]];
+              pushHistory();
+            } else if (act === "rot") {
+              rotatePageObjects(p, 90);
+              p.rotation = (p.rotation + 90) % 360;
+              pushHistory();
+            } else if (act === "goto") {
+              state.activePageIndex = i;
+              organizerModal.classList.add("hidden");
+              await renderActivePage();
+              return;
+            }
+            await renderOrganizerGrid();
+            await renderThumbnails();
+            await renderActivePage();
+          });
+        });
+
+        // 拖曳排序
+        card.addEventListener("dragstart", e => {
+          orgDragIdx = i;
+          card.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+        });
+        card.addEventListener("dragend", () => {
+          orgDragIdx = null;
+          card.classList.remove("dragging");
+          grid.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+        });
+        card.addEventListener("dragover", e => {
+          e.preventDefault();
+          if (orgDragIdx !== null && orgDragIdx !== i) card.classList.add("drag-over");
+        });
+        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+        card.addEventListener("drop", async e => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          if (orgDragIdx === null || orgDragIdx === i) return;
+          const [moved] = state.pages.splice(orgDragIdx, 1);
+          state.pages.splice(i, 0, moved);
+          state.activePageIndex = i;
+          orgDragIdx = null;
+          pushHistory();
+          await renderOrganizerGrid();
+          await renderThumbnails();
+          await renderActivePage();
+        });
+
+        grid.appendChild(card);
+      }
+    }
+
+    function getOrganizerTargetIndices() {
+      const idxs = [];
+      state.pages.forEach((p, i) => { if (state.orgSelectedIds.has(p.id)) idxs.push(i); });
+      return idxs;
+    }
+
+    // ---------- 事件監聽器綁定 ----------
+    // 開啟 / 追加合併 / 歡迎拖放
+    const fileInputMain = document.getElementById("fileInputMain");
+    const fileInputAppend = document.getElementById("fileInputAppend");
+    document.getElementById("btnOpenFile").addEventListener("click", () => fileInputMain.click());
+    document.getElementById("btnWelcomeOpen").addEventListener("click", () => fileInputMain.click());
+    document.getElementById("btnAppendFile").addEventListener("click", () => {
+      state.insertAfterIndex = null;
+      fileInputAppend.click();
+    });
+    document.getElementById("btnSidebarAppend").addEventListener("click", () => {
+      state.insertAfterIndex = null;
+      fileInputAppend.click();
+    });
+    document.getElementById("btnLoadDemo").addEventListener("click", loadDemoDocument);
+
+    // 頁面總覽編輯 Modal 按鈕事件
+    document.getElementById("btnOpenOrganizer").addEventListener("click", openOrganizerModal);
+    document.getElementById("btnSidebarOrganizer").addEventListener("click", openOrganizerModal);
+    document.getElementById("btnCloseOrganizer").addEventListener("click", () => organizerModal.classList.add("hidden"));
+
+    document.getElementById("orgSelAll").addEventListener("click", () => {
+      state.pages.forEach(p => state.orgSelectedIds.add(p.id));
+      renderOrganizerGrid();
+    });
+    document.getElementById("orgSelNone").addEventListener("click", () => {
+      state.orgSelectedIds.clear();
+      renderOrganizerGrid();
+    });
+    document.getElementById("orgSelOdd").addEventListener("click", () => {
+      state.orgSelectedIds.clear();
+      state.pages.forEach((p, i) => { if ((i + 1) % 2 === 1) state.orgSelectedIds.add(p.id); });
+      renderOrganizerGrid();
+    });
+    document.getElementById("orgSelEven").addEventListener("click", () => {
+      state.orgSelectedIds.clear();
+      state.pages.forEach((p, i) => { if ((i + 1) % 2 === 0) state.orgSelectedIds.add(p.id); });
+      renderOrganizerGrid();
+    });
+    document.getElementById("orgMergeEnd").addEventListener("click", () => {
+      state.insertAfterIndex = null;
+      fileInputAppend.click();
+    });
+    document.getElementById("orgMergeAfter").addEventListener("click", () => {
+      const idxs = getOrganizerTargetIndices();
+      state.insertAfterIndex = idxs.length > 0 ? idxs[idxs.length - 1] + 1 : state.pages.length;
+      fileInputAppend.click();
+    });
+
+    async function addBlankPageOriented(landscape = false) {
+      const idxs = getOrganizerTargetIndices();
+      const insertPos = idxs.length > 0 ? idxs[idxs.length - 1] + 1 : state.pages.length;
+      state.pages.splice(insertPos, 0, {
+        id: uid("page"),
+        sourceType: "blank",
+        sourceDocIndex: -1,
+        sourcePageIndex: 0,
+        sourceName: landscape ? "空白頁 (A4 橫)" : "空白頁 (A4 直)",
+        sourceExt: "BLANK",
+        isDemo: false,
+        imgEl: null,
+        widthPt: landscape ? 841.89 : 595.28,
+        heightPt: landscape ? 595.28 : 841.89,
+        rotation: 0,
+        annotations: [],
+        detectedTexts: [],
+        textExtracted: true
+      });
+      state.activePageIndex = insertPos;
+      updateDocUIState();
+      pushHistory();
+      await renderOrganizerGrid();
+      await renderThumbnails();
+      await renderActivePage();
+      showToast(landscape ? "已插入 A4 橫向空白頁" : "已插入 A4 直向空白頁", "info");
+    }
+    document.getElementById("orgAddBlankV").addEventListener("click", () => addBlankPageOriented(false));
+    document.getElementById("orgAddBlankH").addEventListener("click", () => addBlankPageOriented(true));
+
+    document.getElementById("orgRotL").addEventListener("click", async () => {
+      const idxs = getOrganizerTargetIndices();
+      if (idxs.length === 0) { showToast("請先勾選要旋轉的頁面", "warn"); return; }
+      idxs.forEach(i => {
+        rotatePageObjects(state.pages[i], 270);
+        state.pages[i].rotation = (state.pages[i].rotation + 270) % 360;
+      });
+      pushHistory();
+      await renderOrganizerGrid();
+      await renderThumbnails();
+      await renderActivePage();
+    });
+    document.getElementById("orgRotR").addEventListener("click", async () => {
+      const idxs = getOrganizerTargetIndices();
+      if (idxs.length === 0) { showToast("請先勾選要旋轉的頁面", "warn"); return; }
+      idxs.forEach(i => {
+        rotatePageObjects(state.pages[i], 90);
+        state.pages[i].rotation = (state.pages[i].rotation + 90) % 360;
+      });
+      pushHistory();
+      await renderOrganizerGrid();
+      await renderThumbnails();
+      await renderActivePage();
+    });
+    document.getElementById("orgDup").addEventListener("click", async () => {
+      const idxs = getOrganizerTargetIndices();
+      if (idxs.length === 0) { showToast("請先勾選要複製的頁面", "warn"); return; }
+      const clones = idxs.map(i => {
+        const src = state.pages[i];
+        const c = JSON.parse(JSON.stringify({
+          ...src,
+          id: uid("page"),
+          imgEl: null,
+          annotations: src.annotations.map(a => ({ ...a, id: uid("obj"), _img: undefined }))
+        }));
+        c.imgEl = src.imgEl;
+        return c;
+      });
+      state.pages.splice(idxs[idxs.length - 1] + 1, 0, ...clones);
+      updateDocUIState();
+      pushHistory();
+      await renderOrganizerGrid();
+      await renderThumbnails();
+      showToast(`已複製 ${clones.length} 頁`, "success");
+    });
+    document.getElementById("orgSortAZ").addEventListener("click", async () => {
+      state.pages.sort((a, b) => (a.sourceName || "").localeCompare(b.sourceName || "", undefined, { numeric: true, sensitivity: "base" }));
+      pushHistory();
+      await renderOrganizerGrid();
+      await renderThumbnails();
+      await renderActivePage();
+      showToast("已依來源檔名 A → Z 自然排序", "info");
+    });
+    document.getElementById("orgSortZA").addEventListener("click", async () => {
+      state.pages.sort((a, b) => (b.sourceName || "").localeCompare(a.sourceName || "", undefined, { numeric: true, sensitivity: "base" }));
+      pushHistory();
+      await renderOrganizerGrid();
+      await renderThumbnails();
+      await renderActivePage();
+      showToast("已依來源檔名 Z → A 自然排序", "info");
+    });
+    document.getElementById("orgReverse").addEventListener("click", async () => {
+      state.pages.reverse();
+      pushHistory();
+      await renderOrganizerGrid();
+      await renderThumbnails();
+      await renderActivePage();
+      showToast("已反轉全部頁面順序", "info");
+    });
+    document.getElementById("orgExtract").addEventListener("click", () => {
+      const idxs = getOrganizerTargetIndices();
+      if (idxs.length === 0) { showToast("請先勾選要拆分匯出的頁面", "warn"); return; }
+      exportPdf(false, idxs);
+    });
+    document.getElementById("orgDelete").addEventListener("click", async () => {
+      const idxs = getOrganizerTargetIndices();
+      if (idxs.length === 0) { showToast("請先勾選要刪除的頁面", "warn"); return; }
+      if (idxs.length >= state.pages.length) { showToast("至少需保留 1 頁文件", "warn"); return; }
+      state.pages = state.pages.filter(p => !state.orgSelectedIds.has(p.id));
+      state.orgSelectedIds.clear();
+      state.activePageIndex = clamp(state.activePageIndex, 0, state.pages.length - 1);
+      updateDocUIState();
+      pushHistory();
+      await renderOrganizerGrid();
+      await renderThumbnails();
+      await renderActivePage();
+      showToast(`已刪除 ${idxs.length} 頁`, "info");
+    });
+
+    document.getElementById("btnCloseDecodeErr").addEventListener("click", () => {
+      document.getElementById("decodeErrorBox").classList.add("hidden");
+    });
+
+    fileInputMain.addEventListener("change", e => {
+      if (e.target.files?.length) { loadFiles(e.target.files, false); e.target.value = ""; }
+    });
+    fileInputAppend.addEventListener("change", e => {
+      if (e.target.files?.length) {
+        loadFiles(e.target.files, state.pages.length > 0, state.insertAfterIndex);
+        state.insertAfterIndex = null;
+        e.target.value = "";
+      }
+    });
+
+    // 插入本地圖片（同樣支援 iPhone HEIC / HEIF 自動解碼）
+    document.getElementById("imgInsertInput").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      const page = getActivePage();
+      if (!file || !page) return;
+      e.target.value = "";
+
+      try {
+        if (isHeicFile(file)) showToast("正在解碼 HEIC 相片...", "info");
+        const decoded = await decodePhotoFile(file);
+        const im = decoded.img;
+        // 轉成適中尺寸 DataURL 供復原歷史與匯出穩定存取
+        const maxIns = 1800;
+        const sc = Math.min(1, maxIns / Math.max(im.naturalWidth || 1, im.naturalHeight || 1));
+        const tmpC = document.createElement("canvas");
+        tmpC.width = Math.max(1, Math.round((im.naturalWidth || 1) * sc));
+        tmpC.height = Math.max(1, Math.round((im.naturalHeight || 1) * sc));
+        const tctx = tmpC.getContext("2d");
+        tctx.drawImage(im, 0, 0, tmpC.width, tmpC.height);
+        const isPng = file.type === "image/png" || /\.png$/i.test(file.name);
+        const dataUrl = isPng ? tmpC.toDataURL("image/png") : tmpC.toDataURL("image/jpeg", 0.9);
+        URL.revokeObjectURL(decoded.url);
+
+        const finalIm = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = dataUrl; });
+        const { w: orientW, h: orientH } = getOrientedSizePt(page);
+        const wNorm = 0.32;
+        const hNorm = clamp(wNorm * (finalIm.naturalHeight / finalIm.naturalWidth) * (orientW / orientH), 0.05, 0.6);
+        const obj = { id: uid("obj"), type: "image", dataUrl, _img: finalIm, x: 0.25, y: 0.25, w: wNorm, h: hNorm };
+        page.annotations.push(obj);
+        state.selectedId = obj.id;
+        pushHistory();
+        state.activeTool = "select";
+        document.querySelectorAll(".tool-btn").forEach(btn => {
+          const isSel = btn.dataset.tool === "select";
+          btn.className = "tool-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 " + (
+            isSel ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+              : (btn.dataset.tool === "editText" ? "bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100")
+          );
+        });
+        editCanvas.style.cursor = "default";
+        renderPropBar();
+        redrawOverlay();
+        renderThumbnails();
+        showToast("已插入圖片，可拖曳調整位置與大小", "success");
+      } catch (err) {
+        console.error("插入本地圖片失敗：", err);
+        showToast(`無法插入「${file.name}」：${formatErrReason(err)}`, "error");
+      }
+    });
+
+    // 全視窗拖放檔案開啟／合併
+    const viewport = document.getElementById("canvasViewport");
+    ["dragenter", "dragover"].forEach(ev => {
+      viewport.addEventListener(ev, e => {
+        e.preventDefault();
+        welcomeDropZone.classList.add("border-indigo-600", "bg-indigo-50/40");
+      });
+    });
+    ["dragleave", "drop"].forEach(ev => {
+      viewport.addEventListener(ev, e => {
+        e.preventDefault();
+        welcomeDropZone.classList.remove("border-indigo-600", "bg-indigo-50/40");
+      });
+    });
+    viewport.addEventListener("drop", e => {
+      if (e.dataTransfer?.files?.length) {
+        loadFiles(e.dataTransfer.files, state.pages.length > 0);
+      }
+    });
+
+    // 工具列按鈕
+    document.querySelectorAll(".tool-btn").forEach(btn => {
+      btn.addEventListener("click", () => setTool(btn.dataset.tool));
+    });
+
+    // 複製 / 刪除選取物件
+    document.getElementById("btnDupObj").addEventListener("click", () => {
+      const page = getActivePage();
+      if (!page || !state.selectedId) return;
+      const src = page.annotations.find(a => a.id === state.selectedId);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify({ ...src, id: uid("obj"), _img: undefined }));
+      copy._img = src._img;
+      if ((copy.type === "pen" || copy.type === "redactBrush") && copy.points) {
+        copy.points = copy.points.map(p => ({ x: clamp(p.x + 0.03, 0, 1), y: clamp(p.y + 0.03, 0, 1) }));
+      } else {
+        copy.x = clamp(copy.x + 0.03, 0, 0.95);
+        copy.y = clamp(copy.y + 0.03, 0, 0.95);
+      }
+      page.annotations.push(copy);
+      state.selectedId = copy.id;
+      pushHistory();
+      redrawOverlay();
+      renderThumbnails();
+    });
+
+    function deleteSelectedObject() {
+      const page = getActivePage();
+      if (!page || !state.selectedId) return;
+      page.annotations = page.annotations.filter(a => a.id !== state.selectedId);
+      state.selectedId = null;
+      pushHistory();
+      renderPropBar();
+      redrawOverlay();
+      renderThumbnails();
+    }
+    document.getElementById("btnDelObj").addEventListener("click", deleteSelectedObject);
+
+    // 頁面管理操作
+    document.getElementById("btnAddBlankPage").addEventListener("click", async () => {
+      state.pages.push({
+        id: uid("page"),
+        sourceType: "blank",
+        sourceDocIndex: -1,
+        sourcePageIndex: 0,
+        sourceName: "空白頁 (A4 直)",
+        sourceExt: "BLANK",
+        isDemo: false,
+        imgEl: null,
+        widthPt: 595.28,
+        heightPt: 841.89,
+        rotation: 0,
+        annotations: [],
+        detectedTexts: [],
+        textExtracted: true
+      });
+      state.activePageIndex = state.pages.length - 1;
+      updateDocUIState();
+      pushHistory();
+      await renderThumbnails();
+      await renderActivePage();
+      showToast("已新增 A4 空白頁", "info");
+    });
+
+    document.getElementById("btnRotateAllPages").addEventListener("click", async () => {
+      if (state.pages.length === 0) return;
+      state.pages.forEach(p => {
+        rotatePageObjects(p, 90);
+        p.rotation = (p.rotation + 90) % 360;
+      });
+      pushHistory();
+      await renderThumbnails();
+      await renderActivePage();
+      showToast("已將全部頁面順時針旋轉 90°", "info");
+    });
+
+    document.getElementById("btnExportSinglePage").addEventListener("click", () => {
+      exportPdf(true);
+    });
+
+    // 底部翻頁與縮放
+    document.getElementById("btnPrevPage").addEventListener("click", async () => {
+      if (state.activePageIndex > 0) {
+        commitInlineText();
+        state.activePageIndex--;
+        state.selectedId = null;
+        renderPropBar();
+        await renderActivePage();
+      }
+    });
+    document.getElementById("btnNextPage").addEventListener("click", async () => {
+      if (state.activePageIndex < state.pages.length - 1) {
+        commitInlineText();
+        state.activePageIndex++;
+        state.selectedId = null;
+        renderPropBar();
+        await renderActivePage();
+      }
+    });
+    document.getElementById("btnZoomIn").addEventListener("click", async () => {
+      state.zoom = clamp(Math.round((state.zoom + 0.15) * 100) / 100, 0.4, 2.4);
+      await renderActivePage();
+    });
+    document.getElementById("btnZoomOut").addEventListener("click", async () => {
+      state.zoom = clamp(Math.round((state.zoom - 0.15) * 100) / 100, 0.4, 2.4);
+      await renderActivePage();
+    });
+    document.getElementById("btnZoomFit").addEventListener("click", async () => {
+      fitZoomToViewport();
+      await renderActivePage();
+    });
+
+    // Undo / Redo 與鍵盤快捷鍵
+    document.getElementById("btnUndo").addEventListener("click", () => restoreHistory(state.historyIndex - 1));
+    document.getElementById("btnRedo").addEventListener("click", () => restoreHistory(state.historyIndex + 1));
+
+    document.addEventListener("keydown", e => {
+      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) restoreHistory(state.historyIndex + 1);
+        else restoreHistory(state.historyIndex - 1);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        restoreHistory(state.historyIndex + 1);
+      } else if (e.key === "Delete" || e.key === "Backspace") {
+        if (state.selectedId) {
+          e.preventDefault();
+          deleteSelectedObject();
+        }
+      } else if (e.key === "Escape") {
+        state.selectedId = null;
+        renderPropBar();
+        redrawOverlay();
+      }
+    });
+
+    // 匯出 Modal 控制
+    const exportModal = document.getElementById("exportModal");
+    const exportPageSizeSel = document.getElementById("exportPageSize");
+    const exportLayoutOptions = document.getElementById("exportLayoutOptions");
+    const exportPhotoHint = document.getElementById("exportPhotoHint");
+
+    function syncExportLayoutUI() {
+      exportLayoutOptions.classList.toggle("hidden", exportPageSizeSel.value === "original");
+    }
+
+    exportPageSizeSel.addEventListener("change", () => {
+      state.exportPageSizeTouched = true;
+      exportPhotoHint.classList.add("hidden");
+      syncExportLayoutUI();
+    });
+
+    document.getElementById("btnOpenExport").addEventListener("click", () => {
+      commitInlineText();
+      document.getElementById("exportDoneBox").classList.add("hidden");
+      document.getElementById("exportProgressWrap").classList.add("hidden");
+
+      // 若全部頁面均為使用者匯入相片（如 HEIC/JPG），自動預設 A4 自動方向排版以提供最佳相片轉 PDF 體驗
+      const isPurePhotoBatch = state.pages.length > 0 && state.pages.every(p => p.sourceType === "image" && !p.isDemo);
+      if (!state.exportPageSizeTouched) {
+        exportPageSizeSel.value = isPurePhotoBatch ? "a4-auto" : "original";
+        exportPhotoHint.classList.toggle("hidden", !isPurePhotoBatch);
+      }
+      syncExportLayoutUI();
+      exportModal.classList.remove("hidden");
+    });
+    ["btnCloseExportModal", "btnCancelExport"].forEach(id => {
+      document.getElementById(id).addEventListener("click", () => exportModal.classList.add("hidden"));
+    });
+    document.getElementById("exportRangeMode").addEventListener("change", e => {
+      document.getElementById("customRangeWrap").classList.toggle("hidden", e.target.value !== "custom");
+    });
+    document.getElementById("btnConfirmExport").addEventListener("click", () => exportPdf(false));
+
+    // iPhone / iPad / 行動裝置一鍵分享或夾帶電郵附件（Web Share API）
+    document.getElementById("btnShareExportPdf").addEventListener("click", async () => {
+      if (!state.lastExportBlob) {
+        showToast("請先按「🚀 開始生成並下載」建立 PDF", "warn");
+        return;
+      }
+      try {
+        const pdfFile = new File([state.lastExportBlob], state.lastExportName || "document.pdf", {
+          type: "application/pdf"
+        });
+        const canShareFile = typeof navigator.share === "function" && (
+          typeof navigator.canShare !== "function" || navigator.canShare({ files: [pdfFile] })
+        );
+        if (!canShareFile) {
+          showToast("目前瀏覽器不支援直接夾檔分享，請點「⬇️ 下載 PDF」後手動附檔寄出（iPhone Safari 支援一鍵分享至郵件／Gmail）", "info");
+          return;
+        }
+        await navigator.share({
+          files: [pdfFile],
+          title: state.lastExportName || "已編輯文件.pdf"
+        });
+      } catch (err) {
+        if (err && err.name === "AbortError") return; // 用戶主動關閉分享選單
+        console.error("分享 PDF 失敗：", err);
+        showToast("未能開啟系統分享選單，請改點「⬇️ 下載 PDF」儲存後寄出。", "warn");
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      revokeTrackedObjectUrls();
+      if (state.lastExportUrl) URL.revokeObjectURL(state.lastExportUrl);
+    });
+
+    // 手機側邊欄開關
+    const pageSidebar = document.getElementById("pageSidebar");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    function closeMobileSidebar() {
+      pageSidebar.classList.add("-translate-x-full");
+      sidebarBackdrop.classList.add("hidden");
+    }
+    document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+      const closed = pageSidebar.classList.contains("-translate-x-full");
+      if (closed) {
+        pageSidebar.classList.remove("-translate-x-full");
+        sidebarBackdrop.classList.remove("hidden");
+      } else {
+        closeMobileSidebar();
+      }
+    });
+    document.getElementById("btnCloseSidebar").addEventListener("click", closeMobileSidebar);
+    sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+    // 初始化預設工具列
+    renderPropBar();
+  } catch (err) {
+    console.error("初始化全能 PDF 編輯器時發生錯誤：", err);
+  }
+})();
+</script>
+</body>
+</html>
