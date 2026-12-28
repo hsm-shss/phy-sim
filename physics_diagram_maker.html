@@ -1,142 +1,2791 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>✏️ 物理示意圖繪製 | SHSS物理虛擬實驗室</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
-        body { background-color: #f0f9ff; font-family: 'Noto Sans TC', sans-serif; }
-        
-    </style>
-<style>
-
-/* phy-sim shared: back button + responsive shell */
-.phy-sim-back{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-height:44px;min-width:44px;padding:8px 14px;
-  border:2px solid #60a5fa;border-radius:10px;
-  color:#93c5fd;background:rgba(15,23,42,.75);
-  text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;
-  z-index:60;
-}
-.phy-sim-back:hover{background:#1e293b;color:#fff}
-.phy-sim-back-bar{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
-  gap:8px;padding:8px 12px;position:sticky;top:0;z-index:70;
-  background:rgba(15,23,42,.92);border-bottom:1px solid #334155;
-}
-img,video{max-width:100%;height:auto}svg{max-width:100%}
-
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>✏️ DSE 物理示意圖繪製器 Pro｜SHSS物理虛擬實驗室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Inter", "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      overscroll-behavior: none;
+    }
+    #stageCanvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800">
-    <header class="bg-slate-900 text-white p-4 md:p-5 shadow-lg sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <a href="index.html" class="bg-blue-600 p-2 rounded-xl shadow-blue-500/40 shadow-lg shrink-0 hover:bg-blue-500 transition" title="返回主頁">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                    </svg>
-                </a>
-                <div class="min-w-0">
-                    <h1 class="text-lg md:text-xl font-black tracking-wide truncate">✏️ 物理示意圖繪製</h1>
-                    <p class="text-slate-400 text-xs font-medium tracking-wider">SHSS Physics Lab</p>
-                </div>
-            </div>
-            <a href="index.html" class="text-sm font-bold text-blue-300 hover:text-white whitespace-nowrap">← 返回主頁</a>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden antialiased select-none">
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="bg-slate-900 text-white px-3 sm:px-4 py-2 shadow-md z-30 shrink-0">
+    <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="index.html" class="bg-blue-600 hover:bg-blue-500 p-2 rounded-xl shadow-md shadow-blue-500/30 shrink-0 transition" title="返回 SHSS 物理虛擬實驗室">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-wide truncate">DSE 物理示意圖繪製器</h1>
+            <span class="hidden md:inline-block text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">
+              HKDSE 考評局標準符號
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">支援平面鏡背面斜線陰影、中點箭頭光線、IEC 電路、受力圖及手機觸控繪圖</p>
         </div>
-    </header>
-    <main class="flex-grow p-4 md:p-8 max-w-6xl mx-auto w-full">
-        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 mb-6">
-            <p class="text-sm font-bold text-blue-800 mb-1">🎯 學習目標</p>
-            <p class="text-sm text-slate-600">簡易考試示意圖工具：加入光線箭頭、鏡、透鏡、電阻、電池、電流計、力箭頭與文字；格線對齊；下載 PNG。</p>
+      </div>
+
+      <!-- 頂部核心操作 -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="inline-flex rounded-xl bg-slate-800 border border-slate-700 p-0.5">
+          <button id="btnUndo" type="button" disabled title="復原 (Ctrl+Z)" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-700 disabled:opacity-35 text-xs font-bold transition">↩</button>
+          <button id="btnRedo" type="button" disabled title="重做 (Ctrl+Y)" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-700 disabled:opacity-35 text-xs font-bold transition">↪</button>
         </div>
 
-        <div class="grid lg:grid-cols-5 gap-6">
-            <div class="lg:col-span-2 space-y-4">
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-                    <h2 class="font-bold text-slate-700">加入物件</h2>
-                    <div class="grid grid-cols-2 gap-2" id="tools"></div>
-                    <label class="block text-sm"><span class="font-medium text-slate-600">文字標籤</span>
-                        <input id="labelIn" type="text" value="標籤" class="w-full mt-1 border rounded-xl px-3 py-2 text-sm"></label>
-                    <div class="flex flex-wrap gap-2">
-                        <button id="del" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-800 text-sm font-bold">刪除選取</button>
-                        <button id="clr" class="px-3 py-2 rounded-xl bg-slate-100 text-sm font-bold">清空</button>
-                        <button id="png" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">下載 PNG</button>
-                    </div>
-                    <p class="text-xs text-slate-500">點選工具後在畫布點擊放置；拖曳可移動。格線 20px 對齊。</p>
-                </div>
-            </div>
-            <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-                <canvas id="cv" width="640" height="480" class="w-full h-auto rounded-xl border border-slate-200 cursor-crosshair bg-white"></canvas>
-            </div>
+        <button id="btnTemplates" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+          📋 DSE 範本
+        </button>
+
+        <button id="btnClearAsk" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+          🗑️ 清空
+        </button>
+
+        <button id="btnExportModal" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-sm transition">
+          ⬇️ 匯出圖片
+        </button>
+
+        <a href="index.html" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-blue-300 transition">
+          ← 主頁
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 頂部工具分類與元件列（手機可橫向滑動，不擋畫布） ==================== -->
+  <div class="bg-white border-b border-slate-200 shadow-sm z-20 shrink-0">
+    <div class="max-w-[1600px] mx-auto px-2 sm:px-4 py-1.5 space-y-1.5">
+      <!-- 第一排：選取工具 + 學科分類分頁 + 畫布設定 -->
+      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSelectTool" type="button" data-tool="select" class="min-h-[36px] px-3 py-1 rounded-xl text-xs font-extrabold border transition flex items-center gap-1 bg-indigo-600 text-white border-indigo-600 shadow-sm">
+            👆 選取 / 調整
+          </button>
+          <span class="text-slate-300">|</span>
+          <div id="catTabs" class="inline-flex items-center gap-1">
+            <button type="button" data-cat="optics" class="cat-tab min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border transition bg-violet-600 text-white border-violet-600">🔦 光學</button>
+            <button type="button" data-cat="circuit" class="cat-tab min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">⚡ 電路 / 磁場</button>
+            <button type="button" data-cat="mechanics" class="cat-tab min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">⚙️ 力學</button>
+            <button type="button" data-cat="wave" class="cat-tab min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">🌊 波動 / 標註</button>
+          </div>
         </div>
 
-    </main>
-    <footer class="bg-slate-900 text-slate-400 py-6 mt-10 border-t border-slate-800">
-        <div class="max-w-6xl mx-auto px-6 text-center text-sm">
-            &copy; 2026 SHSS物理虛擬實驗室 · 原創課堂互動教材
+        <!-- 右側：格線與吸附設定 -->
+        <div class="flex items-center gap-1.5 shrink-0 text-xs">
+          <select id="gridModeSel" title="背景格線樣式" class="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
+            <option value="dse" selected>格線：DSE 方格紙</option>
+            <option value="simple">格線：簡潔方格</option>
+            <option value="none">格線：純白紙面</option>
+          </select>
+          <button id="btnToggleSnap" type="button" class="px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold transition" title="切換格線與角度吸附">
+            🧲 吸附：開
+          </button>
         </div>
-    </footer>
+      </div>
+
+      <!-- 第二排：當前分類的 DSE 元件按鈕（支援手機流暢橫滑） -->
+      <div id="paletteBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </div>
+
+  <!-- 清空確認列（取代 confirm()） -->
+  <div id="clearConfirmBar" class="hidden bg-rose-50 border-b border-rose-200 px-4 py-2 shrink-0 z-20">
+    <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2 flex-wrap">
+      <span class="text-xs sm:text-sm font-bold text-rose-800">確定要清空整個畫布嗎？（清空後仍可按「↩ 復原」）</span>
+      <div class="flex items-center gap-2">
+        <button id="btnClearCancel" type="button" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">取消</button>
+        <button id="btnClearDo" type="button" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">確定清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 主工作區（畫布 + 桌面右側屬性欄） ==================== -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- 中央互動畫布區（包一層 relative 容器讓縮放膠囊在手機與桌面都穩定位於畫布右下角） -->
+    <div class="flex-1 relative flex overflow-hidden min-h-0">
+      <main id="canvasViewport" class="flex-1 bg-slate-200/80 overflow-auto relative flex items-center justify-center p-2 sm:p-5">
+        <div id="canvasShell" class="relative bg-white shadow-xl ring-1 ring-slate-900/10 rounded-xl overflow-hidden shrink-0">
+          <canvas id="stageCanvas" class="block cursor-crosshair"></canvas>
+        </div>
+      </main>
+
+      <!-- 左下角操作提示膠囊 -->
+      <div id="modeHintBadge" class="pointer-events-none absolute bottom-2.5 left-2.5 z-20 hidden sm:inline-flex items-center gap-1.5 bg-slate-900/80 backdrop-blur text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-lg">
+        💡 點選上方元件，在畫布拖曳（線段類）或點擊（元件類）即可放置
+      </div>
+
+      <!-- 縮放控制膠囊（固定於畫布區右下角，不與手機底部屬性欄重疊） -->
+      <div class="absolute bottom-2.5 right-2.5 z-20 bg-slate-900/85 backdrop-blur text-white px-2 py-1 rounded-xl shadow-lg border border-slate-700 flex items-center gap-1 text-xs font-bold">
+        <button id="btnZoomOut" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 transition" title="縮小">－</button>
+        <span id="zoomLabel" class="font-mono min-w-[40px] text-center text-[11px]">100%</span>
+        <button id="btnZoomIn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-700 transition" title="放大">＋</button>
+        <button id="btnZoomFit" type="button" class="px-2 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] transition">適配</button>
+      </div>
+    </div>
+
+    <!-- 右側（桌面常駐）/ 底部（手機選取時自動展開）情境屬性欄 -->
+    <aside id="propPanel" class="bg-white border-t lg:border-t-0 lg:border-l border-slate-200 w-full lg:w-80 shrink-0 z-20 max-h-[38vh] lg:max-h-none overflow-y-auto shadow-lg lg:shadow-none">
+      <div class="p-3 sm:p-4 space-y-3" id="propContent"></div>
+    </aside>
+  </div>
+
+  <!-- ==================== DSE 常用試題範本 Modal ==================== -->
+  <div id="tplModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="DSE 標準物理範本">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] shadow-2xl overflow-hidden border border-slate-200 flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-extrabold text-slate-900">📋 載入 HKDSE 標準物理圖範本</h3>
+        <button id="btnCloseTpl" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600">✕ 關閉</button>
+      </div>
+      <div class="p-4 space-y-2.5 overflow-y-auto text-xs sm:text-sm">
+        <p class="text-xs text-slate-500">一鍵載入符合考評局繪圖標準的基礎骨架，再按需要拖曳、增刪元件或修改文字即可快速完成試題圖／解說圖。</p>
+        <button type="button" data-tpl="planeMirror" class="tpl-btn w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-violet-400 hover:bg-violet-50/50 transition flex items-start gap-3">
+          <span class="text-2xl leading-none">🪞</span>
+          <div>
+            <div class="font-extrabold text-slate-900">平面鏡反射與成像光線圖</div>
+            <div class="text-xs text-slate-500 mt-0.5">含背面斜線陰影平面鏡、法線、中點箭頭入射／反射實光線、虛延伸線及虛像。</div>
+          </div>
+        </button>
+        <button type="button" data-tpl="convexLens" class="tpl-btn w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-violet-400 hover:bg-violet-50/50 transition flex items-start gap-3">
+          <span class="text-2xl leading-none">🔍</span>
+          <div>
+            <div class="font-extrabold text-slate-900">凸透鏡成像光線圖（DSE 1B 格線紙風格）</div>
+            <div class="text-xs text-slate-500 mt-0.5">自動切換 DSE 方格紙，含主軸、凸透鏡符號、焦點 F / F′、物體、三條主光線及倒立實像。</div>
+          </div>
+        </button>
+        <button type="button" data-tpl="concaveLens" class="tpl-btn w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-cyan-400 hover:bg-cyan-50/50 transition flex items-start gap-3">
+          <span class="text-2xl leading-none">👁️</span>
+          <div>
+            <div class="font-extrabold text-slate-900">凹透鏡虛像光線圖（2019 1B 風格）</div>
+            <div class="text-xs text-slate-500 mt-0.5">含 DSE 5×5 方格紙、凹透鏡、實物、縮小正立虛像、發散光線、焦點虛延伸線及觀察者眼睛。</div>
+          </div>
+        </button>
+        <button type="button" data-tpl="inclineFBD" class="tpl-btn w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-orange-400 hover:bg-orange-50/50 transition flex items-start gap-3">
+          <span class="text-2xl leading-none">📐</span>
+          <div>
+            <div class="font-extrabold text-slate-900">斜面方塊受力圖（自由體圖 FBD）</div>
+            <div class="text-xs text-slate-500 mt-0.5">含地面陰影線、θ 斜面、方塊、重量 W、法向反作用力 R 及沿斜面摩擦力 f。</div>
+          </div>
+        </button>
+        <button type="button" data-tpl="circuitSeriesParallel" class="tpl-btn w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition flex items-start gap-3">
+          <span class="text-2xl leading-none">⚡</span>
+          <div>
+            <div class="font-extrabold text-slate-900">標準 HKDSE 電路圖（IEC 符號＋電錶極性）</div>
+            <div class="text-xs text-slate-500 mt-0.5">含電池組、開關、變阻器、燈泡（半圓燈絲）、安培計 A、附 + / − 極性伏特計 V 與節點。</div>
+          </div>
+        </button>
+        <button type="button" data-tpl="magneticField" class="tpl-btn w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 transition flex items-start gap-3">
+          <span class="text-2xl leading-none">🧲</span>
+          <div>
+            <div class="font-extrabold text-slate-900">帶電粒子進入勻強磁場（× 陣列）</div>
+            <div class="text-xs text-slate-500 mt-0.5">含指入紙面勻強磁場區域、帶電粒子初速箭頭與磁力方向標示。</div>
+          </div>
+        </button>
+        <button type="button" data-tpl="waveRefraction" class="tpl-btn w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 transition flex items-start gap-3">
+          <span class="text-2xl leading-none">🌊</span>
+          <div>
+            <div class="font-extrabold text-slate-900">水波槽波前折射圖（2019 1B 風格）</div>
+            <div class="text-xs text-slate-500 mt-0.5">含深淺水交界面、法線、入射平行波前（較長波長）與折射波前（較短波長）及傳播方向。</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 匯出圖片設定 Modal ==================== -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="匯出物理示意圖">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">⬇️ 匯出高清示意圖</h3>
+        <button id="btnCloseExport" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600">✕ 關閉</button>
+      </div>
+      <div class="p-4 space-y-3.5 text-xs sm:text-sm">
+        <div class="space-y-1">
+          <label for="exportNameIn" class="block text-xs font-bold text-slate-600">檔案名稱</label>
+          <input id="exportNameIn" type="text" value="dse-physics-diagram" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input id="chkExportGrid" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+          <div>
+            <div class="text-xs font-bold text-slate-800">匯出時保留目前背景格線</div>
+            <div class="text-[11px] text-slate-500">取消勾選則輸出純白底（適合貼入試卷／講義）</div>
+          </div>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnDownloadPng" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm transition">
+            🖼️ 下載高清 PNG (2×)
+          </button>
+          <button id="btnDownloadSvg" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-sm transition">
+            📐 下載向量 SVG
+          </button>
+        </div>
+
+        <button id="btnSharePng" type="button" class="w-full px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shadow-sm transition">
+          📤 iPhone / 手機一鍵分享 PNG（郵件／WhatsApp／儲存相簿）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知（手機置頂避免遮擋底部屬性欄，桌面置右下角） -->
+  <div id="toastWrap" class="fixed top-2 left-1/2 -translate-x-1/2 sm:top-auto sm:left-auto sm:translate-x-0 sm:bottom-14 sm:right-4 z-[60] space-y-1.5 pointer-events-none w-[calc(100%-1.5rem)] max-w-sm" aria-live="polite"></div>
+
 <script>
+/* ============================================================================
+   DSE 物理示意圖繪製器 Pro — 核心引擎
+   依照香港考試及評核局 (HKEAA) HKDSE 物理科試卷標準繪圖規格設計：
+   - 平面鏡：實線反射面 + 45° 背面陰影斜線（支援一鍵反轉背面、任意角度與伸縮）
+   - 透鏡：凸透鏡外向雙箭頭 / 凹透鏡內向雙箭頭 + 主軸與焦點標記
+   - 光線：中點箭頭實光線 / 虛線延伸線 / 垂直法線（附 90° 標記）/ 實像＆虛像箭頭
+   - 電路：IEC 標準矩形電阻、斜箭頭變阻器、半圓燈絲燈泡、開關、電池組、A/V 錶、交流電源、節點
+   - 磁場與力學：× / • 勻強磁場區、平行場線、力箭頭、方塊、斜面(θ)、陰影地面/牆壁、滑輪、彈簧、支點
+   - 互動：Pointer Events 統一支援手機單指／觸控筆／滑鼠，支援端點拖拉、旋轉、吸附、復原重做及 PNG/SVG 匯出
+   ============================================================================ */
+(() => {
+  "use strict";
 
-(function(){
-  const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-  const types=['ray','mirror','lens','resistor','battery','ammeter','force','text'];
-  const names={ray:'光線箭頭',mirror:'平面鏡',lens:'透鏡',resistor:'電阻',battery:'電池',ammeter:'電流計',force:'力箭頭',text:'文字'};
-  let tool='ray', objs=[], sel=-1, drag=null;
-  const tools=document.getElementById('tools');
-  types.forEach(t=>{
-    const b=document.createElement('button'); b.textContent=names[t];
-    b.className='px-2 py-2 rounded-xl bg-slate-100 text-xs font-bold hover:bg-violet-100';
-    b.onclick=()=>{tool=t; [...tools.children].forEach(c=>c.classList.remove('ring-2','ring-violet-500')); b.classList.add('ring-2','ring-violet-500');};
-    tools.appendChild(b);
-  });
-  tools.children[0].classList.add('ring-2','ring-violet-500');
-  function snap(v){return Math.round(v/20)*20;}
-  function draw(){
-    ctx.clearRect(0,0,640,480); ctx.fillStyle='#fff';ctx.fillRect(0,0,640,480);
-    ctx.strokeStyle='#f1f5f9';
-    for(let x=0;x<=640;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,480);ctx.stroke();}
-    for(let y=0;y<=480;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(640,y);ctx.stroke();}
-    objs.forEach((o,i)=>{
-      ctx.save();
-      if(i===sel){ctx.strokeStyle='#a78bfa';ctx.strokeRect(o.x-30,o.y-30,60,60);}
-      ctx.translate(o.x,o.y); ctx.strokeStyle='#0f172a'; ctx.fillStyle='#0f172a'; ctx.lineWidth=2;
-      if(o.type==='ray'){ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(30,0);ctx.lineTo(20,-6);ctx.moveTo(30,0);ctx.lineTo(20,6);ctx.stroke();}
-      if(o.type==='force'){ctx.strokeStyle='#dc2626';ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(30,0);ctx.lineTo(18,-8);ctx.moveTo(30,0);ctx.lineTo(18,8);ctx.stroke();}
-      if(o.type==='mirror'){ctx.fillStyle='#e0e7ff';ctx.fillRect(-6,-40,12,80);ctx.strokeRect(-6,-40,12,80);}
-      if(o.type==='lens'){ctx.beginPath();ctx.moveTo(0,-40);ctx.lineTo(0,40);ctx.stroke();ctx.beginPath();ctx.moveTo(0,-40);ctx.lineTo(-8,-28);ctx.moveTo(0,-40);ctx.lineTo(8,-28);ctx.moveTo(0,40);ctx.lineTo(-8,28);ctx.moveTo(0,40);ctx.lineTo(8,28);ctx.stroke();}
-      if(o.type==='resistor'){ctx.strokeRect(-25,-10,50,20);ctx.font='12px sans-serif';ctx.fillText('R',-4,4);}
-      if(o.type==='battery'){ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-5,0);ctx.moveTo(-5,-15);ctx.lineTo(-5,15);ctx.moveTo(5,-8);ctx.lineTo(5,8);ctx.moveTo(5,0);ctx.lineTo(20,0);ctx.stroke();}
-      if(o.type==='ammeter'){ctx.beginPath();ctx.arc(0,0,18,0,6.28);ctx.stroke();ctx.font='12px sans-serif';ctx.fillText('A',-5,4);}
-      if(o.type==='text'){ctx.font='14px Noto Sans TC,sans-serif';ctx.fillText(o.text||'標籤',-20,4);}
-      ctx.restore();
-    });
+  // ---------- 邏輯畫布尺寸與常數 ----------
+  const CANVAS_W = 840;
+  const CANVAS_H = 560;
+  const GRID = 20;          // 細格 20px；DSE 方格紙 5 細格 = 1 大格 (100px)
+  const LINE_TYPES = new Set(["mirror", "ray", "virtualRay", "normal", "axis", "optObj", "wire", "force", "surface", "spring", "dimension", "wave"]);
+
+  // 元件目錄（依 HKDSE 學科分類）
+  const CATALOG = {
+    optics: [
+      { type: "mirror",      icon: "🪞", name: "平面鏡(陰影)",  hint: "拖曳畫出平面鏡（自動帶背面斜線陰影，可反轉背面）" },
+      { type: "convexLens",  icon: "⇕",  name: "凸透鏡",       hint: "點擊放置凸透鏡（外向 V 箭頭），可調整高度與角度" },
+      { type: "concaveLens", icon: "⤢",  name: "凹透鏡",       hint: "點擊放置凹透鏡（內向 V 箭頭），可調整高度與角度" },
+      { type: "ray",         icon: "→",  name: "實光線(中箭頭)", hint: "按住拖曳畫出實光線（DSE 標準：箭頭在光線中點）" },
+      { type: "virtualRay",  icon: "┄",  name: "虛光線/延伸",  hint: "按住拖曳畫出虛線延伸光線" },
+      { type: "normal",      icon: "┆",  name: "法線(90°)",    hint: "按住拖曳畫出虛線法線（附 90° 直角標記）" },
+      { type: "axis",        icon: "─",  name: "主軸(含焦點)",  hint: "按住拖曳畫出主軸（可開關焦點 F / F′ 刻度）" },
+      { type: "optObj",      icon: "↑",  name: "物體 / 像",    hint: "拖曳畫出直立或倒立箭頭（可切換實像／虛像虛線）" },
+      { type: "glassBlock",  icon: "▭",  name: "玻璃塊",       hint: "點擊放置半透明矩形玻璃塊（可調尺寸與角度）" },
+      { type: "prism",       icon: "△",  name: "三稜鏡",       hint: "點擊放置三稜鏡（可調尺寸與角度）" },
+      { type: "eye",         icon: "👁️", name: "觀察者眼睛",   hint: "點擊放置 HKDSE 光線圖標準眼睛符號（可旋轉或左右翻轉）" }
+    ],
+    circuit: [
+      { type: "wire",          icon: "━",  name: "導線",           hint: "拖曳畫出水平或垂直導線（自動吸附格線）" },
+      { type: "battery",       icon: "🔋", name: "電池組",         hint: "點擊放置電池組（長幼正極、短粗負極，可開關 + / − 極性）" },
+      { type: "cell",          icon: "⏐",  name: "單枚電池",       hint: "點擊放置單枚乾電池（可開關 + / − 極性）" },
+      { type: "resistor",      icon: "▭",  name: "定值電阻",       hint: "點擊放置 HKDSE IEC 標準矩形電阻器" },
+      { type: "rheostat",      icon: "⧄",  name: "變阻器",         hint: "點擊放置斜箭頭二端可變電阻器" },
+      { type: "potentiometer", icon: "⫰",  name: "分壓器/三端變阻", hint: "點擊放置三端滑動變阻器／分壓器（三端對齊 20px 格點，可翻轉滑片）" },
+      { type: "bulb",          icon: "💡", name: "燈泡",           hint: "點擊放置 HKEAA 標準半圓燈絲燈泡" },
+      { type: "switch",        icon: "⏻",  name: "開關",           hint: "點擊放置開關（可在屬性欄切換斷開／閉合）" },
+      { type: "ammeter",       icon: "Ⓐ",  name: "安培計 A",       hint: "點擊放置安培計（可在屬性欄顯示 + / − 極性）" },
+      { type: "voltmeter",     icon: "Ⓥ",  name: "伏特計 V",       hint: "點擊放置伏特計（可在屬性欄顯示 + / − 極性）" },
+      { type: "acSupply",      icon: "∿",  name: "交流電源",       hint: "點擊放置市電／交流電源符號" },
+      { type: "fuse",          icon: "▭",  name: "保險絲",         hint: "點擊放置 IEC 標準保險絲（導線貫穿矩形）" },
+      { type: "earth",         icon: "⏚",  name: "接地符號",       hint: "點擊放置家用電路接地符號" },
+      { type: "transformer",   icon: "⚡", name: "變壓器",         hint: "點擊放置雙線圈＋雙鐵芯線標準變壓器（四端對齊格點）" },
+      { type: "junction",      icon: "•",  name: "接點/端點",      hint: "點擊放置電路實心節點或空心端點" },
+      { type: "barMagnet",     icon: "🧲", name: "條形磁鐵",       hint: "點擊放置 N / S 條形磁鐵（可互換極性與旋轉）" },
+      { type: "compass",       icon: "🧭", name: "指南針",         hint: "點擊放置磁場探測指南針（可旋轉對齊磁力線方向）" },
+      { type: "bfieldIn",      icon: "×",  name: "磁場(入紙)",     hint: "點擊放置指入紙面勻強磁場（× 陣列，可拉大區域）" },
+      { type: "bfieldOut",     icon: "•",  name: "磁場(出紙)",     hint: "點擊放置指出紙面勻強磁場（• 陣列，可拉大區域）" },
+      { type: "fieldLines",    icon: "⇉",  name: "平行場線",       hint: "點擊放置平行勻強電場／磁場線" }
+    ],
+    mechanics: [
+      { type: "force",     icon: "➔",  name: "力箭頭",         hint: "按住拖曳畫出力箭頭（附可編輯物理符號如 W、R、f、T）" },
+      { type: "block",     icon: "⬜", name: "方塊/物體",      hint: "點擊放置方塊（可旋轉對齊斜面、改質量標籤）" },
+      { type: "incline",   icon: "◿",  name: "斜面(θ)",        hint: "點擊放置斜面三角形（附角度弧，可左右翻轉）" },
+      { type: "surface",   icon: "▬",  name: "地面/牆壁",      hint: "按住拖曳畫出帶陰影斜線的地面、牆壁或天花板" },
+      { type: "particle",  icon: "●",  name: "小球/電荷",      hint: "點擊放置球體或帶電粒子（可改 + / − / 質量）" },
+      { type: "spring",    icon: "〰", name: "彈簧",           hint: "按住拖曳畫出伸縮彈簧" },
+      { type: "pulley",    icon: "◎",  name: "滑輪",           hint: "點擊放置定滑輪／動滑輪" },
+      { type: "pivot",     icon: "▲",  name: "支點",           hint: "點擊放置力矩三角形支點" },
+      { type: "arcArrow",  icon: "↻",  name: "圓弧/渦電流箭頭", hint: "點擊放置圓弧箭頭（可選 90°/180°/270°/360°、順逆時針及虛線軌跡）" }
+    ],
+    wave: [
+      { type: "wave",      icon: "∿",  name: "正弦波/駐波",  hint: "按住拖曳畫出波形（可在屬性欄切換駐波虛線包絡與週期數）" },
+      { type: "wavefront", icon: "⫴",  name: "平面波前",     hint: "點擊放置水波槽平行平面波前（可調波長密度、角度與傳播箭頭）" },
+      { type: "coordAxes", icon: "📐", name: "XY 座標軸",    hint: "點擊放置標準物理圖像座標軸（可自訂縱軸／橫軸標籤，如 v–t、I–V）" },
+      { type: "dimension", icon: "↔",  name: "距離標註",     hint: "按住拖曳標示長度／高度（如 L、h、10 cm）" },
+      { type: "text",      icon: "Aa", name: "文字標籤",     hint: "點擊放置可編輯文字（支援 θ、Ω、λ、m s⁻¹ 等快捷符號）" }
+    ]
+  };
+
+  const QUICK_SYMBOLS = ["θ", "°", "Ω", "λ", "μ", "π", "′", "m s⁻¹", "m s⁻²", "F₁", "F₂", "×", "•"];
+
+  // ---------- 全域狀態 ----------
+  const state = {
+    category: "optics",
+    tool: "select",
+    gridMode: "dse",        // dse | simple | none
+    snapEnabled: true,
+    zoom: 1.0,
+    objs: [],
+    selectedId: null,
+    history: [],
+    historyIdx: -1,
+    drag: null              // { mode: 'draw'|'move'|'p1'|'p2'|'resize'|'rotate', startX, startY, orig, draft }
+  };
+
+  // ---------- DOM 參照 ----------
+  const canvas = document.getElementById("stageCanvas");
+  const ctx = canvas.getContext("2d");
+  const viewport = document.getElementById("canvasViewport");
+  const canvasShell = document.getElementById("canvasShell");
+
+  // ---------- 工具函式 ----------
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const uid = () => `o_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const escHtml = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const snapVal = v => (state.snapEnabled ? Math.round(v / GRID) * GRID : Math.round(v));
+
+  function showToast(msg, type = "info") {
+    const wrap = document.getElementById("toastWrap");
+    const cls = {
+      info:    "bg-slate-900 text-white border-slate-700",
+      success: "bg-emerald-600 text-white border-emerald-500",
+      warn:    "bg-amber-500 text-white border-amber-400",
+      error:   "bg-rose-600 text-white border-rose-500"
+    }[type] || "bg-slate-900 text-white border-slate-700";
+    const div = document.createElement("div");
+    div.className = `px-3.5 py-2 rounded-xl border shadow-lg text-xs font-bold transition-all duration-300 ${cls}`;
+    div.textContent = msg;
+    wrap.appendChild(div);
+    setTimeout(() => {
+      div.style.opacity = "0";
+      div.style.transform = "translateY(-4px)";
+      setTimeout(() => div.remove(), 260);
+    }, 2600);
   }
-  function hit(x,y){for(let i=objs.length-1;i>=0;i--){if(Math.hypot(objs[i].x-x,objs[i].y-y)<28)return i;}return -1;}
-  cv.addEventListener('mousedown',e=>{
-    const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)*cv.width/r.width, y=(e.clientY-r.top)*cv.height/r.height;
-    const i=hit(x,y);
-    if(i>=0){sel=i; drag={dx:x-objs[i].x,dy:y-objs[i].y}; draw(); return;}
-    const o={type:tool,x:snap(x),y:snap(y)};
-    if(tool==='text') o.text=document.getElementById('labelIn').value||'標籤';
-    objs.push(o); sel=objs.length-1; draw();
-  });
-  cv.addEventListener('mousemove',e=>{
-    if(!drag||sel<0)return;
-    const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)*cv.width/r.width, y=(e.clientY-r.top)*cv.height/r.height;
-    objs[sel].x=snap(x-drag.dx); objs[sel].y=snap(y-drag.dy); draw();
-  });
-  window.addEventListener('mouseup',()=>drag=null);
-  document.getElementById('del').onclick=()=>{if(sel>=0){objs.splice(sel,1);sel=-1;draw();}};
-  document.getElementById('clr').onclick=()=>{objs=[];sel=-1;draw();};
-  document.getElementById('png').onclick=()=>{const a=document.createElement('a');a.download='physics-diagram.png';a.href=cv.toDataURL('image/png');a.click();};
-  draw();
-})();
 
+  function getSelected() {
+    return state.objs.find(o => o.id === state.selectedId) || null;
+  }
+
+  // ---------- 復原 / 重做 ----------
+  function pushHistory() {
+    const snap = JSON.stringify(state.objs);
+    state.history = state.history.slice(0, state.historyIdx + 1);
+    state.history.push(snap);
+    if (state.history.length > 50) state.history.shift();
+    state.historyIdx = state.history.length - 1;
+    syncHistoryButtons();
+  }
+
+  function restoreHistory(idx) {
+    if (idx < 0 || idx >= state.history.length) return;
+    state.historyIdx = idx;
+    state.objs = JSON.parse(state.history[idx]);
+    if (state.selectedId && !state.objs.some(o => o.id === state.selectedId)) {
+      state.selectedId = null;
+    }
+    syncHistoryButtons();
+    render();
+    renderProps();
+  }
+
+  function syncHistoryButtons() {
+    document.getElementById("btnUndo").disabled = state.historyIdx <= 0;
+    document.getElementById("btnRedo").disabled = state.historyIdx >= state.history.length - 1;
+  }
+
+  // ---------- 建立各類標準物件預設值 ----------
+  function createLineObject(type, x1, y1, x2, y2) {
+    const base = { id: uid(), type, x1, y1, x2, y2, color: "#0f172a", label: "" };
+    if (type === "mirror")     return { ...base, flip: false, label: "" };
+    if (type === "surface")    return { ...base, flip: false, label: "地面" };
+    if (type === "ray")        return { ...base, dashed: false, arrowPos: "mid", color: "#0f172a" };
+    if (type === "virtualRay") return { ...base, type: "ray", dashed: true, arrowPos: "none", color: "#334155" };
+    if (type === "normal")     return { ...base, color: "#475569", showRightAngle: true };
+    if (type === "axis")       return { ...base, color: "#0f172a", showFoci: true, focalDist: 120, label: "主軸" };
+    if (type === "optObj")     return { ...base, dashed: false, color: "#0f172a", label: "O" };
+    if (type === "wire")       return { ...base, color: "#0f172a" };
+    if (type === "force")      return { ...base, color: "#dc2626", label: "F" };
+    if (type === "spring")     return { ...base, coils: 8, amp: 10, color: "#0f172a" };
+    if (type === "dimension")  return { ...base, color: "#0f172a", label: "L" };
+    if (type === "wave")       return { ...base, cycles: 1.5, amp: 34, standing: false, color: "#0f172a" };
+    return base;
+  }
+
+  function createPointObject(type, x, y) {
+    const base = { id: uid(), type, x, y, rot: 0, color: "#0f172a", label: "" };
+    if (type === "convexLens")    return { ...base, h: 180, label: "L" };
+    if (type === "concaveLens")   return { ...base, h: 180, label: "L" };
+    if (type === "glassBlock")    return { ...base, w: 120, h: 80, label: "玻璃" };
+    if (type === "prism")         return { ...base, w: 100, h: 90, label: "" };
+    if (type === "eye")           return { ...base, w: 36, h: 28, flip: false, label: "" };
+    if (type === "battery")       return { ...base, w: 80, showPolarity: false, label: "6 V" };
+    if (type === "cell")          return { ...base, w: 80, showPolarity: false, label: "1.5 V" };
+    if (type === "resistor")      return { ...base, w: 80, label: "R" };
+    if (type === "rheostat")      return { ...base, w: 80, label: "R" };
+    if (type === "potentiometer") return { ...base, w: 80, h: 80, flip: false, label: "R" };
+    if (type === "bulb")          return { ...base, w: 80, label: "" };
+    if (type === "switch")        return { ...base, w: 80, closed: false, label: "S" };
+    if (type === "ammeter")       return { ...base, w: 80, showPolarity: false, label: "A" };
+    if (type === "voltmeter")     return { ...base, w: 80, showPolarity: false, label: "V" };
+    if (type === "acSupply")      return { ...base, w: 80, label: "市電" };
+    if (type === "fuse")          return { ...base, w: 80, label: "5 A" };
+    if (type === "earth")         return { ...base, w: 40, h: 40, label: "" };
+    if (type === "transformer")   return { ...base, w: 80, h: 64, label: "" };
+    if (type === "junction")      return { ...base, hollow: false, label: "" };
+    if (type === "barMagnet")     return { ...base, w: 120, h: 36, flip: false, label: "" };
+    if (type === "compass")       return { ...base, r: 18, label: "" };
+    if (type === "bfieldIn")      return { ...base, w: 180, h: 140, spacing: 36, label: "B" };
+    if (type === "bfieldOut")     return { ...base, w: 180, h: 140, spacing: 36, label: "B" };
+    if (type === "fieldLines")    return { ...base, w: 180, h: 120, count: 4, label: "E" };
+    if (type === "block")         return { ...base, w: 80, h: 52, label: "m" };
+    if (type === "incline")       return { ...base, w: 220, h: 120, flip: false, label: "θ" };
+    if (type === "particle")      return { ...base, r: 16, solid: false, label: "+q" };
+    if (type === "pulley")        return { ...base, r: 22, label: "" };
+    if (type === "pivot")         return { ...base, w: 32, h: 28, label: "" };
+    if (type === "arcArrow")      return { ...base, r: 48, sweep: 270, ccw: false, dashed: false, label: "" };
+    if (type === "wavefront")     return { ...base, w: 140, h: 110, count: 5, showRay: true, label: "" };
+    if (type === "coordAxes")     return { ...base, w: 220, h: 160, label: "v", xLabel: "t" };
+    if (type === "text")          return { ...base, text: "標籤", fontSize: 16, italic: false, bold: false };
+    return base;
+  }
+
+  // ---------- 座標與幾何工具 ----------
+  function resizeCanvasDisplay() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(CANVAS_W * dpr);
+    canvas.height = Math.round(CANVAS_H * dpr);
+    const cssW = Math.round(CANVAS_W * state.zoom);
+    const cssH = Math.round(CANVAS_H * state.zoom);
+    canvas.style.width = `${cssW}px`;
+    canvas.style.height = `${cssH}px`;
+    canvasShell.style.width = `${cssW}px`;
+    canvasShell.style.height = `${cssH}px`;
+    document.getElementById("zoomLabel").textContent = `${Math.round(state.zoom * 100)}%`;
+    render();
+  }
+
+  function fitZoom() {
+    const padX = window.innerWidth < 640 ? 16 : 40;
+    const padY = window.innerWidth < 640 ? 24 : 44;
+    const availW = Math.max(280, viewport.clientWidth - padX);
+    const availH = Math.max(220, viewport.clientHeight - padY);
+    state.zoom = clamp(Math.floor(Math.min(availW / CANVAS_W, availH / CANVAS_H) * 100) / 100, 0.38, 1.5);
+    resizeCanvasDisplay();
+  }
+
+  function getCanvasPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / Math.max(1, r.width)) * CANVAS_W,
+      y: ((e.clientY - r.top) / Math.max(1, r.height)) * CANVAS_H
+    };
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-6) return Math.hypot(px - x1, py - y1);
+    const t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function snapEndpoint(x1, y1, rawX, rawY, preferOrtho = false) {
+    if (!state.snapEnabled) return { x: Math.round(rawX), y: Math.round(rawY) };
+    let x = snapVal(rawX), y = snapVal(rawY);
+    const dx = x - x1, dy = y - y1;
+    const len = Math.hypot(dx, dy);
+    if (len > 10) {
+      const ang = Math.atan2(dy, dx);
+      const deg = (ang * 180) / Math.PI;
+      if (preferOrtho) {
+        const nearest90 = Math.round(deg / 90) * 90;
+        if (Math.abs(deg - nearest90) <= 14) {
+          if (nearest90 % 180 === 0) y = y1;
+          else x = x1;
+        }
+      } else {
+        const nearest15 = Math.round(deg / 15) * 15;
+        if (Math.abs(deg - nearest15) <= 5) {
+          const rad = (nearest15 * Math.PI) / 180;
+          x = Math.round(x1 + Math.cos(rad) * len);
+          y = Math.round(y1 + Math.sin(rad) * len);
+        }
+      }
+    }
+    return { x: clamp(x, 0, CANVAS_W), y: clamp(y, 0, CANVAS_H) };
+  }
+
+  function getPointObjBox(o) {
+    if (o.type === "convexLens" || o.type === "concaveLens") return { w: 36, h: o.h || 180 };
+    if (o.type === "particle") return { w: (o.r || 16) * 2, h: (o.r || 16) * 2 };
+    if (o.type === "pulley")   return { w: (o.r || 22) * 2, h: (o.r || 22) * 2 };
+    if (o.type === "compass")  return { w: (o.r || 18) * 2, h: (o.r || 18) * 2 };
+    if (o.type === "arcArrow") return { w: (o.r || 48) * 2, h: (o.r || 48) * 2 };
+    if (o.type === "junction") return { w: 28, h: 28 };
+    if (o.type === "eye")      return { w: 38, h: 28 };
+    if (o.type === "earth")    return { w: 40, h: 42 };
+    if (o.type === "potentiometer") return { w: 80, h: 80 };
+    if (o.type === "transformer")   return { w: 80, h: 64 };
+    if (o.type === "text") {
+      const fs = o.fontSize || 16;
+      const lines = (o.text || "標籤").split("\n");
+      const maxLen = Math.max(2, ...lines.map(l => l.length));
+      return { w: Math.max(44, maxLen * fs * 0.85 + 14), h: Math.max(28, lines.length * fs * 1.3 + 8) };
+    }
+    if (["battery", "cell", "resistor", "rheostat", "bulb", "switch", "ammeter", "voltmeter", "acSupply", "fuse"].includes(o.type)) {
+      return { w: o.w || 80, h: 42 };
+    }
+    return { w: o.w || 80, h: o.h || 60 };
+  }
+
+  function getResizeHandlePos(o) {
+    if (LINE_TYPES.has(o.type) || o.type === "junction" || o.type === "text") return null;
+    if (["battery", "cell", "resistor", "rheostat", "potentiometer", "bulb", "switch", "ammeter", "voltmeter", "acSupply", "fuse", "earth", "transformer", "compass", "eye", "pulley", "pivot"].includes(o.type)) {
+      return null;
+    }
+    const b = getPointObjBox(o);
+    const rad = ((o.rot || 0) * Math.PI) / 180;
+    const lx = o.type === "convexLens" || o.type === "concaveLens" ? 0 : b.w / 2;
+    const ly = b.h / 2;
+    return {
+      x: o.x + lx * Math.cos(rad) - ly * Math.sin(rad),
+      y: o.y + lx * Math.sin(rad) + ly * Math.cos(rad)
+    };
+  }
+
+  function hitTestHandles(o, px, py) {
+    const tol = 18 / Math.max(0.5, state.zoom);
+    if (LINE_TYPES.has(o.type)) {
+      if (Math.hypot(px - o.x1, py - o.y1) <= tol) return "p1";
+      if (Math.hypot(px - o.x2, py - o.y2) <= tol) return "p2";
+      return null;
+    }
+    const rh = getResizeHandlePos(o);
+    if (rh && Math.hypot(px - rh.x, py - rh.y) <= tol) return "resize";
+    return null;
+  }
+
+  function hitTestObj(o, px, py) {
+    const tol = 18 / Math.max(0.5, state.zoom);
+    if (LINE_TYPES.has(o.type)) {
+      return distToSegment(px, py, o.x1, o.y1, o.x2, o.y2) <= tol;
+    }
+    const rad = -((o.rot || 0) * Math.PI) / 180;
+    const dx = px - o.x, dy = py - o.y;
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+    const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    const b = getPointObjBox(o);
+    return Math.abs(lx) <= b.w / 2 + 12 && Math.abs(ly) <= b.h / 2 + 12;
+  }
+
+  // ---------- 物理標準繪圖核心（Canvas 2D） ----------
+  function drawGrid(c, mode) {
+    c.fillStyle = "#ffffff";
+    c.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    if (mode === "none") return;
+
+    if (mode === "dse") {
+      // HKDSE 1B 試卷標準 5×5 粗細格線紙
+      c.strokeStyle = "#e2e8f0";
+      c.lineWidth = 0.75;
+      c.beginPath();
+      for (let x = 0; x <= CANVAS_W; x += GRID) { c.moveTo(x, 0); c.lineTo(x, CANVAS_H); }
+      for (let y = 0; y <= CANVAS_H; y += GRID) { c.moveTo(0, y); c.lineTo(CANVAS_W, y); }
+      c.stroke();
+
+      c.strokeStyle = "#94a3b8";
+      c.lineWidth = 1.1;
+      c.beginPath();
+      for (let x = 0; x <= CANVAS_W; x += GRID * 5) { c.moveTo(x, 0); c.lineTo(x, CANVAS_H); }
+      for (let y = 0; y <= CANVAS_H; y += GRID * 5) { c.moveTo(0, y); c.lineTo(CANVAS_W, y); }
+      c.stroke();
+    } else {
+      c.strokeStyle = "#eef2f6";
+      c.lineWidth = 1;
+      c.beginPath();
+      for (let x = 0; x <= CANVAS_W; x += GRID) { c.moveTo(x, 0); c.lineTo(x, CANVAS_H); }
+      for (let y = 0; y <= CANVAS_H; y += GRID) { c.moveTo(0, y); c.lineTo(CANVAS_W, y); }
+      c.stroke();
+    }
+  }
+
+  function drawFilledArrowHead(c, x, y, angle, size = 11, color = "#0f172a") {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(-size, -size * 0.44);
+    c.lineTo(-size * 0.76, 0);
+    c.lineTo(-size, size * 0.44);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawOpenArrowHead(c, x, y, angle, size = 11) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.beginPath();
+    c.moveTo(-size, -size * 0.55);
+    c.lineTo(0, 0);
+    c.lineTo(-size, size * 0.55);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawPhysicsLabel(c, text, x, y, opts = {}) {
+    if (!text) return;
+    c.save();
+    const fs = opts.fontSize || 15;
+    const isAsciiVar = /^[A-Za-z][A-Za-z0-9′']*$/.test(text.trim());
+    const style = opts.italic || (opts.autoItalic !== false && isAsciiVar) ? "italic " : "";
+    const weight = opts.bold ? "700 " : "500 ";
+    const fam = isAsciiVar ? "Georgia, 'Times New Roman', serif" : "'Noto Sans TC', 'Inter', sans-serif";
+    c.font = `${style}${weight}${fs}px ${fam}`;
+    c.fillStyle = opts.color || "#0f172a";
+    c.textAlign = opts.align || "center";
+    c.textBaseline = opts.baseline || "middle";
+    const lines = String(text).split("\n");
+    const lh = fs * 1.28;
+    const startY = y - ((lines.length - 1) * lh) / 2;
+    lines.forEach((ln, i) => c.fillText(ln, x, startY + i * lh));
+    c.restore();
+  }
+
+  function drawObject(c, o, isSelected = false) {
+    c.save();
+    const col = o.color || "#0f172a";
+    c.strokeStyle = col;
+    c.fillStyle = col;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+
+    // ==================== 1. 端點線段類元件 ====================
+    if (LINE_TYPES.has(o.type)) {
+      const dx = o.x2 - o.x1, dy = o.y2 - o.y1;
+      const len = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+
+      // 平面鏡（標準 HKDSE：反射面實線 + 背面 45° 斜線陰影）
+      if (o.type === "mirror" || o.type === "surface") {
+        const isMirror = o.type === "mirror";
+        const side = o.flip ? -1 : 1;
+        c.save();
+        c.translate(o.x1, o.y1);
+        c.rotate(ang);
+
+        // 背面淡色底帶（清晰區分背面，列印亦清楚）
+        c.fillStyle = isMirror ? "rgba(148, 163, 184, 0.22)" : "rgba(148, 163, 184, 0.18)";
+        c.fillRect(0, side > 0 ? 0 : -8, len, 8);
+
+        // 45° 背面斜線陰影
+        const step = isMirror ? 9 : 11;
+        c.strokeStyle = isMirror ? "#334155" : "#475569";
+        c.lineWidth = 1.25;
+        c.beginPath();
+        for (let s = 4; s <= len - 2; s += step) {
+          c.moveTo(s, 0);
+          c.lineTo(s - 7, side * 9);
+        }
+        c.stroke();
+
+        // 正面實線
+        c.strokeStyle = col;
+        c.lineWidth = isMirror ? 2.6 : 2.2;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(len, 0);
+        c.stroke();
+        c.restore();
+
+        if (o.label) {
+          if (isMirror) {
+            const topIs1 = o.y1 <= o.y2;
+            const lx = topIs1 ? o.x1 : o.x2;
+            const ly = (topIs1 ? o.y1 : o.y2) - 16;
+            drawPhysicsLabel(c, o.label, lx, ly, { color: col, fontSize: 14 });
+          } else {
+            const mx = (o.x1 + o.x2) / 2 + Math.cos(ang + side * Math.PI / 2) * 26;
+            const my = (o.y1 + o.y2) / 2 + Math.sin(ang + side * Math.PI / 2) * 26;
+            drawPhysicsLabel(c, o.label, mx, my, { color: col, fontSize: 14 });
+          }
+        }
+      }
+
+      // 光線（實光線：HKDSE 標準中點箭頭；虛光線：虛線）
+      else if (o.type === "ray") {
+        c.lineWidth = o.dashed ? 1.7 : 2.1;
+        if (o.dashed) c.setLineDash([7, 5]);
+        c.beginPath();
+        c.moveTo(o.x1, o.y1);
+        c.lineTo(o.x2, o.y2);
+        c.stroke();
+        c.setLineDash([]);
+
+        if (len > 14 && o.arrowPos !== "none") {
+          const ax = o.arrowPos === "end" ? o.x2 : (o.x1 + o.x2) / 2;
+          const ay = o.arrowPos === "end" ? o.y2 : (o.y1 + o.y2) / 2;
+          drawFilledArrowHead(c, ax, ay, ang, 11, col);
+        }
+        if (o.label) {
+          const mx = (o.x1 + o.x2) / 2 - Math.sin(ang) * 16;
+          const my = (o.y1 + o.y2) / 2 + Math.cos(ang) * 16;
+          drawPhysicsLabel(c, o.label, mx, my, { color: col, fontSize: 15 });
+        }
+      }
+
+      // 法線（虛線 + 中點 90° 直角符號）
+      else if (o.type === "normal") {
+        c.lineWidth = 1.5;
+        c.setLineDash([6, 5]);
+        c.beginPath();
+        c.moveTo(o.x1, o.y1);
+        c.lineTo(o.x2, o.y2);
+        c.stroke();
+        c.setLineDash([]);
+
+        if (o.showRightAngle && len >= 36) {
+          c.save();
+          c.translate((o.x1 + o.x2) / 2, (o.y1 + o.y2) / 2);
+          c.rotate(ang);
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(0, 10);
+          c.lineTo(10, 10);
+          c.lineTo(10, 0);
+          c.stroke();
+          c.restore();
+        }
+        if (o.label) {
+          drawPhysicsLabel(c, o.label, o.x2 + 16 * Math.cos(ang), o.y2 + 16 * Math.sin(ang), { color: col, fontSize: 13 });
+        }
+      }
+
+      // 光學主軸（附可選焦點 F / F′ 標記）
+      else if (o.type === "axis") {
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(o.x1, o.y1);
+        c.lineTo(o.x2, o.y2);
+        c.stroke();
+
+        if (o.showFoci && len >= 140) {
+          const mx = (o.x1 + o.x2) / 2;
+          const my = (o.y1 + o.y2) / 2;
+          const fd = clamp(o.focalDist || 120, 40, len / 2 - 20);
+          const ux = Math.cos(ang), uy = Math.sin(ang);
+          const nx = -uy, ny = ux;
+          [
+            { s: -1, lbl: "F" },
+            { s: 1,  lbl: "F′" }
+          ].forEach(pt => {
+            const fx = mx + ux * fd * pt.s;
+            const fy = my + uy * fd * pt.s;
+            c.lineWidth = 1.8;
+            c.beginPath();
+            c.moveTo(fx - nx * 6, fy - ny * 6);
+            c.lineTo(fx + nx * 6, fy + ny * 6);
+            c.stroke();
+            drawPhysicsLabel(c, pt.lbl, fx + nx * 18, fy + ny * 18, { color: col, fontSize: 15, italic: true });
+          });
+        }
+        if (o.label) {
+          drawPhysicsLabel(c, o.label, o.x2 + 24 * Math.cos(ang), o.y2 + 24 * Math.sin(ang), { color: col, fontSize: 14 });
+        }
+      }
+
+      // 光學物體／實像／虛像箭頭（2026 1A Q16：虛像為虛線箭頭）
+      else if (o.type === "optObj") {
+        c.lineWidth = 2.4;
+        if (o.dashed) c.setLineDash([6, 4]);
+        c.beginPath();
+        c.moveTo(o.x1, o.y1);
+        c.lineTo(o.x2, o.y2);
+        c.stroke();
+        c.setLineDash([]);
+        if (len > 10) drawFilledArrowHead(c, o.x2, o.y2, ang, 12, col);
+        if (o.label) {
+          drawPhysicsLabel(c, o.label, o.x2 + Math.cos(ang) * 14, o.y2 + Math.sin(ang) * 14, { color: col, fontSize: 15 });
+        }
+      }
+
+      // 導線
+      else if (o.type === "wire") {
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(o.x1, o.y1);
+        c.lineTo(o.x2, o.y2);
+        c.stroke();
+        if (o.label) {
+          drawPhysicsLabel(c, o.label, (o.x1 + o.x2) / 2 - Math.sin(ang) * 14, (o.y1 + o.y2) / 2 + Math.cos(ang) * 14, { color: col, fontSize: 14 });
+        }
+      }
+
+      // 力箭頭（自由體圖標準向量）
+      else if (o.type === "force") {
+        c.lineWidth = 2.6;
+        c.beginPath();
+        c.moveTo(o.x1, o.y1);
+        c.lineTo(o.x2, o.y2);
+        c.stroke();
+        if (len > 10) drawFilledArrowHead(c, o.x2, o.y2, ang, 13, col);
+        if (o.label) {
+          const lx = o.x2 + Math.cos(ang) * 18;
+          const ly = o.y2 + Math.sin(ang) * 18;
+          drawPhysicsLabel(c, o.label, lx, ly, { color: col, fontSize: 16, bold: true });
+        }
+      }
+
+      // 彈簧
+      else if (o.type === "spring") {
+        const coils = o.coils || 8;
+        const amp = o.amp || 10;
+        const lead = Math.min(18, len * 0.16);
+        const body = Math.max(4, len - lead * 2);
+        c.save();
+        c.translate(o.x1, o.y1);
+        c.rotate(ang);
+        c.lineWidth = 1.9;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(lead, 0);
+        const steps = coils * 2;
+        for (let i = 1; i <= steps; i++) {
+          const sx = lead + (body * i) / steps;
+          const sy = i === steps ? 0 : (i % 2 === 1 ? -amp : amp);
+          c.lineTo(sx, sy);
+        }
+        c.lineTo(len, 0);
+        c.stroke();
+        c.restore();
+      }
+
+      // 雙向距離標註線
+      else if (o.type === "dimension") {
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(o.x1, o.y1);
+        c.lineTo(o.x2, o.y2);
+        c.stroke();
+        if (len > 20) {
+          drawOpenArrowHead(c, o.x1, o.y1, ang + Math.PI, 8);
+          drawOpenArrowHead(c, o.x2, o.y2, ang, 8);
+          const nx = -Math.sin(ang) * 7, ny = Math.cos(ang) * 7;
+          c.beginPath();
+          c.moveTo(o.x1 - nx, o.y1 - ny); c.lineTo(o.x1 + nx, o.y1 + ny);
+          c.moveTo(o.x2 - nx, o.y2 - ny); c.lineTo(o.x2 + nx, o.y2 + ny);
+          c.stroke();
+        }
+        if (o.label) {
+          const mx = (o.x1 + o.x2) / 2 - Math.sin(ang) * 15;
+          const my = (o.y1 + o.y2) / 2 + Math.cos(ang) * 15;
+          drawPhysicsLabel(c, o.label, mx, my, { color: col, fontSize: 14 });
+        }
+      }
+
+      // 正弦波 / 駐波（2025 1B MS Q10 標準）
+      else if (o.type === "wave") {
+        const cycles = o.cycles || 1.5;
+        const amp = o.amp || 34;
+        c.save();
+        c.translate(o.x1, o.y1);
+        c.rotate(ang);
+        // 平衡位置虛線
+        c.strokeStyle = "#94a3b8";
+        c.lineWidth = 1.1;
+        c.setLineDash([4, 4]);
+        c.beginPath();
+        c.moveTo(0, 0); c.lineTo(len, 0);
+        c.stroke();
+        c.setLineDash([]);
+
+        // 主波形
+        c.strokeStyle = col;
+        c.lineWidth = 2.2;
+        c.beginPath();
+        const segs = Math.max(40, Math.round(len / 3));
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const wx = t * len;
+          const wy = -Math.sin(t * cycles * Math.PI * 2) * amp;
+          if (i === 0) c.moveTo(wx, wy);
+          else c.lineTo(wx, wy);
+        }
+        c.stroke();
+
+        // 駐波反相虛線包絡
+        if (o.standing) {
+          c.setLineDash([6, 5]);
+          c.lineWidth = 1.8;
+          c.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const wx = t * len;
+            const wy = Math.sin(t * cycles * Math.PI * 2) * amp;
+            if (i === 0) c.moveTo(wx, wy);
+            else c.lineTo(wx, wy);
+          }
+          c.stroke();
+          c.setLineDash([]);
+        }
+        c.restore();
+      }
+    }
+
+    // ==================== 2. 中心旋轉元件類 ====================
+    else {
+      c.save();
+      c.translate(o.x, o.y);
+      c.rotate(((o.rot || 0) * Math.PI) / 180);
+
+      // 凸透鏡 / 凹透鏡（HKDSE 標準符號）
+      if (o.type === "convexLens" || o.type === "concaveLens") {
+        const hh = (o.h || 180) / 2;
+        const isConvex = o.type === "convexLens";
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.moveTo(0, -hh);
+        c.lineTo(0, hh);
+        c.stroke();
+
+        // 上下雙 V 箭頭
+        const aw = 10, ah = 12;
+        c.beginPath();
+        if (isConvex) {
+          c.moveTo(-aw, -hh + ah); c.lineTo(0, -hh); c.lineTo(aw, -hh + ah);
+          c.moveTo(-aw, hh - ah);  c.lineTo(0, hh);  c.lineTo(aw, hh - ah);
+        } else {
+          c.moveTo(-aw, -hh - ah + 4); c.lineTo(0, -hh + 4); c.lineTo(aw, -hh - ah + 4);
+          c.moveTo(-aw, hh + ah - 4);  c.lineTo(0, hh - 4);  c.lineTo(aw, hh + ah - 4);
+        }
+        c.stroke();
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -hh - 16, { color: col, fontSize: 15, italic: true });
+      }
+
+      // 玻璃塊
+      else if (o.type === "glassBlock") {
+        const w = o.w || 120, h = o.h || 80;
+        c.fillStyle = "rgba(186, 230, 253, 0.28)";
+        c.lineWidth = 1.9;
+        c.fillRect(-w / 2, -h / 2, w, h);
+        c.strokeRect(-w / 2, -h / 2, w, h);
+        if (o.label) drawPhysicsLabel(c, o.label, 0, 0, { color: "#334155", fontSize: 14 });
+      }
+
+      // 三稜鏡
+      else if (o.type === "prism") {
+        const w = o.w || 100, h = o.h || 90;
+        c.fillStyle = "rgba(186, 230, 253, 0.28)";
+        c.lineWidth = 1.9;
+        c.beginPath();
+        c.moveTo(0, -h / 2);
+        c.lineTo(w / 2, h / 2);
+        c.lineTo(-w / 2, h / 2);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        if (o.label) drawPhysicsLabel(c, o.label, 0, h * 0.14, { color: "#334155", fontSize: 13 });
+      }
+
+      // 觀察者眼睛（HKDSE 光線圖標準符號，見 2019 1B Q6、2025 1A Q28）
+      else if (o.type === "eye") {
+        const dir = o.flip ? -1 : 1; // 預設朝左看 (dir=1)；flip 時朝右看
+        c.lineWidth = 2.0;
+        // 上下眼瞼夾角
+        c.beginPath();
+        c.moveTo(-14 * dir, -12);
+        c.lineTo(16 * dir, 0);
+        c.lineTo(-14 * dir, 12);
+        c.stroke();
+        // 角膜弧線
+        c.lineWidth = 1.8;
+        c.beginPath();
+        if (dir > 0) {
+          c.arc(4, 0, 14, Math.PI - 0.72, Math.PI + 0.72, false);
+        } else {
+          c.arc(-4, 0, 14, -0.72, 0.72, false);
+        }
+        c.stroke();
+        // 瞳孔
+        c.fillStyle = col;
+        c.beginPath();
+        c.ellipse(-8.5 * dir, 0, 2.4, 4.4, 0, 0, Math.PI * 2);
+        c.fill();
+        if (o.label) {
+          c.save();
+          c.translate(0, 22);
+          c.rotate(-((o.rot || 0) * Math.PI) / 180);
+          drawPhysicsLabel(c, o.label, 0, 0, { color: col, fontSize: 13 });
+          c.restore();
+        }
+      }
+
+      // 單枚電池 / 電池組（80px 跨距，長幼正極＋短粗負極，可開關 + / − 極性標示）
+      else if (o.type === "cell" || o.type === "battery") {
+        const hw = (o.w || 80) / 2;
+        c.fillStyle = "#ffffff";
+        c.fillRect(-20, -20, 40, 40);
+        c.lineWidth = 2.0;
+        if (o.type === "cell") {
+          c.beginPath();
+          c.moveTo(-hw, 0); c.lineTo(-5, 0);
+          c.moveTo(5, 0);   c.lineTo(hw, 0);
+          c.moveTo(-5, -18); c.lineTo(-5, 18); // 正極長幼
+          c.stroke();
+          c.lineWidth = 4.2;
+          c.beginPath();
+          c.moveTo(5, -9); c.lineTo(5, 9);     // 負極短粗
+          c.stroke();
+        } else {
+          c.beginPath();
+          c.moveTo(-hw, 0); c.lineTo(-15, 0);
+          c.moveTo(15, 0);  c.lineTo(hw, 0);
+          c.moveTo(-15, -18); c.lineTo(-15, 18);
+          c.moveTo(5, -18);   c.lineTo(5, 18);
+          c.stroke();
+          c.lineWidth = 4.2;
+          c.beginPath();
+          c.moveTo(-5, -9); c.lineTo(-5, 9);
+          c.moveTo(15, -9); c.lineTo(15, 9);
+          c.stroke();
+          // 中間虛線連接
+          c.lineWidth = 1.6;
+          c.setLineDash([3, 3]);
+          c.beginPath();
+          c.moveTo(-4, 0); c.lineTo(4, 0);
+          c.stroke();
+          c.setLineDash([]);
+        }
+        if (o.showPolarity) {
+          const rotRad = -((o.rot || 0) * Math.PI) / 180;
+          [[-24, -14, "+"], [24, -14, "−"]].forEach(([px, py, sign]) => {
+            c.save();
+            c.translate(px, py);
+            c.rotate(rotRad);
+            drawPhysicsLabel(c, sign, 0, 0, { color: col, fontSize: 13, bold: true, autoItalic: false });
+            c.restore();
+          });
+        }
+        if (o.label) drawPhysicsLabel(c, o.label, 0, 29, { color: col, fontSize: 13 });
+      }
+
+      // 定值電阻 / 變阻器（HKDSE IEC 矩形符號）
+      else if (o.type === "resistor" || o.type === "rheostat") {
+        const hw = (o.w || 80) / 2;
+        const rw = 46, rh = 18;
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(-hw, 0); c.lineTo(-rw / 2, 0);
+        c.moveTo(rw / 2, 0); c.lineTo(hw, 0);
+        c.stroke();
+        c.fillStyle = "#ffffff";
+        c.fillRect(-rw / 2, -rh / 2, rw, rh);
+        c.strokeRect(-rw / 2, -rh / 2, rw, rh);
+        if (o.type === "rheostat") {
+          c.lineWidth = 1.8;
+          c.beginPath();
+          c.moveTo(-20, 17);
+          c.lineTo(20, -17);
+          c.stroke();
+          drawOpenArrowHead(c, 20, -17, Math.atan2(-34, 40), 8);
+        }
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -24, { color: col, fontSize: 14 });
+      }
+
+      // 分壓器 / 三端滑動變阻器（2022 1B Q8 標準符號，三端對齊 20px 格點）
+      else if (o.type === "potentiometer") {
+        const hw = (o.w || 80) / 2;
+        const rw = 46, rh = 18;
+        const side = o.flip ? 1 : -1; // 預設滑片由上方 (0,-40) 指向電阻頂面
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(-hw, 0); c.lineTo(-rw / 2, 0);
+        c.moveTo(rw / 2, 0); c.lineTo(hw, 0);
+        c.stroke();
+        c.fillStyle = "#ffffff";
+        c.fillRect(-rw / 2, -rh / 2, rw, rh);
+        c.strokeRect(-rw / 2, -rh / 2, rw, rh);
+        // 滑動觸點第三端引線與垂直箭頭
+        c.beginPath();
+        c.moveTo(0, side * 40);
+        c.lineTo(0, side * (rh / 2));
+        c.stroke();
+        drawFilledArrowHead(c, 0, side * (rh / 2), side < 0 ? Math.PI / 2 : -Math.PI / 2, 9, col);
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -side * 24, { color: col, fontSize: 14 });
+      }
+
+      // 燈泡（HKEAA 試卷標準：圓內半圓燈絲環，見 2026 1A Q23 & 2025 1A Q27）
+      else if (o.type === "bulb") {
+        const hw = (o.w || 80) / 2;
+        const r = 16;
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(-hw, 0); c.lineTo(-r, 0);
+        c.moveTo(r, 0);   c.lineTo(hw, 0);
+        c.stroke();
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        // 內部燈絲水平腳＋半圓弧
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(-r, 0);
+        c.lineTo(-7, 0);
+        c.arc(0, 0, 7, Math.PI, 0, false);
+        c.lineTo(r, 0);
+        c.stroke();
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -27, { color: col, fontSize: 14 });
+      }
+
+      // 開關（兩空心端子 + 槓桿）
+      else if (o.type === "switch") {
+        const hw = (o.w || 80) / 2;
+        c.fillStyle = "#ffffff";
+        c.fillRect(-18, -16, 36, 24);
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(-hw, 0); c.lineTo(-14, 0);
+        c.moveTo(14, 0);  c.lineTo(hw, 0);
+        c.stroke();
+        // 開關臂
+        c.beginPath();
+        c.moveTo(-11, -1);
+        if (o.closed) c.lineTo(11, -1);
+        else c.lineTo(12, -15);
+        c.stroke();
+        // 空心端子
+        [-14, 14].forEach(tx => {
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.arc(tx, 0, 3.6, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        });
+        if (o.label) drawPhysicsLabel(c, o.label, 0, 20, { color: col, fontSize: 14 });
+      }
+
+      // 安培計 / 伏特計（支援 2019 1B Q7 評卷標準之 + / − 極性標示）
+      else if (o.type === "ammeter" || o.type === "voltmeter") {
+        const hw = (o.w || 80) / 2;
+        const r = 17;
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(-hw, 0); c.lineTo(-r, 0);
+        c.moveTo(r, 0);   c.lineTo(hw, 0);
+        c.stroke();
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.save();
+        c.rotate(-((o.rot || 0) * Math.PI) / 180); // 字母保持正向易讀
+        drawPhysicsLabel(c, o.label || (o.type === "ammeter" ? "A" : "V"), 0, 1, { color: col, fontSize: 16, bold: true, autoItalic: false });
+        c.restore();
+        if (o.showPolarity) {
+          const rotRad = -((o.rot || 0) * Math.PI) / 180;
+          [[-26, -12, "+"], [26, -12, "−"]].forEach(([px, py, sign]) => {
+            c.save();
+            c.translate(px, py);
+            c.rotate(rotRad);
+            drawPhysicsLabel(c, sign, 0, 0, { color: col, fontSize: 13, bold: true, autoItalic: false });
+            c.restore();
+          });
+        }
+      }
+
+      // 交流電源（兩空心端子 + ~）
+      else if (o.type === "acSupply") {
+        const hw = (o.w || 80) / 2;
+        c.fillStyle = "#ffffff";
+        c.fillRect(-18, -14, 36, 28);
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(-hw, 0); c.lineTo(-14, 0);
+        c.moveTo(14, 0);  c.lineTo(hw, 0);
+        c.stroke();
+        [-14, 14].forEach(tx => {
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.arc(tx, 0, 3.6, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        });
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(-7, 0);
+        c.bezierCurveTo(-4, -7, -1, -7, 0, 0);
+        c.bezierCurveTo(1, 7, 4, 7, 7, 0);
+        c.stroke();
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -20, { color: col, fontSize: 13 });
+      }
+
+      // 保險絲（IEC / HKEAA 標準：導線貫穿矩形框，見 2019 1B Q8 & 2024 1A Q31）
+      else if (o.type === "fuse") {
+        const hw = (o.w || 80) / 2;
+        const rw = 46, rh = 18;
+        c.fillStyle = "#ffffff";
+        c.fillRect(-rw / 2, -rh / 2, rw, rh);
+        c.lineWidth = 2.0;
+        c.strokeRect(-rw / 2, -rh / 2, rw, rh);
+        c.beginPath();
+        c.moveTo(-hw, 0);
+        c.lineTo(hw, 0);
+        c.stroke();
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -22, { color: col, fontSize: 13 });
+      }
+
+      // 接地符號（2019 1B Q8 標準三橫線接地）
+      else if (o.type === "earth") {
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(0, -20); c.lineTo(0, 2);
+        c.moveTo(-16, 2); c.lineTo(16, 2);
+        c.moveTo(-10.5, 9); c.lineTo(10.5, 9);
+        c.moveTo(-5, 16); c.lineTo(5, 16);
+        c.stroke();
+        if (o.label) drawPhysicsLabel(c, o.label, 0, 28, { color: col, fontSize: 13 });
+      }
+
+      // 變壓器（2016 1A Q31 標準：雙線圈 + 兩條平行垂直鐵芯線，四端落於 ±40, ±20 格點）
+      else if (o.type === "transformer") {
+        c.fillStyle = "#ffffff";
+        c.fillRect(-24, -26, 48, 52);
+        c.lineWidth = 2.0;
+        // 兩條平行鐵芯線
+        c.beginPath();
+        c.moveTo(-3.5, -24); c.lineTo(-3.5, 24);
+        c.moveTo(3.5, -24);  c.lineTo(3.5, 24);
+        c.stroke();
+        // 原線圈引線與四個半圓線圈（向右凸向鐵芯）
+        c.beginPath();
+        c.moveTo(-40, -20); c.lineTo(-16, -20);
+        c.moveTo(-40, 20);  c.lineTo(-16, 20);
+        c.stroke();
+        [-15, -5, 5, 15].forEach(cy => {
+          c.beginPath();
+          c.arc(-16, cy, 5, -Math.PI / 2, Math.PI / 2, false);
+          c.stroke();
+        });
+        // 副線圈引線與四個半圓線圈（向左凸向鐵芯）
+        c.beginPath();
+        c.moveTo(16, -20); c.lineTo(40, -20);
+        c.moveTo(16, 20);  c.lineTo(40, 20);
+        c.stroke();
+        [-15, -5, 5, 15].forEach(cy => {
+          c.beginPath();
+          c.arc(16, cy, 5, Math.PI / 2, -Math.PI / 2, false);
+          c.stroke();
+        });
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -35, { color: col, fontSize: 13 });
+      }
+
+      // 節點 / 端點
+      else if (o.type === "junction") {
+        c.lineWidth = 2.0;
+        c.fillStyle = o.hollow ? "#ffffff" : col;
+        c.beginPath();
+        c.arc(0, 0, o.hollow ? 4.5 : 4.2, 0, Math.PI * 2);
+        c.fill();
+        if (o.hollow) c.stroke();
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -16, { color: col, fontSize: 14 });
+      }
+
+      // 條形磁鐵（2022 1B Q7 標準 [ N | S ]，N 極帶淡灰陰影，可翻轉極性）
+      else if (o.type === "barMagnet") {
+        const w = o.w || 120, h = o.h || 36;
+        const leftPole = o.flip ? "S" : "N";
+        const rightPole = o.flip ? "N" : "S";
+        c.fillStyle = leftPole === "N" ? "#e2e8f0" : "#ffffff";
+        c.fillRect(-w / 2, -h / 2, w / 2, h);
+        c.fillStyle = rightPole === "N" ? "#e2e8f0" : "#ffffff";
+        c.fillRect(0, -h / 2, w / 2, h);
+        c.lineWidth = 2.0;
+        c.strokeRect(-w / 2, -h / 2, w, h);
+        c.beginPath();
+        c.moveTo(0, -h / 2); c.lineTo(0, h / 2);
+        c.stroke();
+        const rotRad = -((o.rot || 0) * Math.PI) / 180;
+        [[-w / 4, leftPole], [w / 4, rightPole]].forEach(([px, pole]) => {
+          c.save();
+          c.translate(px, 0);
+          c.rotate(rotRad);
+          drawPhysicsLabel(c, pole, 0, 1, { color: col, fontSize: Math.min(18, Math.max(12, Math.round(h * 0.48))), bold: true, autoItalic: false });
+          c.restore();
+        });
+        if (o.label) drawPhysicsLabel(c, o.label, 0, -h / 2 - 14, { color: col, fontSize: 13 });
+      }
+
+      // 磁場探測指南針（2022 1B Q7 標準圓圈內方向箭頭，旋轉即指磁場方向）
+      else if (o.type === "compass") {
+        const r = o.r || 18;
+        c.fillStyle = "#ffffff";
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.lineWidth = 1.9;
+        c.beginPath();
+        c.moveTo(-r * 0.62, 0);
+        c.lineTo(r * 0.45, 0);
+        c.stroke();
+        drawFilledArrowHead(c, r * 0.68, 0, 0, 10, col);
+        if (o.label) {
+          c.save();
+          c.translate(0, r + 15);
+          c.rotate(-((o.rot || 0) * Math.PI) / 180);
+          drawPhysicsLabel(c, o.label, 0, 0, { color: col, fontSize: 13 });
+          c.restore();
+        }
+      }
+
+      // 勻強磁場區域（× 入紙 / • 出紙）
+      else if (o.type === "bfieldIn" || o.type === "bfieldOut") {
+        const w = o.w || 180, h = o.h || 140;
+        const sp = clamp(o.spacing || 36, 22, 60);
+        c.strokeStyle = "rgba(148, 163, 184, 0.55)";
+        c.lineWidth = 1;
+        c.setLineDash([4, 4]);
+        c.strokeRect(-w / 2, -h / 2, w, h);
+        c.setLineDash([]);
+
+        c.strokeStyle = col;
+        c.fillStyle = col;
+        c.lineWidth = 1.6;
+        const cols = Math.max(2, Math.floor((w - 16) / sp) + 1);
+        const rows = Math.max(2, Math.floor((h - 16) / sp) + 1);
+        const ox = -((cols - 1) * sp) / 2;
+        const oy = -((rows - 1) * sp) / 2;
+        for (let r = 0; r < rows; r++) {
+          for (let k = 0; k < cols; k++) {
+            const sx = ox + k * sp;
+            const sy = oy + r * sp;
+            if (o.type === "bfieldIn") {
+              c.beginPath();
+              c.moveTo(sx - 5, sy - 5); c.lineTo(sx + 5, sy + 5);
+              c.moveTo(sx + 5, sy - 5); c.lineTo(sx - 5, sy + 5);
+              c.stroke();
+            } else {
+              c.beginPath();
+              c.arc(sx, sy, 3.2, 0, Math.PI * 2);
+              c.fill();
+            }
+          }
+        }
+        if (o.label) drawPhysicsLabel(c, o.label, w / 2 - 12, -h / 2 - 14, { color: col, fontSize: 15, bold: true });
+      }
+
+      // 平行場線
+      else if (o.type === "fieldLines") {
+        const w = o.w || 180, h = o.h || 120;
+        const n = clamp(o.count || 4, 2, 8);
+        c.lineWidth = 1.6;
+        for (let i = 0; i < n; i++) {
+          const ly = n === 1 ? 0 : -h / 2 + (h * i) / (n - 1);
+          c.beginPath();
+          c.moveTo(-w / 2, ly);
+          c.lineTo(w / 2, ly);
+          c.stroke();
+          drawOpenArrowHead(c, w / 2, ly, 0, 9);
+        }
+        if (o.label) drawPhysicsLabel(c, o.label, w / 2 + 18, 0, { color: col, fontSize: 15, bold: true });
+      }
+
+      // 方塊 / 物體
+      else if (o.type === "block") {
+        const w = o.w || 80, h = o.h || 52;
+        c.fillStyle = "#f1f5f9";
+        c.lineWidth = 2.0;
+        c.fillRect(-w / 2, -h / 2, w, h);
+        c.strokeRect(-w / 2, -h / 2, w, h);
+        if (o.label) drawPhysicsLabel(c, o.label, 0, 1, { color: col, fontSize: 15 });
+      }
+
+      // 斜面三角形（附角度弧與 θ）
+      else if (o.type === "incline") {
+        const w = o.w || 220, h = o.h || 120;
+        const dir = o.flip ? -1 : 1;
+        c.fillStyle = "#f8fafc";
+        c.lineWidth = 2.0;
+        c.beginPath();
+        if (dir > 0) {
+          c.moveTo(-w / 2, h / 2);
+          c.lineTo(w / 2, h / 2);
+          c.lineTo(w / 2, -h / 2);
+        } else {
+          c.moveTo(w / 2, h / 2);
+          c.lineTo(-w / 2, h / 2);
+          c.lineTo(-w / 2, -h / 2);
+        }
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // 銳角弧線
+        const slopeAng = Math.atan2(h, w);
+        const arcR = Math.min(38, w * 0.28);
+        c.lineWidth = 1.4;
+        c.beginPath();
+        if (dir > 0) {
+          c.arc(-w / 2, h / 2, arcR, -slopeAng, 0);
+        } else {
+          c.arc(w / 2, h / 2, arcR, Math.PI, Math.PI + slopeAng);
+        }
+        c.stroke();
+        if (o.label) {
+          const lx = dir > 0 ? -w / 2 + arcR + 14 : w / 2 - arcR - 14;
+          drawPhysicsLabel(c, o.label, lx, h / 2 - 12, { color: col, fontSize: 14, italic: true });
+        }
+      }
+
+      // 小球 / 粒子
+      else if (o.type === "particle") {
+        const r = o.r || 16;
+        c.lineWidth = 2.0;
+        c.fillStyle = o.solid ? col : "#ffffff";
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        if (o.label) {
+          c.save();
+          c.rotate(-((o.rot || 0) * Math.PI) / 180);
+          drawPhysicsLabel(c, o.label, 0, 1, { color: o.solid ? "#ffffff" : col, fontSize: Math.max(12, Math.round(r * 0.85)), bold: true });
+          c.restore();
+        }
+      }
+
+      // 滑輪
+      else if (o.type === "pulley") {
+        const r = o.r || 22;
+        c.fillStyle = "#f8fafc";
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.fillStyle = col;
+        c.beginPath();
+        c.arc(0, 0, 4, 0, Math.PI * 2);
+        c.fill();
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(0, 0); c.lineTo(0, -r - 12);
+        c.stroke();
+      }
+
+      // 支點（三角形）
+      else if (o.type === "pivot") {
+        const w = o.w || 32, h = o.h || 28;
+        c.fillStyle = "#e2e8f0";
+        c.lineWidth = 2.0;
+        c.beginPath();
+        c.moveTo(0, -h / 2);
+        c.lineTo(w / 2, h / 2);
+        c.lineTo(-w / 2, h / 2);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      }
+
+      // 圓弧 / 轉動 / 渦電流箭頭（2019 1B Q9、2024 1A Q29、2025 1B Q12、2016 1A Q13）
+      else if (o.type === "arcArrow") {
+        const r = o.r || 48;
+        const sweepDeg = clamp(o.sweep || 270, 45, 360);
+        const sweepRad = (sweepDeg * Math.PI) / 180;
+        const startA = -Math.PI / 2;
+        const ccw = Boolean(o.ccw);
+        const endA = ccw ? startA - sweepRad : startA + sweepRad;
+        c.lineWidth = 2.2;
+        if (o.dashed) c.setLineDash([7, 5]);
+        c.beginPath();
+        if (sweepDeg >= 360) {
+          c.arc(0, 0, r, 0, Math.PI * 2);
+        } else {
+          c.arc(0, 0, r, startA, endA, ccw);
+        }
+        c.stroke();
+        c.setLineDash([]);
+        // 箭頭沿圓弧切線方向
+        const tipA = sweepDeg >= 360 ? -Math.PI / 2 : endA;
+        const tx = Math.cos(tipA) * r;
+        const ty = Math.sin(tipA) * r;
+        const tanA = ccw ? tipA - Math.PI / 2 : tipA + Math.PI / 2;
+        drawFilledArrowHead(c, tx, ty, tanA, 11, col);
+        if (o.label) {
+          c.save();
+          c.translate(0, -r - 16);
+          c.rotate(-((o.rot || 0) * Math.PI) / 180);
+          drawPhysicsLabel(c, o.label, 0, 0, { color: col, fontSize: 14, bold: true });
+          c.restore();
+        }
+      }
+
+      // 平行平面波前（2019 1B Q5 水波槽折射、2024 1A Q15 波前反射）
+      else if (o.type === "wavefront") {
+        const w = o.w || 140, h = o.h || 110;
+        const n = clamp(o.count || 5, 2, 10);
+        c.lineWidth = 2.0;
+        for (let i = 0; i < n; i++) {
+          const lx = n === 1 ? 0 : -w / 2 + (w * i) / (n - 1);
+          c.beginPath();
+          c.moveTo(lx, -h / 2);
+          c.lineTo(lx, h / 2);
+          c.stroke();
+        }
+        if (o.showRay !== false) {
+          c.lineWidth = 1.8;
+          c.beginPath();
+          c.moveTo(-w / 2 - 14, 0);
+          c.lineTo(w / 2 + 22, 0);
+          c.stroke();
+          drawFilledArrowHead(c, w / 2 + 22, 0, 0, 11, col);
+        }
+        if (o.label) {
+          c.save();
+          c.translate(0, -h / 2 - 22);
+          c.rotate(-((o.rot || 0) * Math.PI) / 180);
+          drawPhysicsLabel(c, o.label, 0, 0, { color: col, fontSize: 14 });
+          c.restore();
+        }
+      }
+
+      // XY 座標軸（歷年 HKDSE 物理圖像高頻必備，如 v-t、s-t、I-V、T-t 圖）
+      else if (o.type === "coordAxes") {
+        const w = o.w || 220, h = o.h || 160;
+        const ox = -w / 2 + 22;
+        const oy = h / 2 - 22;
+        c.lineWidth = 2.0;
+        // 縱軸 (y) 與橫軸 (x)
+        c.beginPath();
+        c.moveTo(ox, oy + 12); c.lineTo(ox, -h / 2);
+        c.moveTo(ox - 12, oy); c.lineTo(w / 2, oy);
+        c.stroke();
+        drawFilledArrowHead(c, ox, -h / 2, -Math.PI / 2, 10, col);
+        drawFilledArrowHead(c, w / 2, oy, 0, 10, col);
+        // 原點 0
+        drawPhysicsLabel(c, "0", ox - 11, oy + 12, { color: col, fontSize: 13, autoItalic: false });
+        if (o.label) drawPhysicsLabel(c, o.label, ox, -h / 2 - 16, { color: col, fontSize: 15 });
+        if (o.xLabel) drawPhysicsLabel(c, o.xLabel, w / 2 + 10, oy, { color: col, fontSize: 15, align: "left" });
+      }
+
+      // 自由文字標籤
+      else if (o.type === "text") {
+        drawPhysicsLabel(c, o.text || "標籤", 0, 0, {
+          color: col,
+          fontSize: o.fontSize || 16,
+          italic: Boolean(o.italic),
+          bold: Boolean(o.bold),
+          autoItalic: false
+        });
+      }
+
+      c.restore();
+    }
+
+    // ==================== 3. 選取框與觸控控點 ====================
+    if (isSelected) {
+      c.save();
+      c.strokeStyle = "#4f46e5";
+      c.lineWidth = 1.6;
+      c.setLineDash([5, 4]);
+
+      if (LINE_TYPES.has(o.type)) {
+        // 兩個可拖曳端點圓形大控點（手機手指極易拖拉）
+        c.setLineDash([]);
+        [[o.x1, o.y1], [o.x2, o.y2]].forEach(([hx, hy]) => {
+          c.fillStyle = "#ffffff";
+          c.strokeStyle = "#4f46e5";
+          c.lineWidth = 2.4;
+          c.beginPath();
+          c.arc(hx, hy, 7.5, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        });
+      } else {
+        const b = getPointObjBox(o);
+        c.save();
+        c.translate(o.x, o.y);
+        c.rotate(((o.rot || 0) * Math.PI) / 180);
+        c.strokeRect(-b.w / 2 - 6, -b.h / 2 - 6, b.w + 12, b.h + 12);
+        c.restore();
+
+        const rh = getResizeHandlePos(o);
+        if (rh) {
+          c.setLineDash([]);
+          c.fillStyle = "#4f46e5";
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(rh.x, rh.y, 7.5, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+
+    c.restore();
+  }
+
+  function render() {
+    const dpr = canvas.width / CANVAS_W;
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGrid(ctx, state.gridMode);
+    for (const o of state.objs) {
+      drawObject(ctx, o, o.id === state.selectedId);
+    }
+    if (state.drag && state.drag.mode === "draw" && state.drag.draft) {
+      drawObject(ctx, state.drag.draft, true);
+    }
+    ctx.restore();
+  }
+
+  // ---------- 匯出高清 PNG 與向量 SVG ----------
+  function renderExportCanvas(includeGrid) {
+    const scale = 2;
+    const c = document.createElement("canvas");
+    c.width = CANVAS_W * scale;
+    c.height = CANVAS_H * scale;
+    const ex = c.getContext("2d");
+    ex.scale(scale, scale);
+    drawGrid(ex, includeGrid ? state.gridMode : "none");
+    for (const o of state.objs) {
+      drawObject(ex, o, false);
+    }
+    return c;
+  }
+
+  function buildSvgString(includeGrid) {
+    const parts = [];
+    parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS_W}" height="${CANVAS_H}" viewBox="0 0 ${CANVAS_W} ${CANVAS_H}">`);
+    parts.push(`<rect width="100%" height="100%" fill="#ffffff"/>`);
+
+    if (includeGrid && state.gridMode !== "none") {
+      const fine = state.gridMode === "dse" ? "#e2e8f0" : "#eef2f6";
+      let gPath = "";
+      for (let x = 0; x <= CANVAS_W; x += GRID) gPath += `M${x},0V${CANVAS_H}`;
+      for (let y = 0; y <= CANVAS_H; y += GRID) gPath += `M0,${y}H${CANVAS_W}`;
+      parts.push(`<path d="${gPath}" stroke="${fine}" stroke-width="0.8" fill="none"/>`);
+      if (state.gridMode === "dse") {
+        let mPath = "";
+        for (let x = 0; x <= CANVAS_W; x += GRID * 5) mPath += `M${x},0V${CANVAS_H}`;
+        for (let y = 0; y <= CANVAS_H; y += GRID * 5) mPath += `M0,${y}H${CANVAS_W}`;
+        parts.push(`<path d="${mPath}" stroke="#94a3b8" stroke-width="1.1" fill="none"/>`);
+      }
+    }
+
+    const svgArrow = (x, y, angRad, size, color, filled = true) => {
+      const deg = (angRad * 180) / Math.PI;
+      if (filled) {
+        return `<polygon points="0,0 ${-size},${(-size * 0.44).toFixed(1)} ${(-size * 0.76).toFixed(1)},0 ${-size},${(size * 0.44).toFixed(1)}" fill="${color}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${deg.toFixed(1)})"/>`;
+      }
+      return `<path d="M${-size},${(-size * 0.55).toFixed(1)} L0,0 L${-size},${(size * 0.55).toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${deg.toFixed(1)})"/>`;
+    };
+
+    const svgText = (text, x, y, opts = {}) => {
+      if (!text) return "";
+      const fs = opts.fontSize || 15;
+      const isAsciiVar = /^[A-Za-z][A-Za-z0-9′']*$/.test(text.trim());
+      const italic = opts.italic || (opts.autoItalic !== false && isAsciiVar) ? ` font-style="italic"` : "";
+      const weight = opts.bold ? "700" : "500";
+      const fam = isAsciiVar ? "Georgia, 'Times New Roman', serif" : "'Noto Sans TC', sans-serif";
+      const lines = String(text).split("\n");
+      const lh = fs * 1.28;
+      const sy = y - ((lines.length - 1) * lh) / 2;
+      const anchor = opts.align === "left" ? "start" : (opts.align === "right" ? "end" : "middle");
+      return lines.map((ln, i) => `<text x="${x.toFixed(1)}" y="${(sy + i * lh).toFixed(1)}" fill="${opts.color || "#0f172a"}" font-size="${fs}" font-weight="${weight}"${italic} font-family="${fam}" text-anchor="${anchor}" dominant-baseline="central">${escHtml(ln)}</text>`).join("");
+    };
+
+    for (const o of state.objs) {
+      const col = o.color || "#0f172a";
+      if (LINE_TYPES.has(o.type)) {
+        const dx = o.x2 - o.x1, dy = o.y2 - o.y1;
+        const len = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        const deg = (ang * 180) / Math.PI;
+
+        if (o.type === "mirror" || o.type === "surface") {
+          const isM = o.type === "mirror";
+          const side = o.flip ? -1 : 1;
+          let hatch = "";
+          const step = isM ? 9 : 11;
+          for (let s = 4; s <= len - 2; s += step) {
+            hatch += `M${s},0 L${s - 7},${side * 9} `;
+          }
+          parts.push(`<g transform="translate(${o.x1},${o.y1}) rotate(${deg.toFixed(2)})">`);
+          parts.push(`<rect x="0" y="${side > 0 ? 0 : -8}" width="${len.toFixed(1)}" height="8" fill="${isM ? "rgba(148,163,184,0.22)" : "rgba(148,163,184,0.18)"}"/>`);
+          parts.push(`<path d="${hatch}" stroke="${isM ? "#334155" : "#475569"}" stroke-width="1.25" stroke-linecap="round"/>`);
+          parts.push(`<line x1="0" y1="0" x2="${len.toFixed(1)}" y2="0" stroke="${col}" stroke-width="${isM ? 2.6 : 2.2}" stroke-linecap="round"/>`);
+          parts.push(`</g>`);
+          if (o.label) {
+            if (isM) {
+              const topIs1 = o.y1 <= o.y2;
+              parts.push(svgText(o.label, topIs1 ? o.x1 : o.x2, (topIs1 ? o.y1 : o.y2) - 16, { color: col, fontSize: 14 }));
+            } else {
+              parts.push(svgText(o.label, (o.x1 + o.x2) / 2 + Math.cos(ang + side * Math.PI / 2) * 26, (o.y1 + o.y2) / 2 + Math.sin(ang + side * Math.PI / 2) * 26, { color: col, fontSize: 14 }));
+            }
+          }
+        } else if (o.type === "ray") {
+          const dash = o.dashed ? ` stroke-dasharray="7,5"` : "";
+          parts.push(`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${col}" stroke-width="${o.dashed ? 1.7 : 2.1}" stroke-linecap="round"${dash}/>`);
+          if (len > 14 && o.arrowPos !== "none") {
+            const ax = o.arrowPos === "end" ? o.x2 : (o.x1 + o.x2) / 2;
+            const ay = o.arrowPos === "end" ? o.y2 : (o.y1 + o.y2) / 2;
+            parts.push(svgArrow(ax, ay, ang, 11, col, true));
+          }
+          if (o.label) parts.push(svgText(o.label, (o.x1 + o.x2) / 2 - Math.sin(ang) * 16, (o.y1 + o.y2) / 2 + Math.cos(ang) * 16, { color: col, fontSize: 15 }));
+        } else if (o.type === "normal") {
+          parts.push(`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${col}" stroke-width="1.5" stroke-dasharray="6,5" stroke-linecap="round"/>`);
+          if (o.showRightAngle && len >= 36) {
+            parts.push(`<path d="M0,10 L10,10 L10,0" fill="none" stroke="${col}" stroke-width="1.2" transform="translate(${((o.x1 + o.x2) / 2).toFixed(1)},${((o.y1 + o.y2) / 2).toFixed(1)}) rotate(${deg.toFixed(2)})"/>`);
+          }
+          if (o.label) parts.push(svgText(o.label, o.x2 + 16 * Math.cos(ang), o.y2 + 16 * Math.sin(ang), { color: col, fontSize: 13 }));
+        } else if (o.type === "axis") {
+          parts.push(`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${col}" stroke-width="1.5"/>`);
+          if (o.showFoci && len >= 140) {
+            const mx = (o.x1 + o.x2) / 2, my = (o.y1 + o.y2) / 2;
+            const fd = clamp(o.focalDist || 120, 40, len / 2 - 20);
+            const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
+            [{ s: -1, lbl: "F" }, { s: 1, lbl: "F′" }].forEach(pt => {
+              const fx = mx + ux * fd * pt.s, fy = my + uy * fd * pt.s;
+              parts.push(`<line x1="${(fx - nx * 6).toFixed(1)}" y1="${(fy - ny * 6).toFixed(1)}" x2="${(fx + nx * 6).toFixed(1)}" y2="${(fy + ny * 6).toFixed(1)}" stroke="${col}" stroke-width="1.8"/>`);
+              parts.push(svgText(pt.lbl, fx + nx * 18, fy + ny * 18, { color: col, fontSize: 15, italic: true }));
+            });
+          }
+          if (o.label) parts.push(svgText(o.label, o.x2 + 24 * Math.cos(ang), o.y2 + 24 * Math.sin(ang), { color: col, fontSize: 14 }));
+        } else if (o.type === "optObj") {
+          const dash = o.dashed ? ` stroke-dasharray="6,4"` : "";
+          parts.push(`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"${dash}/>`);
+          if (len > 10) parts.push(svgArrow(o.x2, o.y2, ang, 12, col, true));
+          if (o.label) parts.push(svgText(o.label, o.x2 + Math.cos(ang) * 14, o.y2 + Math.sin(ang) * 14, { color: col, fontSize: 15 }));
+        } else if (o.type === "wire") {
+          parts.push(`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`);
+          if (o.label) parts.push(svgText(o.label, (o.x1 + o.x2) / 2 - Math.sin(ang) * 14, (o.y1 + o.y2) / 2 + Math.cos(ang) * 14, { color: col, fontSize: 14 }));
+        } else if (o.type === "force") {
+          parts.push(`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`);
+          if (len > 10) parts.push(svgArrow(o.x2, o.y2, ang, 13, col, true));
+          if (o.label) parts.push(svgText(o.label, o.x2 + Math.cos(ang) * 18, o.y2 + Math.sin(ang) * 18, { color: col, fontSize: 16, bold: true }));
+        } else if (o.type === "spring") {
+          const coils = o.coils || 8, amp = o.amp || 10;
+          const lead = Math.min(18, len * 0.16), body = Math.max(4, len - lead * 2), steps = coils * 2;
+          let d = `M0,0 L${lead.toFixed(1)},0`;
+          for (let i = 1; i <= steps; i++) {
+            const sx = lead + (body * i) / steps;
+            const sy = i === steps ? 0 : (i % 2 === 1 ? -amp : amp);
+            d += ` L${sx.toFixed(1)},${sy}`;
+          }
+          d += ` L${len.toFixed(1)},0`;
+          parts.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" transform="translate(${o.x1},${o.y1}) rotate(${deg.toFixed(2)})"/>`);
+        } else if (o.type === "dimension") {
+          parts.push(`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${col}" stroke-width="1.4"/>`);
+          if (len > 20) {
+            parts.push(svgArrow(o.x1, o.y1, ang + Math.PI, 8, col, false));
+            parts.push(svgArrow(o.x2, o.y2, ang, 8, col, false));
+          }
+          if (o.label) parts.push(svgText(o.label, (o.x1 + o.x2) / 2 - Math.sin(ang) * 15, (o.y1 + o.y2) / 2 + Math.cos(ang) * 15, { color: col, fontSize: 14 }));
+        } else if (o.type === "wave") {
+          const cycles = o.cycles || 1.5, amp = o.amp || 34;
+          const segs = Math.max(40, Math.round(len / 3));
+          let d1 = "", d2 = "";
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs, wx = (t * len).toFixed(1), wy = (-Math.sin(t * cycles * Math.PI * 2) * amp).toFixed(1);
+            d1 += (i === 0 ? "M" : "L") + `${wx},${wy} `;
+            d2 += (i === 0 ? "M" : "L") + `${wx},${(-parseFloat(wy)).toFixed(1)} `;
+          }
+          parts.push(`<g transform="translate(${o.x1},${o.y1}) rotate(${deg.toFixed(2)})">`);
+          parts.push(`<line x1="0" y1="0" x2="${len.toFixed(1)}" y2="0" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4,4"/>`);
+          parts.push(`<path d="${d1}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`);
+          if (o.standing) parts.push(`<path d="${d2}" fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="6,5" stroke-linecap="round"/>`);
+          parts.push(`</g>`);
+        }
+      } else {
+        // 中心元件轉 SVG 群組
+        parts.push(`<g transform="translate(${o.x},${o.y}) rotate(${o.rot || 0})">`);
+        if (o.type === "convexLens" || o.type === "concaveLens") {
+          const hh = (o.h || 180) / 2, isC = o.type === "convexLens";
+          parts.push(`<line x1="0" y1="${-hh}" x2="0" y2="${hh}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`);
+          if (isC) {
+            parts.push(`<path d="M-10,${-hh + 12} L0,${-hh} L10,${-hh + 12} M-10,${hh - 12} L0,${hh} L10,${hh - 12}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`);
+          } else {
+            parts.push(`<path d="M-10,${-hh - 8} L0,${-hh + 4} L10,${-hh - 8} M-10,${hh + 8} L0,${hh - 4} L10,${hh + 8}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`);
+          }
+          if (o.label) parts.push(svgText(o.label, 0, -hh - 16, { color: col, fontSize: 15, italic: true }));
+        } else if (o.type === "glassBlock") {
+          const w = o.w || 120, h = o.h || 80;
+          parts.push(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="rgba(186,230,253,0.28)" stroke="${col}" stroke-width="1.9"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, 0, { color: "#334155", fontSize: 14 }));
+        } else if (o.type === "prism") {
+          const w = o.w || 100, h = o.h || 90;
+          parts.push(`<polygon points="0,${-h / 2} ${w / 2},${h / 2} ${-w / 2},${h / 2}" fill="rgba(186,230,253,0.28)" stroke="${col}" stroke-width="1.9" stroke-linejoin="round"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, h * 0.14, { color: "#334155", fontSize: 13 }));
+        } else if (o.type === "eye") {
+          const dir = o.flip ? -1 : 1;
+          parts.push(`<path d="M${-14 * dir},-12 L${16 * dir},0 L${-14 * dir},12" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
+          if (dir > 0) {
+            parts.push(`<path d="M-6.5,9.2 A14,14 0 0 1 -6.5,-9.2" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>`);
+          } else {
+            parts.push(`<path d="M6.5,-9.2 A14,14 0 0 1 6.5,9.2" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>`);
+          }
+          parts.push(`<ellipse cx="${(-8.5 * dir).toFixed(1)}" cy="0" rx="2.4" ry="4.4" fill="${col}"/>`);
+          if (o.label) parts.push(`<g transform="translate(0,22) rotate(${-(o.rot || 0)})">${svgText(o.label, 0, 0, { color: col, fontSize: 13 })}</g>`);
+        } else if (o.type === "cell" || o.type === "battery") {
+          const hw = (o.w || 80) / 2;
+          parts.push(`<rect x="-20" y="-20" width="40" height="40" fill="#ffffff"/>`);
+          if (o.type === "cell") {
+            parts.push(`<path d="M${-hw},0 H-5 M5,0 H${hw} M-5,-18 V18" stroke="${col}" stroke-width="2"/>`);
+            parts.push(`<line x1="5" y1="-9" x2="5" y2="9" stroke="${col}" stroke-width="4.2"/>`);
+          } else {
+            parts.push(`<path d="M${-hw},0 H-15 M15,0 H${hw} M-15,-18 V18 M5,-18 V18" stroke="${col}" stroke-width="2"/>`);
+            parts.push(`<path d="M-5,-9 V9 M15,-9 V9" stroke="${col}" stroke-width="4.2"/>`);
+            parts.push(`<line x1="-4" y1="0" x2="4" y2="0" stroke="${col}" stroke-width="1.6" stroke-dasharray="3,3"/>`);
+          }
+          if (o.showPolarity) {
+            parts.push(`<g transform="translate(-24,-14) rotate(${-(o.rot || 0)})">${svgText("+", 0, 0, { color: col, fontSize: 13, bold: true, autoItalic: false })}</g>`);
+            parts.push(`<g transform="translate(24,-14) rotate(${-(o.rot || 0)})">${svgText("−", 0, 0, { color: col, fontSize: 13, bold: true, autoItalic: false })}</g>`);
+          }
+          if (o.label) parts.push(svgText(o.label, 0, 29, { color: col, fontSize: 13 }));
+        } else if (o.type === "resistor" || o.type === "rheostat") {
+          const hw = (o.w || 80) / 2;
+          parts.push(`<path d="M${-hw},0 H-23 M23,0 H${hw}" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<rect x="-23" y="-9" width="46" height="18" fill="#ffffff" stroke="${col}" stroke-width="2"/>`);
+          if (o.type === "rheostat") {
+            parts.push(`<line x1="-20" y1="17" x2="20" y2="-17" stroke="${col}" stroke-width="1.8"/>`);
+            parts.push(svgArrow(20, -17, Math.atan2(-34, 40), 8, col, false));
+          }
+          if (o.label) parts.push(svgText(o.label, 0, -24, { color: col, fontSize: 14 }));
+        } else if (o.type === "potentiometer") {
+          const hw = (o.w || 80) / 2;
+          const side = o.flip ? 1 : -1;
+          parts.push(`<path d="M${-hw},0 H-23 M23,0 H${hw}" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<rect x="-23" y="-9" width="46" height="18" fill="#ffffff" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<line x1="0" y1="${side * 40}" x2="0" y2="${side * 9}" stroke="${col}" stroke-width="2"/>`);
+          parts.push(svgArrow(0, side * 9, side < 0 ? Math.PI / 2 : -Math.PI / 2, 9, col, true));
+          if (o.label) parts.push(svgText(o.label, 0, -side * 24, { color: col, fontSize: 14 }));
+        } else if (o.type === "bulb") {
+          const hw = (o.w || 80) / 2;
+          parts.push(`<path d="M${-hw},0 H-16 M16,0 H${hw}" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<circle cx="0" cy="0" r="16" fill="#ffffff" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<path d="M-16,0 H-7 A7,7 0 0 1 7,0 H16" fill="none" stroke="${col}" stroke-width="1.8"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, -27, { color: col, fontSize: 14 }));
+        } else if (o.type === "switch") {
+          const hw = (o.w || 80) / 2;
+          parts.push(`<rect x="-18" y="-16" width="36" height="24" fill="#ffffff"/>`);
+          parts.push(`<path d="M${-hw},0 H-14 M14,0 H${hw}" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<line x1="-11" y1="-1" x2="${o.closed ? 11 : 12}" y2="${o.closed ? -1 : -15}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`);
+          parts.push(`<circle cx="-14" cy="0" r="3.6" fill="#ffffff" stroke="${col}" stroke-width="2"/><circle cx="14" cy="0" r="3.6" fill="#ffffff" stroke="${col}" stroke-width="2"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, 20, { color: col, fontSize: 14 }));
+        } else if (o.type === "ammeter" || o.type === "voltmeter") {
+          const hw = (o.w || 80) / 2;
+          parts.push(`<path d="M${-hw},0 H-17 M17,0 H${hw}" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<circle cx="0" cy="0" r="17" fill="#ffffff" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<g transform="rotate(${-(o.rot || 0)})">${svgText(o.label || (o.type === "ammeter" ? "A" : "V"), 0, 1, { color: col, fontSize: 16, bold: true, autoItalic: false })}</g>`);
+          if (o.showPolarity) {
+            parts.push(`<g transform="translate(-26,-12) rotate(${-(o.rot || 0)})">${svgText("+", 0, 0, { color: col, fontSize: 13, bold: true, autoItalic: false })}</g>`);
+            parts.push(`<g transform="translate(26,-12) rotate(${-(o.rot || 0)})">${svgText("−", 0, 0, { color: col, fontSize: 13, bold: true, autoItalic: false })}</g>`);
+          }
+        } else if (o.type === "acSupply") {
+          const hw = (o.w || 80) / 2;
+          parts.push(`<rect x="-18" y="-14" width="36" height="28" fill="#ffffff"/>`);
+          parts.push(`<path d="M${-hw},0 H-14 M14,0 H${hw}" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<circle cx="-14" cy="0" r="3.6" fill="#ffffff" stroke="${col}" stroke-width="2"/><circle cx="14" cy="0" r="3.6" fill="#ffffff" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<path d="M-7,0 C-4,-7 -1,-7 0,0 C1,7 4,7 7,0" fill="none" stroke="${col}" stroke-width="1.8"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, -20, { color: col, fontSize: 13 }));
+        } else if (o.type === "fuse") {
+          const hw = (o.w || 80) / 2;
+          parts.push(`<rect x="-23" y="-9" width="46" height="18" fill="#ffffff" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<line x1="${-hw}" y1="0" x2="${hw}" y2="0" stroke="${col}" stroke-width="2"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, -22, { color: col, fontSize: 13 }));
+        } else if (o.type === "earth") {
+          parts.push(`<path d="M0,-20 V2 M-16,2 H16 M-10.5,9 H10.5 M-5,16 H5" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, 28, { color: col, fontSize: 13 }));
+        } else if (o.type === "transformer") {
+          parts.push(`<rect x="-24" y="-26" width="48" height="52" fill="#ffffff"/>`);
+          parts.push(`<path d="M-3.5,-24 V24 M3.5,-24 V24" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<path d="M-40,-20 H-16 A5,5 0 0 1 -16,-10 A5,5 0 0 1 -16,0 A5,5 0 0 1 -16,10 A5,5 0 0 1 -16,20 H-40" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`);
+          parts.push(`<path d="M40,-20 H16 A5,5 0 0 0 16,-10 A5,5 0 0 0 16,0 A5,5 0 0 0 16,10 A5,5 0 0 0 16,20 H40" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, -35, { color: col, fontSize: 13 }));
+        } else if (o.type === "junction") {
+          parts.push(`<circle cx="0" cy="0" r="${o.hollow ? 4.5 : 4.2}" fill="${o.hollow ? "#ffffff" : col}" stroke="${col}" stroke-width="2"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, -16, { color: col, fontSize: 14 }));
+        } else if (o.type === "barMagnet") {
+          const w = o.w || 120, h = o.h || 36;
+          const leftPole = o.flip ? "S" : "N", rightPole = o.flip ? "N" : "S";
+          const fs = Math.min(18, Math.max(12, Math.round(h * 0.48)));
+          parts.push(`<rect x="${-w / 2}" y="${-h / 2}" width="${w / 2}" height="${h}" fill="${leftPole === "N" ? "#e2e8f0" : "#ffffff"}"/>`);
+          parts.push(`<rect x="0" y="${-h / 2}" width="${w / 2}" height="${h}" fill="${rightPole === "N" ? "#e2e8f0" : "#ffffff"}"/>`);
+          parts.push(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="none" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<line x1="0" y1="${-h / 2}" x2="0" y2="${h / 2}" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<g transform="translate(${(-w / 4).toFixed(1)},0) rotate(${-(o.rot || 0)})">${svgText(leftPole, 0, 1, { color: col, fontSize: fs, bold: true, autoItalic: false })}</g>`);
+          parts.push(`<g transform="translate(${(w / 4).toFixed(1)},0) rotate(${-(o.rot || 0)})">${svgText(rightPole, 0, 1, { color: col, fontSize: fs, bold: true, autoItalic: false })}</g>`);
+          if (o.label) parts.push(svgText(o.label, 0, -h / 2 - 14, { color: col, fontSize: 13 }));
+        } else if (o.type === "compass") {
+          const r = o.r || 18;
+          parts.push(`<circle cx="0" cy="0" r="${r}" fill="#ffffff" stroke="${col}" stroke-width="2"/>`);
+          parts.push(`<line x1="${(-r * 0.62).toFixed(1)}" y1="0" x2="${(r * 0.45).toFixed(1)}" y2="0" stroke="${col}" stroke-width="1.9" stroke-linecap="round"/>`);
+          parts.push(svgArrow(r * 0.68, 0, 0, 10, col, true));
+          if (o.label) parts.push(`<g transform="translate(0,${r + 15}) rotate(${-(o.rot || 0)})">${svgText(o.label, 0, 0, { color: col, fontSize: 13 })}</g>`);
+        } else if (o.type === "bfieldIn" || o.type === "bfieldOut") {
+          const w = o.w || 180, h = o.h || 140, sp = clamp(o.spacing || 36, 22, 60);
+          parts.push(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="none" stroke="rgba(148,163,184,0.55)" stroke-dasharray="4,4"/>`);
+          const cols = Math.max(2, Math.floor((w - 16) / sp) + 1);
+          const rows = Math.max(2, Math.floor((h - 16) / sp) + 1);
+          const ox = -((cols - 1) * sp) / 2, oy = -((rows - 1) * sp) / 2;
+          for (let r = 0; r < rows; r++) {
+            for (let k = 0; k < cols; k++) {
+              const sx = ox + k * sp, sy = oy + r * sp;
+              if (o.type === "bfieldIn") {
+                parts.push(`<path d="M${sx - 5},${sy - 5} L${sx + 5},${sy + 5} M${sx + 5},${sy - 5} L${sx - 5},${sy + 5}" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>`);
+              } else {
+                parts.push(`<circle cx="${sx}" cy="${sy}" r="3.2" fill="${col}"/>`);
+              }
+            }
+          }
+          if (o.label) parts.push(svgText(o.label, w / 2 - 12, -h / 2 - 14, { color: col, fontSize: 15, bold: true }));
+        } else if (o.type === "fieldLines") {
+          const w = o.w || 180, h = o.h || 120, n = clamp(o.count || 4, 2, 8);
+          for (let i = 0; i < n; i++) {
+            const ly = n === 1 ? 0 : -h / 2 + (h * i) / (n - 1);
+            parts.push(`<line x1="${-w / 2}" y1="${ly}" x2="${w / 2}" y2="${ly}" stroke="${col}" stroke-width="1.6"/>`);
+            parts.push(svgArrow(w / 2, ly, 0, 9, col, false));
+          }
+          if (o.label) parts.push(svgText(o.label, w / 2 + 18, 0, { color: col, fontSize: 15, bold: true }));
+        } else if (o.type === "block") {
+          const w = o.w || 80, h = o.h || 52;
+          parts.push(`<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="#f1f5f9" stroke="${col}" stroke-width="2"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, 1, { color: col, fontSize: 15 }));
+        } else if (o.type === "incline") {
+          const w = o.w || 220, h = o.h || 120, dir = o.flip ? -1 : 1;
+          const pts = dir > 0 ? `${-w / 2},${h / 2} ${w / 2},${h / 2} ${w / 2},${-h / 2}` : `${w / 2},${h / 2} ${-w / 2},${h / 2} ${-w / 2},${-h / 2}`;
+          parts.push(`<polygon points="${pts}" fill="#f8fafc" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`);
+          if (o.label) parts.push(svgText(o.label, dir > 0 ? -w / 2 + 44 : w / 2 - 44, h / 2 - 12, { color: col, fontSize: 14, italic: true }));
+        } else if (o.type === "particle") {
+          const r = o.r || 16;
+          parts.push(`<circle cx="0" cy="0" r="${r}" fill="${o.solid ? col : "#ffffff"}" stroke="${col}" stroke-width="2"/>`);
+          if (o.label) parts.push(svgText(o.label, 0, 1, { color: o.solid ? "#ffffff" : col, fontSize: Math.max(12, Math.round(r * 0.85)), bold: true }));
+        } else if (o.type === "pulley") {
+          const r = o.r || 22;
+          parts.push(`<circle cx="0" cy="0" r="${r}" fill="#f8fafc" stroke="${col}" stroke-width="2"/><circle cx="0" cy="0" r="4" fill="${col}"/><line x1="0" y1="0" x2="0" y2="${-r - 12}" stroke="${col}" stroke-width="2"/>`);
+        } else if (o.type === "pivot") {
+          const w = o.w || 32, h = o.h || 28;
+          parts.push(`<polygon points="0,${-h / 2} ${w / 2},${h / 2} ${-w / 2},${h / 2}" fill="#e2e8f0" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`);
+        } else if (o.type === "arcArrow") {
+          const r = o.r || 48, sweepDeg = clamp(o.sweep || 270, 45, 360);
+          const sweepRad = (sweepDeg * Math.PI) / 180, startA = -Math.PI / 2, ccw = Boolean(o.ccw);
+          const endA = ccw ? startA - sweepRad : startA + sweepRad;
+          const dash = o.dashed ? ` stroke-dasharray="7,5"` : "";
+          if (sweepDeg >= 360) {
+            parts.push(`<circle cx="0" cy="0" r="${r}" fill="none" stroke="${col}" stroke-width="2.2"${dash}/>`);
+          } else {
+            const ex = (Math.cos(endA) * r).toFixed(1), ey = (Math.sin(endA) * r).toFixed(1);
+            const largeArc = sweepDeg > 180 ? 1 : 0, sweepFlag = ccw ? 0 : 1;
+            parts.push(`<path d="M0,${-r} A${r},${r} 0 ${largeArc} ${sweepFlag} ${ex},${ey}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round"${dash}/>`);
+          }
+          const tipA = sweepDeg >= 360 ? -Math.PI / 2 : endA;
+          const tanA = ccw ? tipA - Math.PI / 2 : tipA + Math.PI / 2;
+          parts.push(svgArrow(Math.cos(tipA) * r, Math.sin(tipA) * r, tanA, 11, col, true));
+          if (o.label) parts.push(`<g transform="translate(0,${-r - 16}) rotate(${-(o.rot || 0)})">${svgText(o.label, 0, 0, { color: col, fontSize: 14, bold: true })}</g>`);
+        } else if (o.type === "wavefront") {
+          const w = o.w || 140, h = o.h || 110, n = clamp(o.count || 5, 2, 10);
+          for (let i = 0; i < n; i++) {
+            const lx = n === 1 ? 0 : -w / 2 + (w * i) / (n - 1);
+            parts.push(`<line x1="${lx.toFixed(1)}" y1="${-h / 2}" x2="${lx.toFixed(1)}" y2="${h / 2}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`);
+          }
+          if (o.showRay !== false) {
+            parts.push(`<line x1="${-w / 2 - 14}" y1="0" x2="${w / 2 + 22}" y2="0" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>`);
+            parts.push(svgArrow(w / 2 + 22, 0, 0, 11, col, true));
+          }
+          if (o.label) parts.push(`<g transform="translate(0,${-h / 2 - 22}) rotate(${-(o.rot || 0)})">${svgText(o.label, 0, 0, { color: col, fontSize: 14 })}</g>`);
+        } else if (o.type === "coordAxes") {
+          const w = o.w || 220, h = o.h || 160;
+          const ox = -w / 2 + 22, oy = h / 2 - 22;
+          parts.push(`<path d="M${ox},${oy + 12} V${-h / 2} M${ox - 12},${oy} H${w / 2}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`);
+          parts.push(svgArrow(ox, -h / 2, -Math.PI / 2, 10, col, true));
+          parts.push(svgArrow(w / 2, oy, 0, 10, col, true));
+          parts.push(svgText("0", ox - 11, oy + 12, { color: col, fontSize: 13, autoItalic: false }));
+          if (o.label) parts.push(svgText(o.label, ox, -h / 2 - 16, { color: col, fontSize: 15 }));
+          if (o.xLabel) parts.push(svgText(o.xLabel, w / 2 + 10, oy, { color: col, fontSize: 15, align: "left" }));
+        } else if (o.type === "text") {
+          parts.push(svgText(o.text || "標籤", 0, 0, { color: col, fontSize: o.fontSize || 16, italic: Boolean(o.italic), bold: Boolean(o.bold), autoItalic: false }));
+        }
+        parts.push(`</g>`);
+      }
+    }
+
+    parts.push(`</svg>`);
+    return parts.join("");
+  }
+
+  // ---------- 頂部元件列與分類渲染 ----------
+  function renderPalette() {
+    const bar = document.getElementById("paletteBar");
+    bar.innerHTML = "";
+    const items = CATALOG[state.category] || [];
+    items.forEach(item => {
+      const active = state.tool === item.type;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.tool = item.type;
+      btn.title = item.hint;
+      btn.className = "shrink-0 min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 " + (
+        active
+          ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300"
+      );
+      btn.innerHTML = `<span class="text-sm leading-none">${item.icon}</span><span>${item.name}</span>`;
+      btn.addEventListener("click", () => selectTool(item.type, item.hint));
+      bar.appendChild(btn);
+    });
+
+    // 同步選取工具按鈕高亮
+    const selBtn = document.getElementById("btnSelectTool");
+    const isSel = state.tool === "select";
+    selBtn.className = "min-h-[36px] px-3 py-1 rounded-xl text-xs font-extrabold border transition flex items-center gap-1 " + (
+      isSel
+        ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+    );
+  }
+
+  function selectTool(tool, hint = "") {
+    state.tool = tool;
+    if (tool !== "select") state.selectedId = null;
+    canvas.style.cursor = tool === "select" ? "default" : "crosshair";
+    const badge = document.getElementById("modeHintBadge");
+    if (tool === "select") {
+      badge.textContent = "👆 選取模式：點選物件可拖曳移動，拉動藍白圓點可任意伸縮或旋轉角度";
+    } else if (hint) {
+      badge.textContent = `✏️ ${hint}`;
+    }
+    renderPalette();
+    renderProps();
+    render();
+  }
+
+  // ---------- 情境屬性欄（支援手機與桌面快速調整） ----------
+  function renderProps() {
+    const wrap = document.getElementById("propContent");
+    const o = getSelected();
+
+    if (!o) {
+      wrap.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold text-slate-700">📌 快速操作提示</h2>
+            <span class="text-[11px] font-mono text-slate-400">${state.objs.length} 個物件</span>
+          </div>
+          <ul class="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
+            <li><b>平面鏡／光線／力箭頭／導線</b>：在畫布上按住拖曳即可自由定方向與長度，放開後仍可拉動兩端圓點微調。</li>
+            <li><b>透鏡／電阻／燈泡／方塊</b>：點一下畫布放置，再點選物件即可旋轉、改標籤或反轉陰影面。</li>
+            <li><b>手機操作</b>：單指直接畫圖、點選及拖曳；點上方「📋 DSE 範本」可一鍵載入標準試題圖再修改。</li>
+          </ul>
+          <div class="pt-1 border-t border-slate-100 flex flex-wrap gap-1.5">
+            <button id="propQuickMirror" type="button" class="px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 text-xs font-bold">🪞 載入平面鏡範本</button>
+            <button id="propQuickLens" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold">🔍 載入凸透鏡範本</button>
+            <button id="propQuickCircuit" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold">⚡ 載入電路範本</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("propQuickMirror").addEventListener("click", () => loadTemplate("planeMirror"));
+      document.getElementById("propQuickLens").addEventListener("click", () => loadTemplate("convexLens"));
+      document.getElementById("propQuickCircuit").addEventListener("click", () => loadTemplate("circuitSeriesParallel"));
+      return;
+    }
+
+    const labelVal = o.type === "text" ? (o.text || "") : (o.label || "");
+    const hasFlip = ["mirror", "surface", "incline", "barMagnet", "eye", "potentiometer"].includes(o.type);
+    const flipLabel = {
+      incline: "斜面方向",
+      barMagnet: "N / S 磁極",
+      eye: "觀看方向",
+      potentiometer: "滑片上下方向"
+    }[o.type] || "陰影背面";
+    const hasRotate = !LINE_TYPES.has(o.type) && o.type !== "junction";
+    const hasDashed = o.type === "ray" || o.type === "optObj" || o.type === "arcArrow";
+    const hasPolarity = ["ammeter", "voltmeter", "cell", "battery"].includes(o.type);
+
+    const colors = [
+      { v: "#0f172a", n: "考卷黑" },
+      { v: "#dc2626", n: "重點紅" },
+      { v: "#1d4ed8", n: "解析藍" },
+      { v: "#047857", n: "輔助綠" },
+      { v: "#475569", n: "輔助灰" }
+    ];
+
+    wrap.innerHTML = `
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <span class="text-xs font-extrabold text-indigo-700">🎯 編輯已選取物件</span>
+        <div class="flex items-center gap-1">
+          <button id="pDup" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">📋 複製</button>
+          <button id="pDel" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">🗑️ 刪除</button>
+        </div>
+      </div>
+
+      <!-- 標籤／文字內容 + 物理快捷符號 -->
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-bold text-slate-600">${o.type === "text" ? "文字內容" : (o.type === "coordAxes" ? "縱軸 (y 軸) 標籤" : "物理標籤（可留空）")}</label>
+        <input id="pLabelIn" type="text" value="${escHtml(labelVal)}" placeholder="${o.type === "coordAxes" ? "例如：v / m s⁻¹、I / A" : "例如：F、W、R、θ、10 Ω"}"
+               class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+        ${o.type === "coordAxes" ? `
+          <label class="block text-[11px] font-bold text-slate-600 pt-1">橫軸 (x 軸) 標籤</label>
+          <input id="pXLabelIn" type="text" value="${escHtml(o.xLabel || "")}" placeholder="例如：t / s、V / V"
+                 class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+        ` : ""}
+        <div class="flex flex-wrap gap-1">
+          ${QUICK_SYMBOLS.map(s => `<button type="button" data-sym="${escHtml(s)}" class="sym-btn px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-100 text-[11px] font-bold text-slate-700">${escHtml(s)}</button>`).join("")}
+        </div>
+      </div>
+
+      <!-- 顏色選擇 -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-600">線條／文字顏色</span>
+        <div class="flex items-center gap-1.5">
+          ${colors.map(c => `<button type="button" data-col="${c.v}" title="${c.n}" class="col-btn w-6 h-6 rounded-full border border-slate-300 ${o.color === c.v ? "ring-2 ring-offset-1 ring-indigo-600" : ""}" style="background:${c.v}"></button>`).join("")}
+        </div>
+      </div>
+
+      <!-- 專用功能開關 -->
+      <div class="flex flex-wrap gap-1.5">
+        ${hasFlip ? `<button id="pFlip" type="button" class="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-300 text-violet-800 text-xs font-extrabold">⇄ 反轉${flipLabel}</button>` : ""}
+        ${hasPolarity ? `<button id="pPolarityToggle" type="button" class="px-3 py-1.5 rounded-xl border ${o.showPolarity ? "border-emerald-500 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-slate-50 text-slate-700"} text-xs font-bold">${o.showPolarity ? "± 極性標示：顯示 (+ / −)" : "± 極性標示：隱藏"}</button>` : ""}
+        ${hasRotate ? `
+          <button id="pRotL" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">↺ -90°</button>
+          <button id="pRotR" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">↻ +90°</button>
+          <button id="pRot15" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">↻ +15°</button>
+        ` : ""}
+        ${hasDashed ? `<button id="pDashed" type="button" class="px-3 py-1.5 rounded-xl border ${o.dashed ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-slate-50 text-slate-700"} text-xs font-bold">${o.dashed ? "┄ 目前：虛線" : "━ 目前：實線"}</button>` : ""}
+        ${o.type === "ray" ? `
+          <select id="pArrowPos" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+            <option value="mid" ${o.arrowPos === "mid" ? "selected" : ""}>箭頭：中點（DSE 標準）</option>
+            <option value="end" ${o.arrowPos === "end" ? "selected" : ""}>箭頭：末端</option>
+            <option value="none" ${o.arrowPos === "none" ? "selected" : ""}>無箭頭</option>
+          </select>
+        ` : ""}
+        ${o.type === "arcArrow" ? `
+          <select id="pArcSweep" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+            <option value="90" ${(o.sweep || 270) === 90 ? "selected" : ""}>弧度：90°（偏轉弧）</option>
+            <option value="180" ${(o.sweep || 270) === 180 ? "selected" : ""}>弧度：180°（半圓）</option>
+            <option value="270" ${(o.sweep || 270) === 270 ? "selected" : ""}>弧度：270°（渦電流／轉動）</option>
+            <option value="360" ${(o.sweep || 270) === 360 ? "selected" : ""}>弧度：360°（完整圓）</option>
+          </select>
+          <button id="pArcCcw" type="button" class="px-3 py-1.5 rounded-xl border ${o.ccw ? "border-sky-500 bg-sky-50 text-sky-800" : "border-slate-300 bg-slate-50 text-slate-700"} text-xs font-bold">${o.ccw ? "↺ 方向：逆時針" : "↻ 方向：順時針"}</button>
+        ` : ""}
+        ${o.type === "wavefront" ? `
+          <select id="pWfCount" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+            ${[3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${(o.count || 5) === n ? "selected" : ""}>${n} 條波前</option>`).join("")}
+          </select>
+          <button id="pWfRayToggle" type="button" class="px-3 py-1.5 rounded-xl border ${o.showRay !== false ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-slate-300 bg-slate-50 text-slate-700"} text-xs font-bold">${o.showRay !== false ? "→ 傳播箭頭：開" : "→ 傳播箭頭：關"}</button>
+        ` : ""}
+        ${o.type === "switch" ? `<button id="pSwitchToggle" type="button" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold">${o.closed ? "狀態：已閉合（點此斷開）" : "狀態：已斷開（點此閉合）"}</button>` : ""}
+        ${o.type === "axis" ? `<button id="pFociToggle" type="button" class="px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-900 text-xs font-bold">${o.showFoci ? "焦點 F / F′：顯示" : "焦點 F / F′：隱藏"}</button>` : ""}
+        ${o.type === "normal" ? `<button id="pRightAngToggle" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-xs font-bold">${o.showRightAngle ? "90° 標記：開" : "90° 標記：關"}</button>` : ""}
+        ${o.type === "junction" ? `<button id="pHollowToggle" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-xs font-bold">${o.hollow ? "樣式：空心端點 ○" : "樣式：實心節點 •"}</button>` : ""}
+        ${o.type === "particle" ? `<button id="pSolidToggle" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-xs font-bold">${o.solid ? "樣式：實心球" : "樣式：白底球"}</button>` : ""}
+        ${o.type === "wave" ? `
+          <button id="pStandingToggle" type="button" class="px-3 py-1.5 rounded-xl border ${o.standing ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-slate-300 bg-slate-50 text-slate-700"} text-xs font-bold">${o.standing ? "駐波雙包絡：開" : "駐波雙包絡：關"}</button>
+          <select id="pWaveCycles" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+            ${[0.5, 1, 1.5, 2, 2.5, 3].map(n => `<option value="${n}" ${o.cycles === n ? "selected" : ""}>${n} 個波長</option>`).join("")}
+          </select>
+        ` : ""}
+        ${o.type === "text" ? `
+          <select id="pFontSize" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+            ${[12, 14, 16, 18, 22, 26].map(s => `<option value="${s}" ${(o.fontSize || 16) === s ? "selected" : ""}>字級 ${s}px</option>`).join("")}
+          </select>
+          <button id="pItalic" type="button" class="px-2.5 py-1.5 rounded-xl border ${o.italic ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-slate-300 bg-slate-50"} text-xs font-bold italic">I 斜體</button>
+          <button id="pBold" type="button" class="px-2.5 py-1.5 rounded-xl border ${o.bold ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-slate-300 bg-slate-50"} text-xs font-extrabold">B 粗體</button>
+        ` : ""}
+      </div>
+
+      ${o.type === "axis" && o.showFoci ? `
+        <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600">
+          <span>焦距刻度距離</span>
+          <input id="pFocalDist" type="range" min="40" max="240" step="10" value="${o.focalDist || 120}" class="w-36 accent-indigo-600">
+          <span id="pFocalDistVal" class="font-mono text-indigo-700">${o.focalDist || 120}</span>
+        </label>
+      ` : ""}
+
+      ${hasRotate ? `
+        <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600">
+          <span>精細角度</span>
+          <input id="pRotSlider" type="range" min="-180" max="180" step="5" value="${o.rot || 0}" class="w-36 accent-indigo-600">
+          <span id="pRotVal" class="font-mono text-indigo-700">${o.rot || 0}°</span>
+        </label>
+      ` : ""}
+    `;
+
+    // 綁定屬性事件
+    document.getElementById("pDup").addEventListener("click", duplicateSelected);
+    document.getElementById("pDel").addEventListener("click", deleteSelected);
+
+    const lblIn = document.getElementById("pLabelIn");
+    lblIn.addEventListener("input", () => {
+      if (o.type === "text") o.text = lblIn.value;
+      else o.label = lblIn.value;
+      render();
+    });
+    lblIn.addEventListener("change", pushHistory);
+
+    const xLblIn = document.getElementById("pXLabelIn");
+    if (xLblIn) {
+      xLblIn.addEventListener("input", () => { o.xLabel = xLblIn.value; render(); });
+      xLblIn.addEventListener("change", pushHistory);
+    }
+
+    wrap.querySelectorAll(".sym-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        lblIn.value += btn.dataset.sym;
+        if (o.type === "text") o.text = lblIn.value;
+        else o.label = lblIn.value;
+        pushHistory();
+        render();
+        lblIn.focus();
+      });
+    });
+
+    wrap.querySelectorAll(".col-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        o.color = btn.dataset.col;
+        pushHistory();
+        render();
+        renderProps();
+      });
+    });
+
+    const bindClick = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", () => { fn(); pushHistory(); render(); renderProps(); });
+    };
+
+    bindClick("pFlip", () => { o.flip = !o.flip; });
+    bindClick("pPolarityToggle", () => { o.showPolarity = !o.showPolarity; });
+    bindClick("pRotL", () => { o.rot = ((o.rot || 0) - 90 + 540) % 360 - 180; });
+    bindClick("pRotR", () => { o.rot = ((o.rot || 0) + 90 + 540) % 360 - 180; });
+    bindClick("pRot15", () => { o.rot = ((o.rot || 0) + 15 + 540) % 360 - 180; });
+    bindClick("pDashed", () => { o.dashed = !o.dashed; });
+    bindClick("pArcCcw", () => { o.ccw = !o.ccw; });
+    bindClick("pWfRayToggle", () => { o.showRay = o.showRay === false; });
+    bindClick("pSwitchToggle", () => { o.closed = !o.closed; });
+    bindClick("pFociToggle", () => { o.showFoci = !o.showFoci; });
+    bindClick("pRightAngToggle", () => { o.showRightAngle = !o.showRightAngle; });
+    bindClick("pHollowToggle", () => { o.hollow = !o.hollow; });
+    bindClick("pSolidToggle", () => { o.solid = !o.solid; });
+    bindClick("pStandingToggle", () => { o.standing = !o.standing; });
+    bindClick("pItalic", () => { o.italic = !o.italic; });
+    bindClick("pBold", () => { o.bold = !o.bold; });
+
+    const arrSel = document.getElementById("pArrowPos");
+    if (arrSel) arrSel.addEventListener("change", () => { o.arrowPos = arrSel.value; pushHistory(); render(); });
+
+    const arcSel = document.getElementById("pArcSweep");
+    if (arcSel) arcSel.addEventListener("change", () => { o.sweep = parseInt(arcSel.value, 10); pushHistory(); render(); });
+
+    const wfSel = document.getElementById("pWfCount");
+    if (wfSel) wfSel.addEventListener("change", () => { o.count = parseInt(wfSel.value, 10); pushHistory(); render(); });
+
+    const cycSel = document.getElementById("pWaveCycles");
+    if (cycSel) cycSel.addEventListener("change", () => { o.cycles = parseFloat(cycSel.value); pushHistory(); render(); });
+
+    const fsSel = document.getElementById("pFontSize");
+    if (fsSel) fsSel.addEventListener("change", () => { o.fontSize = parseInt(fsSel.value, 10); pushHistory(); render(); });
+
+    const fdSlider = document.getElementById("pFocalDist");
+    if (fdSlider) {
+      fdSlider.addEventListener("input", () => {
+        o.focalDist = parseInt(fdSlider.value, 10);
+        document.getElementById("pFocalDistVal").textContent = o.focalDist;
+        render();
+      });
+      fdSlider.addEventListener("change", pushHistory);
+    }
+
+    const rotSlider = document.getElementById("pRotSlider");
+    if (rotSlider) {
+      rotSlider.addEventListener("input", () => {
+        o.rot = parseInt(rotSlider.value, 10);
+        document.getElementById("pRotVal").textContent = `${o.rot}°`;
+        render();
+      });
+      rotSlider.addEventListener("change", pushHistory);
+    }
+  }
+
+  function duplicateSelected() {
+    const o = getSelected();
+    if (!o) return;
+    const copy = JSON.parse(JSON.stringify(o));
+    copy.id = uid();
+    if (LINE_TYPES.has(copy.type)) {
+      copy.x1 = clamp(copy.x1 + 20, 0, CANVAS_W);
+      copy.y1 = clamp(copy.y1 + 20, 0, CANVAS_H);
+      copy.x2 = clamp(copy.x2 + 20, 0, CANVAS_W);
+      copy.y2 = clamp(copy.y2 + 20, 0, CANVAS_H);
+    } else {
+      copy.x = clamp(copy.x + 20, 20, CANVAS_W - 20);
+      copy.y = clamp(copy.y + 20, 20, CANVAS_H - 20);
+    }
+    state.objs.push(copy);
+    state.selectedId = copy.id;
+    pushHistory();
+    render();
+    renderProps();
+  }
+
+  function deleteSelected() {
+    if (!state.selectedId) return;
+    state.objs = state.objs.filter(o => o.id !== state.selectedId);
+    state.selectedId = null;
+    pushHistory();
+    render();
+    renderProps();
+  }
+
+  // ---------- 統一 Pointer Events 互動（手機單指 / iPad 筆 / 滑鼠流暢共用） ----------
+  canvas.addEventListener("pointerdown", e => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    const pos = getCanvasPos(e);
+
+    // 1. 若目前已有選取物件，優先檢查是否點中其端點或縮放控點
+    const curSel = getSelected();
+    if (curSel) {
+      const h = hitTestHandles(curSel, pos.x, pos.y);
+      if (h) {
+        state.drag = { mode: h, startX: pos.x, startY: pos.y, orig: JSON.parse(JSON.stringify(curSel)) };
+        return;
+      }
+    }
+
+    // 2. 選取模式：點中物件即可選取並拖曳移動
+    if (state.tool === "select") {
+      let hit = null;
+      for (let i = state.objs.length - 1; i >= 0; i--) {
+        if (hitTestObj(state.objs[i], pos.x, pos.y)) { hit = state.objs[i]; break; }
+      }
+      if (hit) {
+        state.selectedId = hit.id;
+        state.drag = { mode: "move", startX: pos.x, startY: pos.y, orig: JSON.parse(JSON.stringify(hit)) };
+        renderProps();
+        render();
+      } else {
+        state.selectedId = null;
+        renderProps();
+        render();
+      }
+      return;
+    }
+
+    // 3. 線段類工具：開始按住拖曳繪製（如僅輕點放開則自動給予預設標準長度）
+    const sx = snapVal(pos.x), sy = snapVal(pos.y);
+    if (LINE_TYPES.has(state.tool)) {
+      const draft = createLineObject(state.tool, sx, sy, sx, sy);
+      state.drag = { mode: "draw", startX: sx, startY: sy, draft };
+      render();
+      return;
+    }
+
+    // 4. 中心元件類工具：點擊即放置並進入即時拖曳（方便手機按住微調位置）
+    const obj = createPointObject(state.tool, sx, sy);
+    state.objs.push(obj);
+    state.selectedId = obj.id;
+    state.drag = { mode: "move", startX: pos.x, startY: pos.y, orig: JSON.parse(JSON.stringify(obj)), newlyPlaced: true };
+    pushHistory();
+    renderProps();
+    render();
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (!state.drag) return;
+    e.preventDefault();
+    const pos = getCanvasPos(e);
+    const d = state.drag;
+
+    if (d.mode === "draw" && d.draft) {
+      const ortho = d.draft.type === "wire" || d.draft.type === "axis" || d.draft.type === "optObj";
+      const end = snapEndpoint(d.draft.x1, d.draft.y1, pos.x, pos.y, ortho);
+      d.draft.x2 = end.x;
+      d.draft.y2 = end.y;
+      render();
+      return;
+    }
+
+    const o = getSelected();
+    if (!o) return;
+
+    if (d.mode === "move") {
+      const dx = pos.x - d.startX;
+      const dy = pos.y - d.startY;
+      if (LINE_TYPES.has(o.type)) {
+        const nx1 = snapVal(d.orig.x1 + dx);
+        const ny1 = snapVal(d.orig.y1 + dy);
+        const sdx = nx1 - d.orig.x1;
+        const sdy = ny1 - d.orig.y1;
+        o.x1 = clamp(d.orig.x1 + sdx, 0, CANVAS_W);
+        o.y1 = clamp(d.orig.y1 + sdy, 0, CANVAS_H);
+        o.x2 = clamp(d.orig.x2 + sdx, 0, CANVAS_W);
+        o.y2 = clamp(d.orig.y2 + sdy, 0, CANVAS_H);
+      } else {
+        o.x = clamp(snapVal(d.orig.x + dx), 10, CANVAS_W - 10);
+        o.y = clamp(snapVal(d.orig.y + dy), 10, CANVAS_H - 10);
+      }
+      render();
+    } else if (d.mode === "p1" || d.mode === "p2") {
+      const ortho = o.type === "wire" || o.type === "axis" || o.type === "optObj";
+      const anchorX = d.mode === "p1" ? o.x2 : o.x1;
+      const anchorY = d.mode === "p1" ? o.y2 : o.y1;
+      const pt = snapEndpoint(anchorX, anchorY, pos.x, pos.y, ortho);
+      if (d.mode === "p1") { o.x1 = pt.x; o.y1 = pt.y; }
+      else { o.x2 = pt.x; o.y2 = pt.y; }
+      render();
+    } else if (d.mode === "resize") {
+      const rad = -((o.rot || 0) * Math.PI) / 180;
+      const dx = pos.x - o.x, dy = pos.y - o.y;
+      const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+      const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+      if (o.type === "convexLens" || o.type === "concaveLens") {
+        o.h = clamp(snapVal(Math.abs(ly) * 2), 60, 420);
+      } else if (o.type === "particle") {
+        o.r = clamp(Math.round(Math.hypot(lx, ly)), 8, 60);
+      } else if (o.type === "arcArrow") {
+        o.r = clamp(Math.round(Math.hypot(lx, ly)), 18, 180);
+      } else {
+        o.w = clamp(snapVal(Math.abs(lx) * 2), 40, 520);
+        o.h = clamp(snapVal(Math.abs(ly) * 2), 30, 380);
+      }
+      render();
+    }
+  });
+
+  function finishPointer(e) {
+    if (!state.drag) return;
+    try { canvas.releasePointerCapture(e.pointerId); } catch {}
+    const d = state.drag;
+    state.drag = null;
+
+    if (d.mode === "draw" && d.draft) {
+      const len = Math.hypot(d.draft.x2 - d.draft.x1, d.draft.y2 - d.draft.y1);
+      // 若手機輕點未拖曳，自動給出清晰標準預設長度
+      if (len < 16) {
+        if (d.draft.type === "mirror" || d.draft.type === "normal" || d.draft.type === "optObj") {
+          d.draft.y1 = clamp(d.draft.y1 + 60, 20, CANVAS_H - 20);
+          d.draft.y2 = clamp(d.draft.y1 - 120, 20, CANVAS_H - 20);
+        } else if (d.draft.type === "axis") {
+          d.draft.x1 = clamp(d.draft.x1 - 180, 20, CANVAS_W - 20);
+          d.draft.x2 = clamp(d.draft.x1 + 360, 20, CANVAS_W - 20);
+        } else {
+          d.draft.x2 = clamp(d.draft.x1 + 120, 20, CANVAS_W - 20);
+        }
+      }
+      state.objs.push(d.draft);
+      state.selectedId = d.draft.id;
+      pushHistory();
+      renderProps();
+      render();
+      return;
+    }
+
+    if (d.mode === "move" || d.mode === "p1" || d.mode === "p2" || d.mode === "resize") {
+      if (d.newlyPlaced) {
+        // 剛放置時已 pushHistory，若有拖移則更新最新歷史
+        state.history[state.historyIdx] = JSON.stringify(state.objs);
+      } else {
+        pushHistory();
+      }
+      render();
+    }
+  }
+
+  canvas.addEventListener("pointerup", finishPointer);
+  canvas.addEventListener("pointercancel", finishPointer);
+
+  // ---------- HKDSE 標準試題範本 ----------
+  function loadTemplate(name) {
+    state.selectedId = null;
+    if (name === "planeMirror") {
+      state.gridMode = "simple";
+      state.objs = [
+        { ...createLineObject("mirror", 420, 80, 420, 460), flip: true, label: "平面鏡" },
+        { ...createLineObject("normal", 420, 270, 280, 270), label: "法線" },
+        { ...createLineObject("optObj", 240, 320, 240, 220), color: "#1d4ed8", label: "O (物體)" },
+        { ...createLineObject("optObj", 600, 320, 600, 220), dashed: true, color: "#1d4ed8", label: "I (虛像)" },
+        // 光線 A：由 O 射向鏡面 (420,270) 並反射，虛延伸線交於虛像頂端 I (600,220)
+        { ...createLineObject("ray", 240, 220, 420, 270), color: "#dc2626" },
+        { ...createLineObject("ray", 420, 270, 240, 320), color: "#dc2626" },
+        { ...createLineObject("ray", 420, 270, 600, 220), dashed: true, arrowPos: "none", color: "#dc2626" },
+        // 光線 B：由 O 射向鏡面 (420,330) 並反射，虛延伸線同樣交於 I (600,220)
+        { ...createLineObject("ray", 240, 220, 420, 330), color: "#0f172a" },
+        { ...createLineObject("ray", 420, 330, 240, 440), color: "#0f172a" },
+        { ...createLineObject("ray", 420, 330, 600, 220), dashed: true, arrowPos: "none", color: "#475569" }
+      ];
+    } else if (name === "convexLens") {
+      state.gridMode = "dse";
+      state.objs = [
+        { ...createLineObject("axis", 80, 300, 760, 300), showFoci: true, focalDist: 100, label: "主軸" },
+        { ...createPointObject("convexLens", 420, 300), h: 240, label: "L" },
+        { ...createLineObject("optObj", 260, 300, 260, 200), color: "#1d4ed8", label: "O" },
+        { ...createLineObject("optObj", 687, 300, 687, 467), color: "#1d4ed8", label: "I" },
+        // 光線 1：平行主軸 → 過右焦點 F' (520,300) → 達像頂 (687,467)
+        { ...createLineObject("ray", 260, 200, 420, 200), color: "#dc2626" },
+        { ...createLineObject("ray", 420, 200, 687, 467), color: "#dc2626" },
+        // 光線 2：過光心 (420,300) 不偏折
+        { ...createLineObject("ray", 260, 200, 687, 467), color: "#dc2626" }
+      ];
+    } else if (name === "concaveLens") {
+      // 2019 1B Q6 風格：凹透鏡 f = -100, u = 200 → v = -66.7, h_o = 120 → h_i = 40 正立縮小虛像
+      state.gridMode = "dse";
+      state.objs = [
+        { ...createLineObject("axis", 80, 320, 760, 320), showFoci: true, focalDist: 100, label: "主軸" },
+        { ...createPointObject("concaveLens", 420, 320), h: 280, label: "L" },
+        { ...createLineObject("optObj", 220, 320, 220, 200), color: "#1d4ed8", label: "O" },
+        { ...createLineObject("optObj", 353, 320, 353, 280), dashed: true, color: "#1d4ed8", label: "I" },
+        // 光線 1：平行主軸 → 發散彷彿由左焦點 F (320,320) 射出（附虛延伸線）
+        { ...createLineObject("ray", 220, 200, 420, 200), color: "#dc2626" },
+        { ...createLineObject("ray", 420, 200, 540, 56), color: "#dc2626" },
+        { ...createLineObject("ray", 420, 200, 320, 320), dashed: true, arrowPos: "none", color: "#dc2626" },
+        // 光線 2：過光心 (420,320) 直線穿過（與虛延伸線精準交於 I 頂 (353,280)）
+        { ...createLineObject("ray", 220, 200, 420, 320), color: "#dc2626" },
+        { ...createLineObject("ray", 420, 320, 600, 428), color: "#dc2626" },
+        // 右側觀察者眼睛（2019 1B Q6 標準）
+        { ...createPointObject("eye", 640, 230), label: "眼睛" }
+      ];
+    } else if (name === "inclineFBD") {
+      state.gridMode = "none";
+      state.objs = [
+        { ...createLineObject("surface", 140, 420, 700, 420), flip: false, label: "水平地面" },
+        { ...createPointObject("incline", 420, 320), w: 340, h: 200, flip: false, label: "θ" },
+        { ...createPointObject("block", 407, 297), w: 84, h: 52, rot: -30, label: "m" },
+        { ...createLineObject("force", 407, 297, 407, 385), color: "#dc2626", label: "W" },
+        { ...createLineObject("force", 407, 297, 352, 202), color: "#1d4ed8", label: "R" },
+        { ...createLineObject("force", 407, 297, 494, 246), color: "#047857", label: "f" }
+      ];
+    } else if (name === "circuitSeriesParallel") {
+      state.gridMode = "simple";
+      state.objs = [
+        // 底部電源與開關
+        { ...createPointObject("battery", 340, 420), showPolarity: true, label: "12 V" },
+        { ...createPointObject("switch", 500, 420), closed: false, label: "S" },
+        // 左側與右側主導線
+        { ...createLineObject("wire", 200, 420, 300, 420) },
+        { ...createLineObject("wire", 380, 420, 460, 420) },
+        { ...createLineObject("wire", 540, 420, 640, 420) },
+        { ...createLineObject("wire", 200, 180, 200, 420) },
+        { ...createLineObject("wire", 640, 180, 640, 420) },
+        // 頂部支路（燈泡＋變阻器＋安培計，附 2019 1B Q7 標準極性）
+        { ...createLineObject("wire", 200, 180, 240, 180) },
+        { ...createPointObject("ammeter", 280, 180), showPolarity: true, label: "A" },
+        { ...createLineObject("wire", 320, 180, 360, 180) },
+        { ...createPointObject("bulb", 400, 180), label: "L" },
+        { ...createLineObject("wire", 440, 180, 500, 180) },
+        { ...createPointObject("rheostat", 540, 180), label: "R" },
+        { ...createLineObject("wire", 580, 180, 640, 180) },
+        // 並聯伏特計跨接燈泡（附 + / − 極性）
+        { ...createPointObject("junction", 340, 180) },
+        { ...createPointObject("junction", 460, 180) },
+        { ...createLineObject("wire", 340, 180, 340, 280) },
+        { ...createLineObject("wire", 460, 180, 460, 280) },
+        { ...createLineObject("wire", 340, 280, 360, 280) },
+        { ...createPointObject("voltmeter", 400, 280), showPolarity: true, label: "V" },
+        { ...createLineObject("wire", 440, 280, 460, 280) }
+      ];
+    } else if (name === "magneticField") {
+      state.gridMode = "none";
+      state.objs = [
+        { ...createPointObject("bfieldIn", 500, 280), w: 280, h: 240, spacing: 44, label: "B (指入紙面)" },
+        { ...createPointObject("particle", 200, 280), r: 16, solid: false, label: "+q" },
+        { ...createLineObject("force", 220, 280, 340, 280), color: "#1d4ed8", label: "v" },
+        { ...createLineObject("force", 380, 280, 380, 200), color: "#dc2626", label: "F_B" },
+        { ...createPointObject("text", 180, 330), text: "帶正電粒子", fontSize: 14 }
+      ];
+    } else if (name === "waveRefraction") {
+      // 2019 1B Q5 風格：水波槽波前由深水區進入淺水區折射（波長縮短、偏向法線）
+      state.gridMode = "none";
+      state.objs = [
+        { ...createLineObject("ray", 420, 70, 420, 495), dashed: true, arrowPos: "none", color: "#334155" },
+        { ...createLineObject("normal", 160, 290, 680, 290), showRightAngle: true, label: "法線" },
+        { ...createPointObject("wavefront", 250, 215), w: 160, h: 135, count: 4, rot: 25, showRay: true, color: "#1d4ed8", label: "入射波前 (λ₁)" },
+        { ...createPointObject("wavefront", 570, 365), w: 140, h: 135, count: 6, rot: 12, showRay: true, color: "#dc2626", label: "折射波前 (λ₂)" },
+        { ...createPointObject("text", 215, 72), text: "深水區（波速快・波長較長）", fontSize: 15, bold: true, color: "#1d4ed8" },
+        { ...createPointObject("text", 625, 72), text: "淺水區（波速慢・波長較短）", fontSize: 15, bold: true, color: "#dc2626" },
+        { ...createPointObject("text", 420, 520), text: "深淺水交界面", fontSize: 14, color: "#475569" }
+      ];
+    }
+
+    document.getElementById("gridModeSel").value = state.gridMode;
+    document.getElementById("tplModal").classList.add("hidden");
+    selectTool("select");
+    pushHistory();
+    render();
+    showToast("已載入 HKDSE 標準範本！可直接拖曳或點擊任何元件修改。", "success");
+  }
+
+  // ---------- 事件綁定 ----------
+  document.getElementById("btnSelectTool").addEventListener("click", () => selectTool("select"));
+
+  document.querySelectorAll(".cat-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.category = btn.dataset.cat;
+      document.querySelectorAll(".cat-tab").forEach(b => {
+        const active = b.dataset.cat === state.category;
+        b.className = "cat-tab min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border transition " + (
+          active ? "bg-violet-600 text-white border-violet-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+        );
+      });
+      renderPalette();
+    });
+  });
+
+  document.getElementById("gridModeSel").addEventListener("change", e => {
+    state.gridMode = e.target.value;
+    render();
+  });
+
+  document.getElementById("btnToggleSnap").addEventListener("click", e => {
+    state.snapEnabled = !state.snapEnabled;
+    e.currentTarget.textContent = state.snapEnabled ? "🧲 吸附：開" : "🧲 吸附：關";
+    e.currentTarget.className = state.snapEnabled
+      ? "px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold transition"
+      : "px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-slate-500 text-xs font-bold transition";
+  });
+
+  document.getElementById("btnUndo").addEventListener("click", () => restoreHistory(state.historyIdx - 1));
+  document.getElementById("btnRedo").addEventListener("click", () => restoreHistory(state.historyIdx + 1));
+
+  // 清空確認列
+  const clearBar = document.getElementById("clearConfirmBar");
+  document.getElementById("btnClearAsk").addEventListener("click", () => clearBar.classList.remove("hidden"));
+  document.getElementById("btnClearCancel").addEventListener("click", () => clearBar.classList.add("hidden"));
+  document.getElementById("btnClearDo").addEventListener("click", () => {
+    clearBar.classList.add("hidden");
+    state.objs = [];
+    state.selectedId = null;
+    pushHistory();
+    render();
+    renderProps();
+    showToast("已清空畫布（可按 ↩ 復原）", "info");
+  });
+
+  // 範本 Modal
+  const tplModal = document.getElementById("tplModal");
+  document.getElementById("btnTemplates").addEventListener("click", () => tplModal.classList.remove("hidden"));
+  document.getElementById("btnCloseTpl").addEventListener("click", () => tplModal.classList.add("hidden"));
+  tplModal.addEventListener("click", e => { if (e.target === tplModal) tplModal.classList.add("hidden"); });
+  document.querySelectorAll(".tpl-btn").forEach(btn => {
+    btn.addEventListener("click", () => loadTemplate(btn.dataset.tpl));
+  });
+
+  // 匯出 Modal
+  const exportModal = document.getElementById("exportModal");
+  document.getElementById("btnExportModal").addEventListener("click", () => {
+    document.getElementById("chkExportGrid").checked = state.gridMode === "dse";
+    exportModal.classList.remove("hidden");
+  });
+  document.getElementById("btnCloseExport").addEventListener("click", () => exportModal.classList.add("hidden"));
+  exportModal.addEventListener("click", e => { if (e.target === exportModal) exportModal.classList.add("hidden"); });
+
+  function getSafeExportBase() {
+    return (document.getElementById("exportNameIn").value || "dse-physics-diagram").trim().replace(/[\\/:*?"<>|]/g, "_");
+  }
+
+  document.getElementById("btnDownloadPng").addEventListener("click", () => {
+    const incGrid = document.getElementById("chkExportGrid").checked;
+    const c = renderExportCanvas(incGrid);
+    const a = document.createElement("a");
+    a.download = `${getSafeExportBase()}.png`;
+    a.href = c.toDataURL("image/png");
+    a.click();
+    showToast("已下載高清 PNG（2× Retina）！", "success");
+  });
+
+  document.getElementById("btnDownloadSvg").addEventListener("click", () => {
+    const incGrid = document.getElementById("chkExportGrid").checked;
+    const svg = buildSvgString(incGrid);
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.download = `${getSafeExportBase()}.svg`;
+    a.href = url;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    showToast("已下載向量 SVG 檔案！", "success");
+  });
+
+  document.getElementById("btnSharePng").addEventListener("click", async () => {
+    const incGrid = document.getElementById("chkExportGrid").checked;
+    const c = renderExportCanvas(incGrid);
+    const blob = await new Promise(res => c.toBlob(res, "image/png"));
+    const fname = `${getSafeExportBase()}.png`;
+    try {
+      const file = new File([blob], fname, { type: "image/png" });
+      const canShare = typeof navigator.share === "function" && (typeof navigator.canShare !== "function" || navigator.canShare({ files: [file] }));
+      if (!canShare) {
+        showToast("目前瀏覽器不支援直接夾檔分享，請改點「下載高清 PNG」（iPhone Safari 支援一鍵分享）", "info");
+        return;
+      }
+      await navigator.share({ files: [file], title: fname });
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      showToast("未能開啟系統分享選單，請改點「下載高清 PNG」。", "warn");
+    }
+  });
+
+  // 縮放按鈕
+  document.getElementById("btnZoomIn").addEventListener("click", () => {
+    state.zoom = clamp(Math.round((state.zoom + 0.15) * 100) / 100, 0.35, 2.0);
+    resizeCanvasDisplay();
+  });
+  document.getElementById("btnZoomOut").addEventListener("click", () => {
+    state.zoom = clamp(Math.round((state.zoom - 0.15) * 100) / 100, 0.35, 2.0);
+    resizeCanvasDisplay();
+  });
+  document.getElementById("btnZoomFit").addEventListener("click", fitZoom);
+  window.addEventListener("resize", fitZoom);
+
+  // 鍵盤快捷鍵
+  document.addEventListener("keydown", e => {
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      if (e.shiftKey) restoreHistory(state.historyIdx + 1);
+      else restoreHistory(state.historyIdx - 1);
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+      e.preventDefault();
+      restoreHistory(state.historyIdx + 1);
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      if (state.selectedId) { e.preventDefault(); deleteSelected(); }
+    } else if (e.key === "Escape") {
+      state.selectedId = null;
+      selectTool("select");
+    }
+  });
+
+  // 初始化：預設先呈現空白 DSE 格線紙（或讓使用者即時開始畫）
+  renderPalette();
+  renderProps();
+  pushHistory();
+  fitZoom();
+})();
 </script>
 </body>
 </html>
